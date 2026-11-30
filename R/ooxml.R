@@ -435,8 +435,14 @@ ppr_css <- function(x) {
 
   shading.color <- sprintf("background-color:%s;", css_color(x$shading.color))
 
+  page_break_before <- ""
+  if (isTRUE(x$page_break_before)) {
+    page_break_before <- "break-before:page;"
+  }
+
   paste0(
     "margin:0pt;",
+    page_break_before,
     text.align,
     borders,
     paddings,
@@ -467,6 +473,10 @@ ppr_wml <- function(x) {
   keep_with_next <- ""
   if (isTRUE(x$keep_with_next)) {
     keep_with_next <- "<w:keepNext/>"
+  }
+  page_break_before <- ""
+  if (isTRUE(x$page_break_before)) {
+    page_break_before <- "<w:pageBreakBefore/>"
   }
 
   borders_ <- ""
@@ -534,6 +544,7 @@ ppr_wml <- function(x) {
     pstyle,
     text_align_,
     keep_with_next,
+    page_break_before,
     borders_,
     tabs,
     topbot_spacing,

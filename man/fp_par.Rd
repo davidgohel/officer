@@ -25,7 +25,8 @@ fp_par(
   tabs = NULL,
   first_line = NA,
   hanging = NA,
-  word_style = "Normal"
+  word_style = "Normal",
+  page_break_before = FALSE
 )
 
 fp_par_lite(
@@ -46,7 +47,8 @@ fp_par_lite(
   tabs = FALSE,
   first_line = NA,
   hanging = NA,
-  word_style = NA
+  word_style = NA,
+  page_break_before = NA
 )
 
 \method{print}{fp_par}(x, ...)
@@ -69,6 +71,7 @@ fp_par_lite(
   first_line,
   hanging,
   word_style,
+  page_break_before,
   ...
 )
 }
@@ -108,6 +111,13 @@ line to the left relative to the following lines). \code{NA} (default)
 leaves the hanging indent unset.}
 
 \item{word_style}{Word paragraph style name}
+
+\item{page_break_before}{a scalar logical. Specifies that the paragraph
+starts a new page ('Word' option "Page break before"). Unlike a page break
+added with \code{\link[=run_pagebreak]{run_pagebreak()}}, it takes no room and is not lost at the top
+of the next page; it also works on the first paragraph of a table, where
+'Word' ignores a page break. \verb{\\pagebb} in RTF, \code{break-before:page} in
+HTML; ignored in 'PowerPoint'.}
 
 \item{x, object}{\code{fp_par} object}
 

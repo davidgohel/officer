@@ -247,3 +247,25 @@ test_that("fp_par_lite", {
     "<w:pPr><w:pStyle w:pstlname=\"dummy\"/><w:jc w:val=\"center\"/></w:pPr>"
   )
 })
+
+test_that("page break before", {
+  fp <- fp_par(page_break_before = TRUE)
+  expect_match(format(fp, type = "wml"), "<w:pageBreakBefore/>", fixed = TRUE)
+  expect_match(format(fp, type = "rtf"), "\\pagebb", fixed = TRUE)
+  expect_match(format(fp, type = "html"), "break-before:page;", fixed = TRUE)
+  # nothing is written without a page break
+  for (x in list(fp_par(), fp_par_lite(), update(fp, page_break_before = FALSE))) {
+    expect_false(grepl("pageBreakBefore", format(x, type = "wml"), fixed = TRUE))
+    expect_false(grepl("pagebb", format(x, type = "rtf"), fixed = TRUE))
+  }
+  # (format(fp_par_lite(), type = "html") fails on its NA shading color)
+  for (x in list(fp_par(), update(fp, page_break_before = FALSE))) {
+    expect_false(grepl("break-before", format(x, type = "html"), fixed = TRUE))
+  }
+  expect_true(is.na(fp_par_lite()$page_break_before))
+  expect_true(fp_par_lite(page_break_before = TRUE)$page_break_before)
+  # with keep_with_next and a Word style
+  x <- fpar("Title", fp_p = fp_par(page_break_before = TRUE, keep_with_next = TRUE))
+  expect_match(to_wml(x), "<w:keepNext/><w:pageBreakBefore/>", fixed = TRUE)
+  expect_error(fp_par(page_break_before = "yes"), "page_break_before must be a boolean")
+})

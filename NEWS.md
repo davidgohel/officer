@@ -12,6 +12,11 @@ end of the paragraph) in 'Word' and RTF documents. The paragraph mark gives
 its height to an empty paragraph and to the last line of a paragraph:
 `fpar(fp_mark = fp_text_lite(font.size = 1, hidden = TRUE))` is an empty
 paragraph that takes no room. `NULL` (default) changes nothing.
+- `fp_par()`, `fp_par_lite()` and `update.fp_par()` gain
+`page_break_before`: the paragraph starts a new page ('Word' option "Page
+break before", `\pagebb` in RTF, `break-before:page` in HTML). Unlike a
+page break added with `run_pagebreak()`, it takes no room, so that a
+paragraph after a table filling its page does not leave a blank page.
 
 # officer 0.7.9
 

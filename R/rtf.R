@@ -715,6 +715,10 @@ ppr_rtf <- function(x, include_pard = TRUE) {
   if (isTRUE(x$keep_with_next)) {
     keep_with_next <- "\\keepn"
   }
+  page_break_before <- ""
+  if (isTRUE(x$page_break_before)) {
+    page_break_before <- "\\pagebb"
+  }
   leftright_padding <- ""
   if (!is.na(x$padding.left) && !is.na(x$padding.right)) {
     hang <- x$hanging %||% NA_real_
@@ -752,6 +756,7 @@ ppr_rtf <- function(x, include_pard = TRUE) {
     text_align_,
     tabs,
     keep_with_next,
+    page_break_before,
     topbot_spacing,
     leftright_padding
   )

@@ -722,6 +722,12 @@ as.character.fp_tabs <- function(x, ...) {
 #' a valid color (e.g. "#000000" or "black").
 #' @param keep_with_next a scalar logical. Specifies that the paragraph (or at least part of it) should be rendered
 #' on the same page as the next paragraph when possible.
+#' @param page_break_before a scalar logical. Specifies that the paragraph
+#' starts a new page ('Word' option "Page break before"). Unlike a page break
+#' added with [run_pagebreak()], it takes no room and is not lost at the top
+#' of the next page; it also works on the first paragraph of a table, where
+#' 'Word' ignores a page break. `\pagebb` in RTF, `break-before:page` in
+#' HTML; ignored in 'PowerPoint'.
 #' @param tabs NULL (default) for no tabulation marks setting
 #' or an object returned by [fp_tabs()]. Note this can only have effect with Word
 #' or RTF outputs.
@@ -758,7 +764,8 @@ fp_par <- function(
   tabs = NULL,
   first_line = NA,
   hanging = NA,
-  word_style = "Normal"
+  word_style = "Normal",
+  page_break_before = FALSE
 ) {
   out <- list()
 
@@ -831,6 +838,7 @@ fp_par <- function(
   out$hanging <- validate_indent(hanging, "hanging")
 
   out$keep_with_next <- keep_with_next
+  out <- check_set_bool(out, page_break_before)
   class(out) <- "fp_par"
 
   out
@@ -875,7 +883,8 @@ fp_par_lite <- function(
   tabs = FALSE,
   first_line = NA,
   hanging = NA,
-  word_style = NA
+  word_style = NA,
+  page_break_before = NA
 ) {
   if (isFALSE(tabs)) {
     tabs <- NULL
@@ -898,7 +907,8 @@ fp_par_lite <- function(
     tabs = tabs,
     first_line = first_line,
     hanging = hanging,
-    word_style = word_style
+    word_style = word_style,
+    page_break_before = page_break_before
   )
 }
 
@@ -990,6 +1000,7 @@ update.fp_par <- function(
   first_line,
   hanging,
   word_style,
+  page_break_before,
   ...
 ) {
   if (!missing(text.align)) {
@@ -1066,6 +1077,9 @@ update.fp_par <- function(
   }
   if (!missing(hanging)) {
     object$hanging <- validate_indent(hanging, "hanging")
+  }
+  if (!missing(page_break_before)) {
+    object <- check_set_bool(object, page_break_before)
   }
 
   object
