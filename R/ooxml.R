@@ -401,21 +401,33 @@ ppr_pml <- function(x) {
 }
 
 ppr_css <- function(x) {
-  text.align <- sprintf("text-align:%s;", x$text.align)
-  borders <- paste0(
-    border_css(x$border.bottom, "bottom"),
-    border_css(x$border.top, "top"),
-    border_css(x$border.left, "left"),
-    border_css(x$border.right, "right")
-  )
+  # only the properties that are set (fp_par_lite() leaves the others NA)
+  text.align <- ""
+  if (!is.na(x$text.align)) {
+    text.align <- sprintf("text-align:%s;", x$text.align)
+  }
+  borders <- ""
+  has_borders <- all(vapply(
+    x[c("border.bottom", "border.top", "border.left", "border.right")],
+    function(b) !is.null(b) && !isFALSE(b),
+    NA
+  ))
+  if (has_borders) {
+    borders <- paste0(
+      border_css(x$border.bottom, "bottom"),
+      border_css(x$border.top, "top"),
+      border_css(x$border.left, "left"),
+      border_css(x$border.right, "right")
+    )
+  }
 
-  paddings <- sprintf(
-    "padding-top:%.0fpt;padding-bottom:%.0fpt;padding-left:%.0fpt;padding-right:%.0fpt;",
-    x$padding.top,
-    x$padding.bottom,
-    x$padding.left,
-    x$padding.right
-  )
+  paddings <- ""
+  for (side in c("top", "bottom", "left", "right")) {
+    value <- x[[paste0("padding.", side)]]
+    if (!is.null(value) && !is.na(value)) {
+      paddings <- paste0(paddings, sprintf("padding-%s:%.0fpt;", side, value))
+    }
+  }
   hang <- x$hanging %||% NA_real_
   first <- x$first_line %||% NA_real_
   text_indent <- ""
@@ -424,16 +436,22 @@ ppr_css <- function(x) {
   } else if (!is.na(first) && first > 0) {
     text_indent <- sprintf("text-indent:%.0fpt;", first)
   }
-  ls <- formatC(
-    x$line_spacing,
-    format = "f",
-    digits = 2,
-    decimal.mark = ".",
-    drop0trailing = TRUE
-  )
-  line_spacing <- sprintf("line-height: %s;", ls)
+  line_spacing <- ""
+  if (!is.na(x$line_spacing)) {
+    ls <- formatC(
+      x$line_spacing,
+      format = "f",
+      digits = 2,
+      decimal.mark = ".",
+      drop0trailing = TRUE
+    )
+    line_spacing <- sprintf("line-height: %s;", ls)
+  }
 
-  shading.color <- sprintf("background-color:%s;", css_color(x$shading.color))
+  shading.color <- ""
+  if (!is.na(x$shading.color)) {
+    shading.color <- sprintf("background-color:%s;", css_color(x$shading.color))
+  }
 
   page_break_before <- ""
   if (isTRUE(x$page_break_before)) {

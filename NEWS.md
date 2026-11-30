@@ -24,6 +24,9 @@ paragraph after a table filling its page does not leave a blank page.
 `padding.bottom`, as in 'Word'; they were swapped. Paragraphs, RTF
 paragraph styles and the cells of 'flextable' tables in RTF with different
 top and bottom paddings were concerned.
+- HTML: a paragraph made with `fp_par_lite()` (in `fpar()`, rendered in an
+R Markdown or Quarto HTML document) failed with "missing value where
+TRUE/FALSE needed": only the properties that are set are now written.
 
 # officer 0.7.9
 

@@ -258,8 +258,7 @@ test_that("page break before", {
     expect_false(grepl("pageBreakBefore", format(x, type = "wml"), fixed = TRUE))
     expect_false(grepl("pagebb", format(x, type = "rtf"), fixed = TRUE))
   }
-  # (format(fp_par_lite(), type = "html") fails on its NA shading color)
-  for (x in list(fp_par(), update(fp, page_break_before = FALSE))) {
+  for (x in list(fp_par(), fp_par_lite(), update(fp, page_break_before = FALSE))) {
     expect_false(grepl("break-before", format(x, type = "html"), fixed = TRUE))
   }
   expect_true(is.na(fp_par_lite()$page_break_before))
@@ -268,4 +267,24 @@ test_that("page break before", {
   x <- fpar("Title", fp_p = fp_par(page_break_before = TRUE, keep_with_next = TRUE))
   expect_match(to_wml(x), "<w:keepNext/><w:pageBreakBefore/>", fixed = TRUE)
   expect_error(fp_par(page_break_before = "yes"), "page_break_before must be a boolean")
+})
+
+test_that("css of a paragraph only writes the properties that are set", {
+  expect_identical(format(fp_par_lite(), type = "html"), "margin:0pt;")
+  expect_identical(
+    format(fp_par_lite(text.align = "center", padding.top = 4), type = "html"),
+    "margin:0pt;text-align:center;padding-top:4pt;"
+  )
+  # a paragraph made with fp_par_lite() renders in HTML
+  expect_match(
+    to_html(fpar("a", fp_p = fp_par_lite(text.align = "center"))),
+    "<p style=\"margin:0pt;text-align:center;\">",
+    fixed = TRUE
+  )
+  # all the properties of fp_par() are still written
+  css <- format(fp_par(), type = "html")
+  for (prop in c("text-align:left;", "border-bottom:", "padding-right:0pt;",
+                 "line-height: 1;", "background-color:transparent;")) {
+    expect_match(css, prop, fixed = TRUE)
+  }
 })
