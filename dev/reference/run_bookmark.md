@@ -62,8 +62,8 @@ run_bookmark("par1", ftext("some text", ft))
 #> format:
 #>   font.size italic bold underlined strike color     shading fontname
 #> 1        12  FALSE TRUE      FALSE  FALSE black transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> 
 #> attr(,"class")

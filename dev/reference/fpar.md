@@ -27,11 +27,12 @@ fpar(
   ...,
   fp_p = fp_par(word_style = NA_character_),
   fp_t = fp_text_lite(),
-  values = NULL
+  values = NULL,
+  fp_mark = NULL
 )
 
 # S3 method for class 'fpar'
-update(object, fp_p = NULL, fp_t = NULL, ...)
+update(object, fp_p = NULL, fp_t = NULL, fp_mark = NULL, ...)
 ```
 
 ## Arguments
@@ -56,6 +57,17 @@ update(object, fp_p = NULL, fp_t = NULL, ...)
 - values:
 
   a list of cot objects. If provided, argument `...` will be ignored.
+
+- fp_mark:
+
+  text formatting properties of the paragraph mark (the pilcrow, the end
+  of the paragraph) in 'Word' and RTF documents, see
+  [`fp_text()`](https://davidgohel.github.io/officer/dev/reference/fp_text.md).
+  `NULL` (default) leaves the paragraph mark as the style of the
+  paragraph formats it. The paragraph mark gives its height to an empty
+  paragraph and to the last line of a paragraph: for example,
+  `fpar(fp_mark = fp_text_lite(font.size = 1, hidden = TRUE))` is an
+  empty paragraph that takes no room. Its shading color is not used.
 
 - object:
 
@@ -90,8 +102,8 @@ fpar(ftext("hello", shortcuts$fp_bold()))
 #> format:
 #>   font.size italic bold underlined strike color     shading fontname
 #> 1        10  FALSE TRUE      FALSE  FALSE black transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> 
 #> $fp_p
@@ -112,8 +124,8 @@ fpar(ftext("hello", shortcuts$fp_bold()))
 #> $fp_t
 #>   font.size italic bold underlined strike color shading fontname fontname_cs
 #> 1        NA     NA   NA         NA     NA    NA      NA       NA          NA
-#>   fontname_eastasia fontname.hansi vertical_align
-#> 1                NA             NA       baseline
+#>   fontname_eastasia fontname.hansi vertical_align hidden
+#> 1                NA             NA       baseline  FALSE
 #> 
 #> attr(,"class")
 #> [1] "fpar"  "block"
@@ -138,8 +150,8 @@ fpar_1
 #> format:
 #>   font.size italic bold underlined strike color     shading fontname
 #> 1        12  FALSE TRUE      FALSE  FALSE   red transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> $chunks[[3]]
 #> [1] "/opt/R/4.6.2/lib/R/doc/html/logo.jpg"
@@ -160,8 +172,8 @@ fpar_1
 #> format:
 #>   font.size italic bold underlined strike color     shading fontname
 #> 1        12  FALSE TRUE      FALSE  FALSE black transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> 
 #> $fp_p
@@ -182,8 +194,8 @@ fpar_1
 #> $fp_t
 #>   font.size italic bold underlined strike color shading fontname fontname_cs
 #> 1        NA     NA   NA         NA     NA    NA      NA       NA          NA
-#>   fontname_eastasia fontname.hansi vertical_align
-#> 1                NA             NA       baseline
+#>   fontname_eastasia fontname.hansi vertical_align hidden
+#> 1                NA             NA       baseline  FALSE
 #> 
 #> attr(,"class")
 #> [1] "fpar"  "block"

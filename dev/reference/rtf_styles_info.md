@@ -37,7 +37,7 @@ rtf_styles_info(rtf_doc())
 #> 4 heading 3  Heading 3 paragraph         4   Normal
 #>                                                                                            rtf
 #> 1             \\sl240\\slmult1\\ql\\sb0\\sa0\\fi0\\li0\\ri0 %font:Arial%\\fs22%ftcolor:black% 
-#> 2 \\sl240\\slmult1\\ql\\sb120\\sa240\\fi0\\li0\\ri0 \\outlinelevel0\\b\\fs36%ftcolor:#1F4E79% 
-#> 3  \\sl240\\slmult1\\ql\\sb80\\sa160\\fi0\\li0\\ri0 \\outlinelevel1\\b\\fs28%ftcolor:#2E75B6% 
-#> 4  \\sl240\\slmult1\\ql\\sb60\\sa120\\fi0\\li0\\ri0 \\outlinelevel2\\b\\fs24%ftcolor:#5B9BD5% 
+#> 2 \\sl240\\slmult1\\ql\\sb240\\sa120\\fi0\\li0\\ri0 \\outlinelevel0\\b\\fs36%ftcolor:#1F4E79% 
+#> 3  \\sl240\\slmult1\\ql\\sb160\\sa80\\fi0\\li0\\ri0 \\outlinelevel1\\b\\fs28%ftcolor:#2E75B6% 
+#> 4  \\sl240\\slmult1\\ql\\sb120\\sa60\\fi0\\li0\\ri0 \\outlinelevel2\\b\\fs24%ftcolor:#5B9BD5% 
 ```

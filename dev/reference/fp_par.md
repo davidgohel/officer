@@ -27,7 +27,8 @@ fp_par(
   tabs = NULL,
   first_line = NA,
   hanging = NA,
-  word_style = "Normal"
+  word_style = "Normal",
+  page_break_before = FALSE
 )
 
 fp_par_lite(
@@ -48,7 +49,8 @@ fp_par_lite(
   tabs = FALSE,
   first_line = NA,
   hanging = NA,
-  word_style = NA
+  word_style = NA,
+  page_break_before = NA
 )
 
 # S3 method for class 'fp_par'
@@ -73,6 +75,7 @@ update(
   first_line,
   hanging,
   word_style,
+  page_break_before,
   ...
 )
 ```
@@ -140,6 +143,16 @@ update(
 - word_style:
 
   Word paragraph style name
+
+- page_break_before:
+
+  a scalar logical. Specifies that the paragraph starts a new page
+  ('Word' option "Page break before"). Unlike a page break added with
+  [`run_pagebreak()`](https://davidgohel.github.io/officer/dev/reference/run_pagebreak.md),
+  it takes no room and is not lost at the top of the next page; it also
+  works on the first paragraph of a table, where 'Word' ignores a page
+  break. `\pagebb` in RTF, `break-before:page` in HTML; ignored in
+  'PowerPoint'.
 
 - x, object:
 

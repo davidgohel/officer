@@ -61,8 +61,8 @@ ftext("hello", fp_text())
 #> format:
 #>   font.size italic  bold underlined strike color     shading fontname
 #> 1        10  FALSE FALSE      FALSE  FALSE black transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 
 properties1 <- fp_text(color = "red")
 properties2 <- fp_text(bold = TRUE, shading.color = "yellow")

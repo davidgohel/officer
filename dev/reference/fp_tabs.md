@@ -88,8 +88,8 @@ fpar(
 #> $fp_t
 #>   font.size italic bold underlined strike color shading fontname fontname_cs
 #> 1        NA     NA   NA         NA     NA    NA      NA       NA          NA
-#>   fontname_eastasia fontname.hansi vertical_align
-#> 1                NA             NA       baseline
+#>   fontname_eastasia fontname.hansi vertical_align hidden
+#> 1                NA             NA       baseline  FALSE
 #> 
 #> attr(,"class")
 #> [1] "fpar"  "block"

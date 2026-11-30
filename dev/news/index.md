@@ -1,6 +1,52 @@
 # Changelog
 
+## officer 0.7.10
+
+### Features
+
+- [`fp_text()`](https://davidgohel.github.io/officer/dev/reference/fp_text.md),
+  [`fp_text_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_text.md)
+  and
+  [`update.fp_text()`](https://davidgohel.github.io/officer/dev/reference/fp_text.md)
+  gain `hidden`: hidden text keeps its other properties but is neither
+  displayed nor printed by ‘Word’ (`w:vanish`), `\v` in RTF,
+  `display:none` in HTML. ‘PowerPoint’ has no hidden text, the property
+  is ignored there. Nothing is written when the text is not hidden, so
+  that existing documents do not change.
+- [`fpar()`](https://davidgohel.github.io/officer/dev/reference/fpar.md)
+  gains `fp_mark`, the text properties of the paragraph mark (the end of
+  the paragraph) in ‘Word’ and RTF documents. The paragraph mark gives
+  its height to an empty paragraph and to the last line of a paragraph:
+  `fpar(fp_mark = fp_text_lite(font.size = 1, hidden = TRUE))` is an
+  empty paragraph that takes no room. `NULL` (default) changes nothing.
+- [`fp_par()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md),
+  [`fp_par_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md)
+  and
+  [`update.fp_par()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md)
+  gain `page_break_before`: the paragraph starts a new page (‘Word’
+  option “Page break before”, `\pagebb` in RTF, `break-before:page` in
+  HTML). Unlike a page break added with
+  [`run_pagebreak()`](https://davidgohel.github.io/officer/dev/reference/run_pagebreak.md),
+  it takes no room, so that a paragraph after a table filling its page
+  does not leave a blank page.
+
+### Issues
+
+- RTF: the space before a paragraph is `padding.top` and the space after
+  is `padding.bottom`, as in ‘Word’; they were swapped. Paragraphs, RTF
+  paragraph styles and the cells of ‘flextable’ tables in RTF with
+  different top and bottom paddings were concerned.
+- HTML: a paragraph made with
+  [`fp_par_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md)
+  (in
+  [`fpar()`](https://davidgohel.github.io/officer/dev/reference/fpar.md),
+  rendered in an R Markdown or Quarto HTML document) failed with
+  “missing value where TRUE/FALSE needed”: only the properties that are
+  set are now written.
+
 ## officer 0.7.9
+
+CRAN release: 2026-11-18
 
 ### Features
 

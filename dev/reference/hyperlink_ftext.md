@@ -68,8 +68,8 @@ hyperlink_ftext(
 #> $pr
 #>   font.size italic bold underlined strike color     shading fontname
 #> 1        12  FALSE TRUE      FALSE  FALSE black transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> $href
 #> [1] "https://cran.r-project.org/index.html"

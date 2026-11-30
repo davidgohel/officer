@@ -75,8 +75,8 @@ value
 #> format:
 #>   font.size italic bold underlined strike   color     shading fontname
 #> 1        10  FALSE TRUE      FALSE  FALSE #006699 transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> 
 #> $fp_p
@@ -97,8 +97,8 @@ value
 #> $fp_t
 #>   font.size italic bold underlined strike color shading fontname fontname_cs
 #> 1        NA     NA   NA         NA     NA    NA      NA       NA          NA
-#>   fontname_eastasia fontname.hansi vertical_align
-#> 1                NA             NA       baseline
+#>   fontname_eastasia fontname.hansi vertical_align hidden
+#> 1                NA             NA       baseline  FALSE
 #> 
 #> attr(,"class")
 #> [1] "fpar"  "block"
@@ -110,8 +110,8 @@ value
 #> format:
 #>   font.size italic bold underlined strike   color     shading fontname
 #> 1        10  FALSE TRUE      FALSE  FALSE #006699 transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> $chunks[[2]]
 #> [1] " "
@@ -121,8 +121,8 @@ value
 #> format:
 #>   font.size italic  bold underlined strike   color     shading fontname
 #> 1        10   TRUE FALSE      FALSE  FALSE #C32900 transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> 
 #> $fp_p
@@ -143,8 +143,8 @@ value
 #> $fp_t
 #>   font.size italic bold underlined strike color shading fontname fontname_cs
 #> 1        NA     NA   NA         NA     NA    NA      NA       NA          NA
-#>   fontname_eastasia fontname.hansi vertical_align
-#> 1                NA             NA       baseline
+#>   fontname_eastasia fontname.hansi vertical_align hidden
+#> 1                NA             NA       baseline  FALSE
 #> 
 #> attr(,"class")
 #> [1] "fpar"  "block"
@@ -156,8 +156,8 @@ value
 #> format:
 #>   font.size italic  bold underlined strike   color     shading fontname
 #> 1        10   TRUE FALSE      FALSE  FALSE #C32900 transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> $chunks[[2]]
 #> [1] "/opt/R/4.6.2/lib/R/doc/html/logo.jpg"
@@ -192,8 +192,8 @@ value
 #> $fp_t
 #>   font.size italic bold underlined strike color shading fontname fontname_cs
 #> 1        NA     NA   NA         NA     NA    NA      NA       NA          NA
-#>   fontname_eastasia fontname.hansi vertical_align
-#> 1                NA             NA       baseline
+#>   fontname_eastasia fontname.hansi vertical_align hidden
+#> 1                NA             NA       baseline  FALSE
 #> 
 #> attr(,"class")
 #> [1] "fpar"  "block"
@@ -220,8 +220,8 @@ value
 #> format:
 #>   font.size italic bold underlined strike   color     shading fontname
 #> 1        10  FALSE TRUE      FALSE  FALSE #006699 transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> 
 #> $fp_p
@@ -242,8 +242,8 @@ value
 #> $fp_t
 #>   font.size italic bold underlined strike color shading fontname fontname_cs
 #> 1        NA     NA   NA         NA     NA    NA      NA       NA          NA
-#>   fontname_eastasia fontname.hansi vertical_align
-#> 1                NA             NA       baseline
+#>   fontname_eastasia fontname.hansi vertical_align hidden
+#> 1                NA             NA       baseline  FALSE
 #> 
 #> attr(,"class")
 #> [1] "fpar"  "block"
@@ -255,8 +255,8 @@ value
 #> format:
 #>   font.size italic bold underlined strike   color     shading fontname
 #> 1        10  FALSE TRUE      FALSE  FALSE #006699 transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> $chunks[[2]]
 #> [1] " "
@@ -266,8 +266,8 @@ value
 #> format:
 #>   font.size italic  bold underlined strike   color     shading fontname
 #> 1        10   TRUE FALSE      FALSE  FALSE #C32900 transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> 
 #> $fp_p
@@ -288,8 +288,8 @@ value
 #> $fp_t
 #>   font.size italic bold underlined strike color shading fontname fontname_cs
 #> 1        NA     NA   NA         NA     NA    NA      NA       NA          NA
-#>   fontname_eastasia fontname.hansi vertical_align
-#> 1                NA             NA       baseline
+#>   fontname_eastasia fontname.hansi vertical_align hidden
+#> 1                NA             NA       baseline  FALSE
 #> 
 #> attr(,"class")
 #> [1] "fpar"  "block"
@@ -301,8 +301,8 @@ value
 #> format:
 #>   font.size italic  bold underlined strike   color     shading fontname
 #> 1        10   TRUE FALSE      FALSE  FALSE #C32900 transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 #> 
 #> 
 #> $fp_p
@@ -323,8 +323,8 @@ value
 #> $fp_t
 #>   font.size italic bold underlined strike color shading fontname fontname_cs
 #> 1        NA     NA   NA         NA     NA    NA      NA       NA          NA
-#>   fontname_eastasia fontname.hansi vertical_align
-#> 1                NA             NA       baseline
+#>   fontname_eastasia fontname.hansi vertical_align hidden
+#> 1                NA             NA       baseline  FALSE
 #> 
 #> attr(,"class")
 #> [1] "fpar"  "block"

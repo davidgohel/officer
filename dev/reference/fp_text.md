@@ -21,7 +21,8 @@ fp_text(
   eastasia.family = NULL,
   hansi.family = NULL,
   vertical.align = "baseline",
-  shading.color = "transparent"
+  shading.color = "transparent",
+  hidden = FALSE
 )
 
 fp_text_lite(
@@ -36,7 +37,8 @@ fp_text_lite(
   underlined = NA,
   strike = NA,
   vertical.align = "baseline",
-  shading.color = NA
+  shading.color = NA,
+  hidden = NA
 )
 
 # S3 method for class 'fp_text'
@@ -60,6 +62,7 @@ update(
   hansi.family,
   vertical.align,
   shading.color,
+  hidden,
   ...
 )
 ```
@@ -124,6 +127,15 @@ update(
   shading color - a single character value specifying a valid color
   (e.g. "#000000" or "black").
 
+- hidden:
+
+  is hidden. Hidden text keeps its other properties but is neither
+  displayed nor printed by 'Word' (unless the reader asks to show hidden
+  text); `\v` in RTF, `display:none` in HTML. 'PowerPoint' has no hidden
+  text: the property is ignored there. The paragraph mark of a paragraph
+  is hidden with the `fp_mark` argument of
+  [`fpar()`](https://davidgohel.github.io/officer/dev/reference/fpar.md).
+
 - x:
 
   `fp_text` object
@@ -166,21 +178,21 @@ Other functions for defining formatting properties:
 fp_text()
 #>   font.size italic  bold underlined strike color     shading fontname
 #> 1        10  FALSE FALSE      FALSE  FALSE black transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 fp_text(color = "red")
 #>   font.size italic  bold underlined strike color     shading fontname
 #> 1        10  FALSE FALSE      FALSE  FALSE   red transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 fp_text(bold = TRUE, shading.color = "yellow")
 #>   font.size italic bold underlined strike color shading fontname fontname_cs
 #> 1        10  FALSE TRUE      FALSE  FALSE black  yellow    Arial       Arial
-#>   fontname_eastasia fontname.hansi vertical_align
-#> 1             Arial          Arial       baseline
+#>   fontname_eastasia fontname.hansi vertical_align hidden
+#> 1             Arial          Arial       baseline  FALSE
 print(fp_text(color = "red", font.size = 12))
 #>   font.size italic  bold underlined strike color     shading fontname
 #> 1        12  FALSE FALSE      FALSE  FALSE   red transparent    Arial
-#>   fontname_cs fontname_eastasia fontname.hansi vertical_align
-#> 1       Arial             Arial          Arial       baseline
+#>   fontname_cs fontname_eastasia fontname.hansi vertical_align hidden
+#> 1       Arial             Arial          Arial       baseline  FALSE
 ```
