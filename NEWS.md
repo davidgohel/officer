@@ -1,3 +1,13 @@
+# officer 0.7.10
+
+## Features
+
+- `fp_text()`, `fp_text_lite()` and `update.fp_text()` gain `hidden`: hidden
+text keeps its other properties but is neither displayed nor printed by
+'Word' (`w:vanish`), `\v` in RTF, `display:none` in HTML. 'PowerPoint' has
+no hidden text, the property is ignored there. Nothing is written when the
+text is not hidden, so that existing documents do not change.
+
 # officer 0.7.9
 
 ## Features

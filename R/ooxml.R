@@ -673,6 +673,9 @@ rpr_wml <- function(x) {
   } else {
     out <- paste0(out, "<w:strike w:val=\"false\"/>")
   }
+  if (isTRUE(x$hidden)) {
+    out <- paste0(out, "<w:vanish/>")
+  }
 
   if (x$vertical.align == "superscript") {
     out <- paste0(out, "<w:vertAlign w:val=\"superscript\"/>")
@@ -785,6 +788,10 @@ rpr_css <- function(x) {
     out <- paste0(out, "vertical-align: super;")
   } else if (x$vertical.align == "subscript") {
     out <- paste0(out, "vertical-align: sub;")
+  }
+
+  if (isTRUE(x$hidden)) {
+    out <- paste0(out, "display:none;")
   }
 
   out

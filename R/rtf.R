@@ -786,6 +786,9 @@ rpr_rtf <- function(x) {
       out <- paste0(out, "\\strike")
     }
   }
+  if (isTRUE(x$hidden)) {
+    out <- paste0(out, "\\v")
+  }
 
   if (x$vertical.align == "superscript" && !is.na(x$font.size)) {
     out <- paste0(out, sprintf("\\super\\up%.0f", round(x$font.size / 2)))

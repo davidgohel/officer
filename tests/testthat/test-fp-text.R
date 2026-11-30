@@ -254,3 +254,30 @@ test_that("css", {
   fp <- fp_text(strike = TRUE)
   expect_true(has_css_attr(fp, "text-decoration", "line-through"))
 })
+
+test_that("hidden text", {
+  hidden <- fp_text(hidden = TRUE)
+  doc <- read_xml(wml_str(format(hidden, type = "wml")))
+  expect_false(inherits(xml_find_first(doc, "/w:document/w:rPr/w:vanish"), "xml_missing"))
+  # nothing is written when the text is not hidden
+  for (fp in list(fp_text(), fp_text_lite(), update(hidden, hidden = FALSE))) {
+    expect_false(grepl("vanish", format(fp, type = "wml"), fixed = TRUE))
+    expect_false(grepl("\\v", format(fp, type = "rtf"), fixed = TRUE))
+    expect_false(grepl("display:none", format(fp, type = "html"), fixed = TRUE))
+  }
+  expect_true(is.na(fp_text_lite()$hidden))
+  expect_true(fp_text_lite(hidden = TRUE)$hidden)
+  expect_match(format(hidden, type = "rtf"), "\\v", fixed = TRUE)
+  expect_match(format(hidden, type = "html"), "display:none;", fixed = TRUE)
+  # PowerPoint has no hidden text
+  expect_identical(
+    format(hidden, type = "pml"),
+    format(fp_text(), type = "pml")
+  )
+  # combined with the other properties, which are kept
+  fp <- fp_text(bold = TRUE, color = "red", hidden = TRUE)
+  doc <- read_xml(wml_str(format(fp, type = "wml")))
+  expect_true(wml_is_bold(doc))
+  expect_false(inherits(xml_find_first(doc, "/w:document/w:rPr/w:color"), "xml_missing"))
+  expect_error(fp_text(hidden = "yes"), "hidden must be a boolean")
+})

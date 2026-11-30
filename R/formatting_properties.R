@@ -130,6 +130,7 @@ default_rpr <- data.frame(
   italic = as.logical(NA),
   underlined = as.logical(NA),
   strike = as.logical(NA),
+  hidden = as.logical(NA),
   color = NA_character_,
   font.family = NA_character_,
   bold.cs = as.logical(NA),
@@ -188,6 +189,10 @@ is_character <- function(x) {
 #' @param italic is italic
 #' @param underlined is underlined
 #' @param strike is strikethrough
+#' @param hidden is hidden. Hidden text keeps its other properties but is
+#' neither displayed nor printed by 'Word' (unless the reader asks to show
+#' hidden text); `\v` in RTF, `display:none` in HTML. 'PowerPoint' has no
+#' hidden text: the property is ignored there.
 #' @param font.family single character value. Specifies the font to
 #' be used to format characters in the Unicode range (U+0000-U+007F).
 #' @param cs.family optional font to be used to format
@@ -224,7 +229,8 @@ fp_text <- function(
   eastasia.family = NULL,
   hansi.family = NULL,
   vertical.align = "baseline",
-  shading.color = "transparent"
+  shading.color = "transparent",
+  hidden = FALSE
 ) {
   out <- default_rpr
   if (is_positive_numeric(font.size)) {
@@ -243,6 +249,9 @@ fp_text <- function(
   }
   if (is_bool(strike)) {
     out$strike <- strike
+  }
+  if (is_bool(hidden)) {
+    out$hidden <- hidden
   }
   if (is_color(color)) {
     out$color <- color
@@ -300,7 +309,8 @@ fp_text_lite <- function(
   underlined = NA,
   strike = NA,
   vertical.align = "baseline",
-  shading.color = NA
+  shading.color = NA,
+  hidden = NA
 ) {
   fp_text(
     color = color,
@@ -314,7 +324,8 @@ fp_text_lite <- function(
     eastasia.family = eastasia.family,
     hansi.family = hansi.family,
     vertical.align = vertical.align,
-    shading.color = shading.color
+    shading.color = shading.color,
+    hidden = hidden
   )
 }
 
@@ -364,6 +375,7 @@ print.fp_text <- function(x, ...) {
     fontname_eastasia = x$eastasia.family,
     fontname.hansi = x$hansi.family,
     vertical_align = x$vertical.align,
+    hidden = isTRUE(x$hidden),
     stringsAsFactors = FALSE
   )
   print(out)
@@ -389,6 +401,7 @@ update.fp_text <- function(
   hansi.family,
   vertical.align,
   shading.color,
+  hidden,
   ...
 ) {
   if (!missing(font.size)) {
@@ -430,6 +443,9 @@ update.fp_text <- function(
   }
   if (!missing(shading.color)) {
     object <- check_set_color(object, shading.color)
+  }
+  if (!missing(hidden)) {
+    object <- check_set_bool(obj = object, hidden)
   }
 
   object

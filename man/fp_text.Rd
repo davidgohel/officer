@@ -20,7 +20,8 @@ fp_text(
   eastasia.family = NULL,
   hansi.family = NULL,
   vertical.align = "baseline",
-  shading.color = "transparent"
+  shading.color = "transparent",
+  hidden = FALSE
 )
 
 fp_text_lite(
@@ -35,7 +36,8 @@ fp_text_lite(
   underlined = NA,
   strike = NA,
   vertical.align = "baseline",
-  shading.color = NA
+  shading.color = NA,
+  hidden = NA
 )
 
 \method{format}{fp_text}(x, type = "wml", ...)
@@ -56,6 +58,7 @@ fp_text_lite(
   hansi.family,
   vertical.align,
   shading.color,
+  hidden,
   ...
 )
 }
@@ -94,6 +97,11 @@ or \code{'subscript'} or \code{'superscript'}}
 
 \item{shading.color}{shading color - a single character value specifying
 a valid color (e.g. "#000000" or "black").}
+
+\item{hidden}{is hidden. Hidden text keeps its other properties but is
+neither displayed nor printed by 'Word' (unless the reader asks to show
+hidden text); \verb{\\v} in RTF, \code{display:none} in HTML. 'PowerPoint' has no
+hidden text: the property is ignored there.}
 
 \item{x}{\code{fp_text} object}
 
