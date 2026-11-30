@@ -192,7 +192,8 @@ is_character <- function(x) {
 #' @param hidden is hidden. Hidden text keeps its other properties but is
 #' neither displayed nor printed by 'Word' (unless the reader asks to show
 #' hidden text); `\v` in RTF, `display:none` in HTML. 'PowerPoint' has no
-#' hidden text: the property is ignored there.
+#' hidden text: the property is ignored there. The paragraph mark of a
+#' paragraph is hidden with the `fp_mark` argument of [fpar()].
 #' @param font.family single character value. Specifies the font to
 #' be used to format characters in the Unicode range (U+0000-U+007F).
 #' @param cs.family optional font to be used to format

@@ -946,6 +946,13 @@ to_pml.block_table <- function(
 #' @param fp_t default text formatting properties. This is used as
 #' text formatting properties when simple text is provided as argument,
 #' see [fp_text()].
+#' @param fp_mark text formatting properties of the paragraph mark (the
+#' pilcrow, the end of the paragraph) in 'Word' and RTF documents, see
+#' [fp_text()]. `NULL` (default) leaves the paragraph mark as the style of
+#' the paragraph formats it. The paragraph mark gives its height to an
+#' empty paragraph and to the last line of a paragraph: for example,
+#' `fpar(fp_mark = fp_text_lite(font.size = 1, hidden = TRUE))` is an empty
+#' paragraph that takes no room. Its shading color is not used.
 #' @param values a list of cot objects. If provided, argument `...` will be ignored.
 #' @param object fpar object
 #' @examples
@@ -972,8 +979,12 @@ fpar <- function(
   ...,
   fp_p = fp_par(word_style = NA_character_),
   fp_t = fp_text_lite(),
-  values = NULL
+  values = NULL,
+  fp_mark = NULL
 ) {
+  if (!is.null(fp_mark) && !inherits(fp_mark, "fp_text")) {
+    stop("fp_mark must be NULL or a fp_text object.", call. = FALSE)
+  }
   out <- list()
 
   if (is.null(values)) {
@@ -983,6 +994,7 @@ fpar <- function(
   out$chunks <- values
   out$fp_p <- fp_p
   out$fp_t <- fp_t
+  out$fp_mark <- fp_mark
   class(out) <- c("fpar", "block")
   out
 }
@@ -990,12 +1002,15 @@ fpar <- function(
 #' @export
 #' @rdname fpar
 #' @importFrom stats update
-update.fpar <- function(object, fp_p = NULL, fp_t = NULL, ...) {
+update.fpar <- function(object, fp_p = NULL, fp_t = NULL, fp_mark = NULL, ...) {
   if (!is.null(fp_p)) {
     object$fp_p <- fp_p
   }
   if (!is.null(fp_t)) {
     object$fp_t <- fp_t
+  }
+  if (!is.null(fp_mark)) {
+    object$fp_mark <- fp_mark
   }
 
   object
@@ -1050,6 +1065,14 @@ to_wml.fpar <- function(x, add_ns = FALSE, style_id = NULL, ...) {
     )
   }
 
+  if (!is.null(x$fp_mark)) {
+    par_style <- sub(
+      "</w:pPr>$",
+      paste0(rpr_wml(paragraph_mark_properties(x$fp_mark)), "</w:pPr>"),
+      par_style
+    )
+  }
+
   chks <- fortify_fpar(x)
   if (is_equation_par(chks)) {
     z <- equation_par_wml(chks, x$fp_p)
@@ -1059,6 +1082,12 @@ to_wml.fpar <- function(x, add_ns = FALSE, style_id = NULL, ...) {
     z <- do.call(paste0, z)
   }
   paste0(open_tag, par_style, z, "</w:p>")
+}
+
+# The text properties of a paragraph mark: a shading has no meaning there.
+paragraph_mark_properties <- function(x) {
+  x$shading.color <- NA_character_
+  x
 }
 
 #' @export

@@ -7,6 +7,11 @@ text keeps its other properties but is neither displayed nor printed by
 'Word' (`w:vanish`), `\v` in RTF, `display:none` in HTML. 'PowerPoint' has
 no hidden text, the property is ignored there. Nothing is written when the
 text is not hidden, so that existing documents do not change.
+- `fpar()` gains `fp_mark`, the text properties of the paragraph mark (the
+end of the paragraph) in 'Word' and RTF documents. The paragraph mark gives
+its height to an empty paragraph and to the last line of a paragraph:
+`fpar(fp_mark = fp_text_lite(font.size = 1, hidden = TRUE))` is an empty
+paragraph that takes no room. `NULL` (default) changes nothing.
 
 # officer 0.7.9
 

@@ -9,10 +9,11 @@ fpar(
   ...,
   fp_p = fp_par(word_style = NA_character_),
   fp_t = fp_text_lite(),
-  values = NULL
+  values = NULL,
+  fp_mark = NULL
 )
 
-\method{update}{fpar}(object, fp_p = NULL, fp_t = NULL, ...)
+\method{update}{fpar}(object, fp_p = NULL, fp_t = NULL, fp_mark = NULL, ...)
 }
 \arguments{
 \item{...}{cot objects (\code{\link[=ftext]{ftext()}}, \code{\link[=external_img]{external_img()}})}
@@ -24,6 +25,14 @@ text formatting properties when simple text is provided as argument,
 see \code{\link[=fp_text]{fp_text()}}.}
 
 \item{values}{a list of cot objects. If provided, argument \code{...} will be ignored.}
+
+\item{fp_mark}{text formatting properties of the paragraph mark (the
+pilcrow, the end of the paragraph) in 'Word' and RTF documents, see
+\code{\link[=fp_text]{fp_text()}}. \code{NULL} (default) leaves the paragraph mark as the style of
+the paragraph formats it. The paragraph mark gives its height to an
+empty paragraph and to the last line of a paragraph: for example,
+\code{fpar(fp_mark = fp_text_lite(font.size = 1, hidden = TRUE))} is an empty
+paragraph that takes no room. Its shading color is not used.}
 
 \item{object}{fpar object}
 }

@@ -110,3 +110,39 @@ test_that("fpar css", {
   val <- has_css_attr(val, atname = "text-align", value = "center")
   expect_true(val)
 })
+
+test_that("fp_mark formats the paragraph mark in Word and RTF", {
+  # by default, nothing is written for the paragraph mark, even with fp_t
+  for (x in list(fpar("text"), fpar("text", fp_t = fp_text_lite(bold = TRUE)))) {
+    expect_false(grepl("<w:pPr>.*<w:rPr>.*</w:pPr>", to_wml(x)))
+  }
+  # fp_t is not used for the paragraph mark (a shading without color is fine)
+  expect_no_error(to_wml(fpar(
+    ftext("x", fp_text_lite(color = "black")),
+    fp_t = fp_text_lite(shading.color = "yellow")
+  )))
+
+  # an empty hidden paragraph of 1 point
+  sep <- fpar(fp_mark = fp_text_lite(hidden = TRUE, font.size = 1))
+  doc <- read_xml(paste0(
+    "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">",
+    to_wml(sep),
+    "</w:document>"
+  ))
+  mark <- xml_find_first(doc, "//w:p/w:pPr/w:rPr")
+  expect_false(inherits(mark, "xml_missing"))
+  expect_false(inherits(xml_find_first(mark, "w:vanish"), "xml_missing"))
+  expect_identical(xml_attr(xml_find_first(mark, "w:sz"), "val"), "2")
+  expect_match(to_rtf(sep), "\\v\\fs2 \\par}", fixed = TRUE)
+  expect_false(grepl("\\v", to_rtf(fpar("a")), fixed = TRUE))
+
+  # a shading of the paragraph mark is not used
+  expect_no_error(to_wml(fpar("a", fp_mark = fp_text_lite(shading.color = "yellow"))))
+  # the mark of a paragraph with a Word style
+  styled <- to_wml(fpar("a", fp_mark = fp_text_lite(bold = TRUE)), style_id = "Heading1")
+  expect_match(styled, "<w:pStyle w:val=\"Heading1\"/><w:rPr>.*</w:rPr></w:pPr>")
+  # update() and checks
+  x <- update(fpar("a"), fp_mark = fp_text_lite(hidden = TRUE))
+  expect_true(x$fp_mark$hidden)
+  expect_error(fpar("a", fp_mark = fp_par()), "fp_mark must be NULL or a fp_text object")
+})

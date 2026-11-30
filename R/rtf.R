@@ -31,6 +31,10 @@ to_rtf.fpar <- function(x, ...) {
   rtf_chunks <- lapply(chks, to_rtf, display = is_equation_par(chks))
   rtf_chunks$collapse <- ""
   rtf_chunks <- do.call(paste0, rtf_chunks)
+  # the paragraph mark takes the text properties in effect at \\par
+  if (!is.null(x$fp_mark)) {
+    rtf_chunks <- paste0(rtf_chunks, rpr_rtf(paragraph_mark_properties(x$fp_mark)))
+  }
   style_index <- attr(x, "rtf_style_index")
   if (!is.null(style_index)) {
     # Canonical RTF emission for a styled paragraph (RTF spec, additive

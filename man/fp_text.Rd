@@ -101,7 +101,8 @@ a valid color (e.g. "#000000" or "black").}
 \item{hidden}{is hidden. Hidden text keeps its other properties but is
 neither displayed nor printed by 'Word' (unless the reader asks to show
 hidden text); \verb{\\v} in RTF, \code{display:none} in HTML. 'PowerPoint' has no
-hidden text: the property is ignored there.}
+hidden text: the property is ignored there. The paragraph mark of a
+paragraph is hidden with the \code{fp_mark} argument of \code{\link[=fpar]{fpar()}}.}
 
 \item{x}{\code{fp_text} object}
 
