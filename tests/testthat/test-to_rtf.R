@@ -249,3 +249,11 @@ test_that("jpeg images are converted to png", {
   floating <- to_rtf(floating_external_img(img, width = 1, height = 1))
   expect_equal(blip_data(floating), "89504e47")
 })
+
+test_that("rtf paragraph spacing: space before is padding.top", {
+  fp <- fp_par(padding.top = 10, padding.bottom = 2)
+  expect_match(format(fp, type = "rtf"), "\\sb200\\sa40", fixed = TRUE)
+  # the same in Word
+  wml <- format(fp, type = "wml")
+  expect_match(wml, "w:after=\"40\" w:before=\"200\"", fixed = TRUE)
+})

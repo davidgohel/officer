@@ -739,10 +739,11 @@ ppr_rtf <- function(x, include_pard = TRUE) {
   }
   topbot_spacing <- ""
   if (!is.na(x$padding.bottom) && !is.na(x$padding.top)) {
+    # \sb: space before the paragraph, \sa: space after
     topbot_spacing <- sprintf(
       "\\sb%.0f\\sa%.0f",
-      x$padding.bottom * 20,
-      x$padding.top * 20
+      x$padding.top * 20,
+      x$padding.bottom * 20
     )
   }
 

@@ -18,6 +18,13 @@ break before", `\pagebb` in RTF, `break-before:page` in HTML). Unlike a
 page break added with `run_pagebreak()`, it takes no room, so that a
 paragraph after a table filling its page does not leave a blank page.
 
+## Issues
+
+- RTF: the space before a paragraph is `padding.top` and the space after is
+`padding.bottom`, as in 'Word'; they were swapped. Paragraphs, RTF
+paragraph styles and the cells of 'flextable' tables in RTF with different
+top and bottom paddings were concerned.
+
 # officer 0.7.9
 
 ## Features
