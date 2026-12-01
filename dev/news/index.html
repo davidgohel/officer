@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.005</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,8 @@
 <code><a href="../reference/fpar.html">fpar()</a></code> gains <code>fp_mark</code>, the text properties of the paragraph mark (the end of the paragraph) in ‘Word’ and RTF documents. The paragraph mark gives its height to an empty paragraph and to the last line of a paragraph: <code>fpar(fp_mark = fp_text_lite(font.size = 1, hidden = TRUE))</code> is an empty paragraph that takes no room. <code>NULL</code> (default) changes nothing.</li>
 <li>
 <code><a href="../reference/fp_par.html">fp_par()</a></code>, <code><a href="../reference/fp_par.html">fp_par_lite()</a></code> and <code><a href="../reference/fp_par.html">update.fp_par()</a></code> gain <code>page_break_before</code>: the paragraph starts a new page (‘Word’ option “Page break before”, <code>\pagebb</code> in RTF, <code>break-before:page</code> in HTML). Unlike a page break added with <code><a href="../reference/run_pagebreak.html">run_pagebreak()</a></code>, it takes no room, so that a paragraph after a table filling its page does not leave a blank page.</li>
+<li>
+<code><a href="../reference/docx_dim.html">docx_dim()</a></code> also returns <code>body</code>, the width and height of the body of the page (the page without its margins and gutter), the room that a table split into pages can take. It also measures a section made with <code><a href="../reference/prop_section.html">prop_section()</a></code> and the default section of an RTF document made with <code><a href="../reference/rtf_doc.html">rtf_doc()</a></code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="issues-0-7-10">Issues<a class="anchor" aria-label="anchor" href="#issues-0-7-10"></a></h3>

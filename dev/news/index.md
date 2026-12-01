@@ -29,6 +29,13 @@
   [`run_pagebreak()`](https://davidgohel.github.io/officer/dev/reference/run_pagebreak.md),
   it takes no room, so that a paragraph after a table filling its page
   does not leave a blank page.
+- [`docx_dim()`](https://davidgohel.github.io/officer/dev/reference/docx_dim.md)
+  also returns `body`, the width and height of the body of the page (the
+  page without its margins and gutter), the room that a table split into
+  pages can take. It also measures a section made with
+  [`prop_section()`](https://davidgohel.github.io/officer/dev/reference/prop_section.md)
+  and the default section of an RTF document made with
+  [`rtf_doc()`](https://davidgohel.github.io/officer/dev/reference/rtf_doc.md).
 
 ### Issues
 

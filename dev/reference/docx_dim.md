@@ -1,7 +1,19 @@
 # 'Word' page layout
 
-Get page width, page height and margins (in inches). The return values
-are those corresponding to the section where the cursor is.
+Get page width, page height and margins (in inches), and the size of the
+body of the page, where text and tables go. For an `rdocx` object, the
+values are those of the section where the cursor is. A section made with
+[`prop_section()`](https://davidgohel.github.io/officer/dev/reference/prop_section.md),
+or the default section of an RTF document made with
+[`rtf_doc()`](https://davidgohel.github.io/officer/dev/reference/rtf_doc.md),
+can be measured too.
+
+The body is the page without its margins (and the gutter): it is the
+room that a table split into pages can take, see for example
+`flextable::split_to_pages()`. Page headers and footers are drawn in the
+margins; if a page header is higher than the top margin, 'Word' moves
+the body down and the body is smaller than measured here. With several
+section columns, each column is narrower than the body.
 
 ## Usage
 
@@ -13,7 +25,16 @@ docx_dim(x)
 
 - x:
 
-  an `rdocx` object
+  an `rdocx` object, a
+  [`prop_section()`](https://davidgohel.github.io/officer/dev/reference/prop_section.md)
+  object or an `rtf` object made with
+  [`rtf_doc()`](https://davidgohel.github.io/officer/dev/reference/rtf_doc.md).
+
+## Value
+
+a list with `page` (width and height), `landscape`, `margins` (top,
+bottom, left, right, header, footer) and `body` (width and height), in
+inches.
 
 ## See also
 
@@ -39,4 +60,14 @@ docx_dim(read_docx())
 #>       top    bottom      left     right    header    footer 
 #> 0.9840278 0.9840278 0.9840278 0.9840278 0.4916667 0.4916667 
 #> 
+#> $body
+#>    width   height 
+#> 6.295833 9.726389 
+#> 
+
+# a landscape section
+sec <- prop_section(page_size = page_size(orient = "landscape"))
+docx_dim(sec)$body
+#>  width height 
+#>  9.725  6.300 
 ```
