@@ -17,6 +17,10 @@ paragraph that takes no room. `NULL` (default) changes nothing.
 break before", `\pagebb` in RTF, `break-before:page` in HTML). Unlike a
 page break added with `run_pagebreak()`, it takes no room, so that a
 paragraph after a table filling its page does not leave a blank page.
+- `docx_dim()` also returns `body`, the width and height of the body of the
+page (the page without its margins and gutter), the room that a table split
+into pages can take. It also measures a section made with `prop_section()`
+and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 

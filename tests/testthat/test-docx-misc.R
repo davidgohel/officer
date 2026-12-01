@@ -8,7 +8,7 @@ test_that("docx dim", {
   x <- read_docx()
   dims <- docx_dim(x)
 
-  expect_equal(names(dims), c("page", "landscape", "margins"))
+  expect_equal(names(dims), c("page", "landscape", "margins", "body"))
   expect_length(dims$page, 2)
   expect_length(dims$landscape, 1)
   expect_length(dims$margins, 6)
@@ -33,6 +33,7 @@ test_that("docx dim", {
   x <- body_end_block_section(x, block_section(ps))
   x <- cursor_begin(x)
   dims <- docx_dim(x)
+  dims$body <- NULL
   expect_equivalent(
     object = dims,
     expected = list(
@@ -273,4 +274,33 @@ test_that("autoHyphenation", {
   xml_settings <- read_xml(xml_settings_file)
   autoHyphenation_node <- xml_find_first(xml_settings, "//w:autoHyphenation")
   expect_false(inherits(autoHyphenation_node, "xml_missing"))
+})
+
+test_that("docx_dim() gives the body of the page", {
+  dims <- docx_dim(read_docx())
+  expect_equal(
+    dims$body,
+    c(
+      width = unname(dims$page["width"] - dims$margins["left"] - dims$margins["right"]),
+      height = unname(dims$page["height"] - dims$margins["top"] - dims$margins["bottom"])
+    )
+  )
+
+  # a prop_section, alone or as the section of a document
+  ps <- prop_section(
+    page_size = page_size(orient = "landscape"),
+    page_margins = page_mar(top = 1.5, left = 0.5, right = 0.75, gutter = 0.25)
+  )
+  sec_dims <- docx_dim(ps)
+  expect_true(sec_dims$landscape)
+  expect_equal(sec_dims$body[["width"]], 16838 / 1440 - 0.5 - 0.75 - 0.25)
+  expect_equal(sec_dims$body[["height"]], 11906 / 1440 - 1.5 - 1417 / 1440)
+  doc <- body_set_default_section(read_docx(), ps)
+  doc_dims <- docx_dim(doc)
+  expect_equal(doc_dims$body, sec_dims$body, tolerance = 0.001)
+  expect_equal(doc_dims$margins, sec_dims$margins, tolerance = 0.001)
+
+  # the default section of an RTF document
+  expect_equal(docx_dim(rtf_doc(def_sec = ps))$body, sec_dims$body)
+  expect_error(docx_dim(fp_par()), "rdocx object, a prop_section object or an rtf object")
 })

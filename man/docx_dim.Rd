@@ -7,14 +7,34 @@
 docx_dim(x)
 }
 \arguments{
-\item{x}{an \code{rdocx} object}
+\item{x}{an \code{rdocx} object, a \code{\link[=prop_section]{prop_section()}} object or an \code{rtf} object
+made with \code{\link[=rtf_doc]{rtf_doc()}}.}
+}
+\value{
+a list with \code{page} (width and height), \code{landscape}, \code{margins}
+(top, bottom, left, right, header, footer) and \code{body} (width and
+height), in inches.
 }
 \description{
-Get page width, page height and margins (in inches). The return values
-are those corresponding to the section where the cursor is.
+Get page width, page height and margins (in inches), and the
+size of the body of the page, where text and tables go. For an \code{rdocx}
+object, the values are those of the section where the cursor is. A
+section made with \code{\link[=prop_section]{prop_section()}}, or the default section of an RTF
+document made with \code{\link[=rtf_doc]{rtf_doc()}}, can be measured too.
+
+The body is the page without its margins (and the gutter): it is the
+room that a table split into pages can take, see for example
+\code{flextable::split_to_pages()}. Page headers and footers are drawn in the
+margins; if a page header is higher than the top margin, 'Word' moves the
+body down and the body is smaller than measured here. With several
+section columns, each column is narrower than the body.
 }
 \examples{
 docx_dim(read_docx())
+
+# a landscape section
+sec <- prop_section(page_size = page_size(orient = "landscape"))
+docx_dim(sec)$body
 }
 \seealso{
 Other functions for Word document informations:

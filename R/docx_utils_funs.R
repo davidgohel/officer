@@ -317,32 +317,95 @@ docx_bookmarks <- function(x) {
 
 #' @export
 #' @title 'Word' page layout
-#' @description Get page width, page height and margins (in inches). The return values
-#' are those corresponding to the section where the cursor is.
-#' @param x an `rdocx` object
+#' @description Get page width, page height and margins (in inches), and the
+#' size of the body of the page, where text and tables go. For an `rdocx`
+#' object, the values are those of the section where the cursor is. A
+#' section made with [prop_section()], or the default section of an RTF
+#' document made with [rtf_doc()], can be measured too.
+#'
+#' The body is the page without its margins (and the gutter): it is the
+#' room that a table split into pages can take, see for example
+#' `flextable::split_to_pages()`. Page headers and footers are drawn in the
+#' margins; if a page header is higher than the top margin, 'Word' moves the
+#' body down and the body is smaller than measured here. With several
+#' section columns, each column is narrower than the body.
+#' @param x an `rdocx` object, a [prop_section()] object or an `rtf` object
+#' made with [rtf_doc()].
+#' @return a list with `page` (width and height), `landscape`, `margins`
+#' (top, bottom, left, right, header, footer) and `body` (width and
+#' height), in inches.
 #' @examples
 #' docx_dim(read_docx())
+#'
+#' # a landscape section
+#' sec <- prop_section(page_size = page_size(orient = "landscape"))
+#' docx_dim(sec)$body
 #' @family functions for Word document informations
 docx_dim <- function(x) {
-  cursor <- as.character(x$officer_cursor)
-  if (is.na(cursor)) {
-    next_section <- xml_find_first(
-      x$doc_obj$get(),
-      "/w:document/w:body/w:sectPr"
-    )
-  } else {
-    xpath_ <- paste0(
-      file.path(cursor, "following-sibling::w:sectPr"),
-      "|",
-      file.path(cursor, "following-sibling::w:p/w:pPr/w:sectPr"),
-      "|",
-      "//w:sectPr"
-    )
-    next_section <- xml_find_first(x$doc_obj$get(), xpath_)
+  if (inherits(x, "rtf")) {
+    x <- x$default_section
   }
+  if (inherits(x, "prop_section")) {
+    sd <- prop_section_dimensions(x)
+  } else if (inherits(x, "rdocx")) {
+    cursor <- as.character(x$officer_cursor)
+    if (is.na(cursor)) {
+      next_section <- xml_find_first(
+        x$doc_obj$get(),
+        "/w:document/w:body/w:sectPr"
+      )
+    } else {
+      xpath_ <- paste0(
+        file.path(cursor, "following-sibling::w:sectPr"),
+        "|",
+        file.path(cursor, "following-sibling::w:p/w:pPr/w:sectPr"),
+        "|",
+        "//w:sectPr"
+      )
+      next_section <- xml_find_first(x$doc_obj$get(), xpath_)
+    }
 
-  sd <- section_dimensions(next_section)
-  sd$page <- sd$page / (20 * 72)
-  sd$margins <- sd$margins / (20 * 72)
+    sd <- section_dimensions(next_section)
+    sd$page <- sd$page / (20 * 72)
+    sd$margins <- sd$margins / (20 * 72)
+    gutter <- as.numeric(xml_attr(
+      xml_find_first(next_section, "w:pgMar"),
+      "gutter"
+    ))
+    sd$gutter <- if (is.na(gutter)) 0 else gutter / (20 * 72)
+  } else {
+    stop(
+      "x must be an rdocx object, a prop_section object or an rtf object.",
+      call. = FALSE
+    )
+  }
+  gutter <- sd$gutter
+  sd$gutter <- NULL
+  sd$body <- c(
+    width = unname(sd$page["width"] - sd$margins["left"] -
+      sd$margins["right"] - gutter),
+    height = unname(sd$page["height"] - sd$margins["top"] -
+      sd$margins["bottom"])
+  )
   sd
+}
+
+# The dimensions of a prop_section, in inches, as docx_dim() gives them.
+prop_section_dimensions <- function(x) {
+  size <- x$page_size %||% page_size()
+  mar <- x$page_margins %||% page_mar()
+  value <- function(z) if (is.null(z)) NA_real_ else as.numeric(z)
+  list(
+    page = c(width = value(size$width), height = value(size$height)),
+    landscape = identical(size$orient, "landscape"),
+    margins = c(
+      top = value(mar$top),
+      bottom = value(mar$bottom),
+      left = value(mar$left),
+      right = value(mar$right),
+      header = value(mar$header),
+      footer = value(mar$footer)
+    ),
+    gutter = value(mar$gutter %||% 0)
+  )
 }
