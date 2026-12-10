@@ -39,6 +39,22 @@
 
 ### Issues
 
+- [`body_remove()`](https://davidgohel.github.io/officer/dev/reference/body_remove.md)
+  no longer fails with “x$`nodes_names[x`$which\] == what is not TRUE”
+  after a block was inserted anywhere but at the end of the document.
+  The cursor kept the names of the blocks of the body in the wrong
+  order: the name of an inserted block always went to the second
+  position, whatever the position of the cursor. The documents written
+  are unchanged.
+- `body_add_*()` no longer slows down as the document grows
+  ([\#738](https://github.com/davidgohel/officer/issues/738)). The query
+  that locates the cursor now gets the namespaces it needs, instead of
+  letting ‘xml2’ collect them from the whole document on every call:
+  that collection is proportional to the number of namespace
+  declarations in the tree, and every inserted block adds five of them.
+  2000 paragraphs added one by one take 0.3 s instead of 3.5 s, and the
+  cost per block no longer grows with the size of the document. The
+  documents written are unchanged.
 - RTF: the space before a paragraph is `padding.top` and the space after
   is `padding.bottom`, as in ‘Word’; they were swapped. Paragraphs, RTF
   paragraph styles and the cells of ‘flextable’ tables in RTF with

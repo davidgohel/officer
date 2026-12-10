@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.006</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.008</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,11 @@
 </ul></div>
 <div class="section level3">
 <h3 id="issues-0-7-10">Issues<a class="anchor" aria-label="anchor" href="#issues-0-7-10"></a></h3>
-<ul><li>RTF: the space before a paragraph is <code>padding.top</code> and the space after is <code>padding.bottom</code>, as in ‘Word’; they were swapped. Paragraphs, RTF paragraph styles and the cells of ‘flextable’ tables in RTF with different top and bottom paddings were concerned.</li>
+<ul><li>
+<code><a href="../reference/body_remove.html">body_remove()</a></code> no longer fails with “x<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>o</mi><mi>d</mi><mi>e</mi><msub><mi>s</mi><mi>n</mi></msub><mi>a</mi><mi>m</mi><mi>e</mi><mi>s</mi><mo stretchy="false" form="prefix">[</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">nodes_names[x</annotation></semantics></math>which] == what is not TRUE” after a block was inserted anywhere but at the end of the document. The cursor kept the names of the blocks of the body in the wrong order: the name of an inserted block always went to the second position, whatever the position of the cursor. The documents written are unchanged.</li>
+<li>
+<code>body_add_*()</code> no longer slows down as the document grows (<a href="https://github.com/davidgohel/officer/issues/738" class="external-link">#738</a>). The query that locates the cursor now gets the namespaces it needs, instead of letting ‘xml2’ collect them from the whole document on every call: that collection is proportional to the number of namespace declarations in the tree, and every inserted block adds five of them. 2000 paragraphs added one by one take 0.3 s instead of 3.5 s, and the cost per block no longer grows with the size of the document. The documents written are unchanged.</li>
+<li>RTF: the space before a paragraph is <code>padding.top</code> and the space after is <code>padding.bottom</code>, as in ‘Word’; they were swapped. Paragraphs, RTF paragraph styles and the cells of ‘flextable’ tables in RTF with different top and bottom paddings were concerned.</li>
 <li>HTML: a paragraph made with <code><a href="../reference/fp_par.html">fp_par_lite()</a></code> (in <code><a href="../reference/fpar.html">fpar()</a></code>, rendered in an R Markdown or Quarto HTML document) failed with “missing value where TRUE/FALSE needed”: only the properties that are set are now written.</li>
 </ul></div>
 </div>
