@@ -224,20 +224,19 @@ cursor_append <- function(x, what) {
   x$which <- x$which + 1L
   x
 }
+# `nodes_names` follows the order of the blocks of the body: the name of the
+# block inserted goes to the position the block takes, not to a fixed one.
+# `append()` is used for its `after = 0` case: `x[-seq_len(0)]` is empty, not
+# the whole of `x`.
 cursor_add_after <- function(x, what) {
-  seq_left <- seq_along(x$which)
-  set_left <- x$nodes_names[seq_left]
-  set_right <- x$nodes_names[-seq_left]
-  x$nodes_names <- c(set_left, what, set_right)
+  x$nodes_names <- append(x$nodes_names, what, after = x$which)
   x$which <- x$which + 1L
   x
 }
 
 cursor_add_before <- function(x, what) {
-  seq_left <- seq_along(x$which - 1)
-  set_left <- x$nodes_names[seq_left]
-  set_right <- x$nodes_names[-seq_left]
-  x$nodes_names <- c(set_left, what, set_right)
+  # the cursor keeps its index, so it now names the block inserted
+  x$nodes_names <- append(x$nodes_names, what, after = x$which - 1L)
   x
 }
 cursor_replace_nodename <- function(x, what) {

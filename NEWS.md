@@ -24,6 +24,11 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- `body_remove()` no longer fails with "x$nodes_names[x$which] == what is
+not TRUE" after a block was inserted anywhere but at the end of the
+document. The cursor kept the names of the blocks of the body in the wrong
+order: the name of an inserted block always went to the second position,
+whatever the position of the cursor. The documents written are unchanged.
 - `body_add_*()` no longer slows down as the document grows (#738). The
 query that locates the cursor now gets the namespaces it needs, instead of
 letting 'xml2' collect them from the whole document on every call: that
