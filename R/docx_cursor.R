@@ -192,11 +192,25 @@ as.character.officer_cursor <- function(x, ...) {
 }
 
 ## xml on cursor ----
+
+# The namespaces are passed explicitly. When `ns` is missing, xml2 calls
+# `xml_ns()` for every query: it walks the whole document to collect namespace
+# declarations and does not deduplicate them, so the cost grows with the number
+# of declarations in the tree. Each block inserted by `body_add_*()` adds five
+# of them (four written by `to_wml(add_ns = TRUE)`, plus one for the `xml:`
+# prefix of `xml:space`, materialised by `xmlCopyNode()` and not serialised),
+# which is what makes `body_add_*()` slow down as the document grows (#738).
+# XPath binds prefixes to URIs, so the query holds whatever prefix the document
+# itself uses for the WordprocessingML namespace.
+ns_wml_main <- c(
+  w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+)
+
 ooxml_on_cursor <- function(x, node) {
   if (length(x$nodes_names) < 1) {
     return(NULL)
   }
-  node <- xml_find_first(node, as.character(x))
+  node <- xml_find_first(node, as.character(x), ns = ns_wml_main)
   if (inherits(node, "xml_missing")) {
     stop("cursor does not correspond to any node", call. = FALSE)
   }

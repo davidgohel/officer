@@ -24,6 +24,13 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- `body_add_*()` no longer slows down as the document grows (#738). The
+query that locates the cursor now gets the namespaces it needs, instead of
+letting 'xml2' collect them from the whole document on every call: that
+collection is proportional to the number of namespace declarations in the
+tree, and every inserted block adds five of them. 2000 paragraphs added one
+by one take 0.3 s instead of 3.5 s, and the cost per block no longer grows
+with the size of the document. The documents written are unchanged.
 - RTF: the space before a paragraph is `padding.top` and the space after is
 `padding.bottom`, as in 'Word'; they were swapped. Paragraphs, RTF
 paragraph styles and the cells of 'flextable' tables in RTF with different
