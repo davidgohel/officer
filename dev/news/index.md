@@ -39,6 +39,45 @@
 
 ### Issues
 
+- In RTF documents, `run_autonum(start_at = )` no longer writes “Error!
+  Bookmark not defined.” and `run_autonum(tnd = )` writes the number of
+  the heading instead of its text. The switch `\r` of these two fields
+  was written with a single backslash, an RTF control word that readers
+  drop: ‘Word’ then read the starting number as a bookmark name, and the
+  heading reference gave the whole heading.
+- In RTF documents, text after a highlighted or a transparent shading no
+  longer loses its first character. A transparent shading, the default
+  of
+  [`fp_text()`](https://davidgohel.github.io/officer/dev/reference/fp_text.md),
+  was written as a highlight, and `\highlightN` was written without the
+  space that ends a control word: a leading space was lost, and a
+  leading digit was read as part of the colour index. A transparent
+  shading now writes nothing.
+- In RTF documents, the text properties of a run no longer apply to the
+  runs that follow it in the paragraph. Bold, italic, underline, strike
+  and superscript were written without a group around the run, and
+  `FALSE` writes nothing: after a bold run, a run with `bold = FALSE`
+  was still bold. This affected
+  [`rtf_add()`](https://davidgohel.github.io/officer/dev/reference/rtf_add.md)
+  with
+  [`fpar()`](https://davidgohel.github.io/officer/dev/reference/fpar.md),
+  [`run_word_field()`](https://davidgohel.github.io/officer/dev/reference/run_word_field.md)
+  and the captions of ‘flextable’ tables; the cells of ‘flextable’
+  tables were not affected.
+- In RTF documents, a reference to a bookmark whose name holds a `:` or
+  a `-` is no longer empty. ‘Word’ only reads letters, digits and `_` in
+  the name of a bookmark of an RTF document: the bookmark was not
+  created, and
+  [`run_reference()`](https://davidgohel.github.io/officer/dev/reference/run_reference.md)
+  gave an empty text, silently. These are the labels of ‘bookdown’
+  (`tab:x`) and of ‘Quarto’ (`tbl-x`). Such a name is now written with
+  `_` in place of these characters, cut to 31 characters and followed by
+  a short hash of the whole name, for the bookmark of
+  [`run_autonum()`](https://davidgohel.github.io/officer/dev/reference/run_autonum.md)
+  and for the references to it alike: two different names never give the
+  same one, and the name stays within the 40 characters ‘Word’ reads.
+  Names that ‘Word’ already reads, and documents in the docx format, are
+  unchanged.
 - RTF documents no longer lose text that holds a backslash or a brace.
   These three characters are the syntax of RTF, and they were written
   out as they were: a `{` made the file unreadable, a `}` dropped
