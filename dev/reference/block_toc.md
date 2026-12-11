@@ -17,7 +17,12 @@ block_toc(level = 3, style = NULL, seq_id = NULL, separator = ";")
 - style:
 
   optional. If not NULL, its value is used as style in the document that
-  will be used to build entries of the TOC.
+  will be used to build entries of the TOC. 'Word' reads the style name
+  in the language of its interface: a custom style with the name a
+  built-in style takes in that language is not found, and the table is
+  empty. For example, a custom style named "Légende" in a French 'Word',
+  where it is the name of the built-in "Caption" style. Give such a
+  style another name.
 
 - seq_id:
 

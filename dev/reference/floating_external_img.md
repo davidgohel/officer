@@ -147,5 +147,5 @@ print(x, target = tempfile(fileext = ".docx"))
 rtf_doc <- rtf_doc()
 rtf_doc <- rtf_add(rtf_doc, an_fpar)
 print(rtf_doc, target = tempfile(fileext = ".rtf"))
-#> [1] "/tmp/RtmphHYP1b/file17dc7a2e9440.rtf"
+#> [1] "/tmp/RtmpwE72QS/file173857f6218.rtf"
 ```

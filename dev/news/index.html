@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.017</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="issues-0-7-10">Issues<a class="anchor" aria-label="anchor" href="#issues-0-7-10"></a></h3>
-<ul><li>When a ‘Word’ document is written, an image whose <code>&lt;a:blip&gt;</code> holds a file path is now found whatever comes before <code>r:embed</code>, such as a namespace declaration or another attribute. The image was found only when <code>r:embed</code> was the first attribute: raw XML written by another tool (a Python library, copied as it is by ‘pandoc’ in a ‘Quarto’ document) was left with an unresolved image, and <code>flextable::repair_docx()</code> could not repair it.</li>
+<ul><li>The documentation of <code><a href="../reference/body_add_toc.html">body_add_toc()</a></code> and <code><a href="../reference/block_toc.html">block_toc()</a></code> says that ‘Word’ does not find a custom style that has the name of a built-in style in the language of its interface (“Légende” in a French ‘Word’): the table is then empty. Other names, accented or not, work.</li>
+<li>When a ‘Word’ document is written, an image whose <code>&lt;a:blip&gt;</code> holds a file path is now found whatever comes before <code>r:embed</code>, such as a namespace declaration or another attribute. The image was found only when <code>r:embed</code> was the first attribute: raw XML written by another tool (a Python library, copied as it is by ‘pandoc’ in a ‘Quarto’ document) was left with an unresolved image, and <code>flextable::repair_docx()</code> could not repair it.</li>
 <li>The documentation of <code><a href="../reference/prop_section.html">prop_section()</a></code> says that ‘Word’ uses <code>header_even</code> and <code>footer_even</code> only with <code>docx_set_settings(even_and_odd_headers = TRUE)</code>, and its example sets it: without it, the example showed the default header on every page.</li>
 <li>In RTF documents with headers or footers for even pages, the default header and footer now go to the odd pages and the even ones to the even pages, as in ‘Word’. The two were inverted: <code>header_default</code> was written for the left pages of RTF, which are the even pages. If you swapped <code>header_default</code> and <code>header_even</code> (or the footers) to get the right pages, swap them back.</li>
 <li>In RTF documents, a section with a header or a footer for its first page no longer loses the default header and footer on the following pages. They were written for the left pages (<code>\headerl</code>, <code>\footerl</code>), which ‘Word’ ignores when the document does not distinguish even and odd pages: every page after the first one had no header nor footer.</li>

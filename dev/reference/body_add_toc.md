@@ -28,7 +28,11 @@ body_add_toc(x, level = 3, pos = "after", style = NULL, separator = ";")
 - style:
 
   optional. style in the document that will be used to build entries of
-  the TOC.
+  the TOC. 'Word' reads the style name in the language of its interface:
+  a custom style with the name a built-in style takes in that language
+  is not found, and the table is empty. For example, a custom style
+  named "Légende" in a French 'Word', where it is the name of the
+  built-in "Caption" style. Give such a style another name.
 
 - separator:
 

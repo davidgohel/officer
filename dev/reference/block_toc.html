@@ -9,7 +9,7 @@ of content for Word documents."><meta property="og:image" content="https://david
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.017</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,12 @@ of content for Word documents.</p>
 
 <dt id="arg-style">style<a class="anchor" aria-label="anchor" href="#arg-style"></a></dt>
 <dd><p>optional. If not NULL, its value is used as style in the
-document that will be used to build entries of the TOC.</p></dd>
+document that will be used to build entries of the TOC.
+'Word' reads the style name in the language of its interface: a custom
+style with the name a built-in style takes in that language is not found,
+and the table is empty. For example, a custom style named "Légende" in a
+French 'Word', where it is the name of the built-in "Caption" style. Give
+such a style another name.</p></dd>
 
 
 <dt id="arg-seq-id">seq_id<a class="anchor" aria-label="anchor" href="#arg-seq-id"></a></dt>
