@@ -318,3 +318,11 @@ test_that("rtf highlight ends its control word and skips transparent", {
   expect_no_match(rtf, "%ftshading", fixed = TRUE)
   expect_false(grepl("highlight[0-9]+ after", rtf))
 })
+
+test_that("rtf field switches of run_autonum are escaped", {
+  # a single backslash in \fldinst is an RTF control word that readers
+  # drop: '\r 5' was lost, and Word read '5' as a bookmark name
+  out <- to_rtf(run_autonum(seq_id = "fig", start_at = 5, tnd = 1, tns = "-"))
+  expect_match(out, "SEQ fig \\\\* Arabic \\\\r 5}", fixed = TRUE)
+  expect_match(out, "STYLEREF 1 \\\\r}", fixed = TRUE)
+})

@@ -435,7 +435,7 @@ to_rtf.run_autonum <- function(x, ...) {
 
   seq_str <- paste0("SEQ ", x$seq_id, " \\\\* Arabic")
   if (!is.null(x$start_at) && is.numeric(x$start_at)) {
-    seq_str <- paste(seq_str, "\\r", as.integer(x$start_at))
+    seq_str <- paste(seq_str, "\\\\r", as.integer(x$start_at))
   }
 
   sqf <- run_word_field(field = seq_str, prop = x$pr)
@@ -444,7 +444,7 @@ to_rtf.run_autonum <- function(x, ...) {
   if (x$tnd > 0) {
     z <- paste0(
       to_rtf(run_word_field(
-        field = paste0("STYLEREF ", x$tnd, " \\r"),
+        field = paste0("STYLEREF ", x$tnd, " \\\\r"),
         prop = x$pr
       )),
       to_rtf(ftext(x$tns, prop = x$pr))

@@ -24,6 +24,12 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- In RTF documents, `run_autonum(start_at = )` no longer writes "Error!
+Bookmark not defined." and `run_autonum(tnd = )` writes the number of the
+heading instead of its text. The switch `\r` of these two fields was written
+with a single backslash, an RTF control word that readers drop: 'Word' then
+read the starting number as a bookmark name, and the heading reference gave
+the whole heading.
 - In RTF documents, text after a highlighted or a transparent shading no
 longer loses its first character. A transparent shading, the default of
 `fp_text()`, was written as a highlight, and `\highlightN` was written
