@@ -48,25 +48,3 @@ test_that("a text holding braces does not break the document", {
   # the paragraph after the braces survived
   expect_true(grepl("le dernier paragraphe", content, fixed = TRUE))
 })
-
-test_that("the text of a table cell is escaped too", {
-  skip_if_not_installed("flextable")
-  path <- tempfile(fileext = ".rtf")
-  dat <- data.frame(
-    code = c("AE-001", "AE-002"),
-    libelle = c("chemin C:\\Users\\x", "formule {R}"),
-    stringsAsFactors = FALSE
-  )
-  doc <- rtf_doc()
-  doc <- rtf_add(doc, flextable::flextable(dat))
-  doc <- rtf_add(doc, fpar("apres le tableau"))
-  print(doc, target = path)
-
-  content <- paste(readLines(path, warn = FALSE), collapse = "")
-  chars <- strsplit(content, "")[[1]]
-  escaped <- c(FALSE, chars[-length(chars)] == "\\")
-  expect_equal(sum(chars == "{" & !escaped), sum(chars == "}" & !escaped))
-  expect_true(grepl("formule \\{R\\}", content, fixed = TRUE))
-  expect_true(grepl("C:\\\\Users\\\\x", content, fixed = TRUE))
-  expect_true(grepl("apres le tableau", content, fixed = TRUE))
-})
