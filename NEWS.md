@@ -24,6 +24,11 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- In RTF documents, a section with a header or a footer for its first page
+no longer loses the default header and footer on the following pages. They
+were written for the left pages (`\headerl`, `\footerl`), which 'Word'
+ignores when the document does not distinguish even and odd pages: every
+page after the first one had no header nor footer.
 - In RTF documents, `run_autonum(start_at = )` no longer writes "Error!
 Bookmark not defined." and `run_autonum(tnd = )` writes the number of the
 heading instead of its text. The switch `\r` of these two fields was written

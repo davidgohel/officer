@@ -326,3 +326,22 @@ test_that("rtf field switches of run_autonum are escaped", {
   expect_match(out, "SEQ fig \\\\* Arabic \\\\r 5}", fixed = TRUE)
   expect_match(out, "STYLEREF 1 \\\\r}", fixed = TRUE)
 })
+
+test_that("rtf section with a first page writes the default header for all pages", {
+  # without \facingp, Word ignores \headerl: the pages after the first one
+  # had no header nor footer
+  sec <- prop_section(
+    header_default = block_list(fpar("H-DEFAULT")),
+    header_first = block_list(fpar("H-FIRST")),
+    footer_default = block_list(fpar("F-DEFAULT")),
+    footer_first = block_list(fpar("F-FIRST"))
+  )
+  path <- withr::local_tempfile(fileext = ".rtf")
+  print(rtf_add(rtf_doc(def_sec = sec), fpar("body")), target = path)
+  out <- paste(readLines(path, warn = FALSE), collapse = "")
+  expect_match(out, "\\titlepg", fixed = TRUE)
+  expect_match(out, "{\\header {", fixed = TRUE)
+  expect_match(out, "{\\footer {", fixed = TRUE)
+  expect_no_match(out, "\\headerl", fixed = TRUE)
+  expect_no_match(out, "\\footerl", fixed = TRUE)
+})

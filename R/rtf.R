@@ -574,14 +574,16 @@ to_rtf.prop_section <- function(x, ...) {
     )
   } else {
     extra_rtf <- "\\titlepg"
+    # without \facingp, \headerl and \footerl are ignored: the pages after
+    # the first one take \header and \footer
     if (!is.null(x$header_default)) {
-      str_h <- paste0("{\\headerl ", to_rtf(x$header_default), "}")
+      str_h <- paste0("{\\header ", to_rtf(x$header_default), "}")
     }
     if (!is.null(x$header_first)) {
       str_h_first <- paste0("{\\headerf ", to_rtf(x$header_first), "}")
     }
     if (!is.null(x$footer_default)) {
-      str_f <- paste0("{\\footerl ", to_rtf(x$footer_default), "}")
+      str_f <- paste0("{\\footer ", to_rtf(x$footer_default), "}")
     }
     if (!is.null(x$footer_first)) {
       str_f_first <- paste0("{\\footerf ", to_rtf(x$footer_first), "}")
