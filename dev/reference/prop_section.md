@@ -73,7 +73,10 @@ prop_section(
 
   content as a
   [`block_list()`](https://davidgohel.github.io/officer/dev/reference/block_list.md)
-  for the even page header. Use NULL (default value) for no content.
+  for the even page header. Use NULL (default value) for no content. In
+  a Word document, the even page header and footer are used only when
+  the document distinguishes odd and even pages, with
+  `docx_set_settings(even_and_odd_headers = TRUE)`.
 
 - header_first:
 
@@ -91,13 +94,15 @@ prop_section(
 
   content as a
   [`block_list()`](https://davidgohel.github.io/officer/dev/reference/block_list.md)
-  for the even page footer. Use NULL (default value) for no content.
+  for the even page footer. Use NULL (default value) for no content. In
+  a Word document, it is used only with
+  `docx_set_settings(even_and_odd_headers = TRUE)`.
 
 - footer_first:
 
   content as a
   [`block_list()`](https://davidgohel.github.io/officer/dev/reference/block_list.md)
-  for the default page footer. Use NULL (default value) for no content.
+  for the first page footer. Use NULL (default value) for no content.
 
 ## Illustrations
 
@@ -295,6 +300,10 @@ for (i in 1:20) {
 
 # Apply the section properties with all header/footer configurations
 doc_2 <- body_set_default_section(doc_2, value = section_with_all_hf)
+
+# Word uses the even page header and footer only when the document
+# distinguishes odd and even pages
+doc_2 <- docx_set_settings(doc_2, even_and_odd_headers = TRUE)
 
 # Save the document
 # Open this document and scroll through pages to see:

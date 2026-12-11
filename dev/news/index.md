@@ -39,6 +39,22 @@
 
 ### Issues
 
+- The documentation of
+  [`prop_section()`](https://davidgohel.github.io/officer/dev/reference/prop_section.md)
+  says that ‘Word’ uses `header_even` and `footer_even` only with
+  `docx_set_settings(even_and_odd_headers = TRUE)`, and its example sets
+  it: without it, the example showed the default header on every page.
+- In RTF documents with headers or footers for even pages, the default
+  header and footer now go to the odd pages and the even ones to the
+  even pages, as in ‘Word’. The two were inverted: `header_default` was
+  written for the left pages of RTF, which are the even pages. If you
+  swapped `header_default` and `header_even` (or the footers) to get the
+  right pages, swap them back.
+- In RTF documents, a section with a header or a footer for its first
+  page no longer loses the default header and footer on the following
+  pages. They were written for the left pages (`\headerl`, `\footerl`),
+  which ‘Word’ ignores when the document does not distinguish even and
+  odd pages: every page after the first one had no header nor footer.
 - In RTF documents, `run_autonum(start_at = )` no longer writes “Error!
   Bookmark not defined.” and `run_autonum(tnd = )` writes the number of
   the heading instead of its text. The switch `\r` of these two fields
