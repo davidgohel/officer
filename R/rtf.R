@@ -388,7 +388,28 @@ to_rtf.hyperlink_ftext <- function(x, ...) {
     str_encode_to_rtf(x$value)
   )
 }
+# Word only reads letters, digits and '_' in the name of a bookmark of an
+# RTF document, and only its first 40 characters: with another character
+# ('tab:x' of bookdown, 'tbl-x' of Quarto) the bookmark is not created and
+# every reference to it is empty. A name Word reads is kept. Another name
+# is written with '_' in place of these characters, cut to 31 characters,
+# and followed by '_' and 8 characters of a hash of the whole name: two
+# different names do not give the same one, and the result has at most 40
+# characters. The bookmark and its references go through this function so
+# that they keep the same name. A docx accepts these names, they are kept
+# there.
+rtf_bookmark_name <- function(id) {
+  valid <- grepl("^[0-9A-Za-z_]{1,40}$", id)
+  if (all(valid)) {
+    return(id)
+  }
+  z <- id[!valid]
+  hash <- substr(as.character(openssl::md5(enc2utf8(z))), 1, 8)
+  id[!valid] <- paste0(substr(gsub("[^0-9A-Za-z_]", "_", z), 1, 31), "_", hash)
+  id
+}
 rtf_bookmark <- function(id, str) {
+  id <- rtf_bookmark_name(id)
   bm_start_str <- sprintf("{\\*\\bkmkstart %s}", id)
   bm_start_end <- sprintf("{\\*\\bkmkend %s}", id)
   paste0(bm_start_str, str, bm_start_end)
@@ -442,7 +463,7 @@ to_rtf.run_autonum <- function(x, ...) {
 #' @export
 to_rtf.run_reference <- function(x, ...) {
   out <- to_rtf(run_word_field(
-    field = paste0(" REF ", x$id, " \\\\h "),
+    field = paste0(" REF ", rtf_bookmark_name(x$id), " \\\\h "),
     prop = x$pr
   ))
   out

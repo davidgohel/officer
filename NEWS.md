@@ -24,6 +24,16 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- In RTF documents, a reference to a bookmark whose name holds a `:` or a
+`-` is no longer empty. 'Word' only reads letters, digits and `_` in the
+name of a bookmark of an RTF document: the bookmark was not created, and
+`run_reference()` gave an empty text, silently. These are the labels of
+'bookdown' (`tab:x`) and of 'Quarto' (`tbl-x`). Such a name is now written
+with `_` in place of these characters, cut to 31 characters and followed by
+a short hash of the whole name, for the bookmark of `run_autonum()` and for
+the references to it alike: two different names never give the same one,
+and the name stays within the 40 characters 'Word' reads. Names that 'Word'
+already reads, and documents in the docx format, are unchanged.
 - RTF documents no longer lose text that holds a backslash or a brace. These
 three characters are the syntax of RTF, and they were written out as they
 were: a `{` made the file unreadable, a `}` dropped everything that followed

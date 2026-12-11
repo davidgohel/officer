@@ -257,3 +257,27 @@ test_that("rtf paragraph spacing: space before is padding.top", {
   wml <- format(fp, type = "wml")
   expect_match(wml, "w:after=\"40\" w:before=\"200\"", fixed = TRUE)
 })
+
+test_that("rtf bookmarks and their references share a name Word reads", {
+  # Word ignores a bookmark of an RTF document whose name holds another
+  # character than a letter, a digit or '_', and reads only 40 characters
+  name_of <- function(id) {
+    bkm <- to_rtf(run_autonum(seq_id = "tab", bkm = id))
+    ref <- to_rtf(run_reference(id))
+    name_bkm <- sub(".*\\\\bkmkstart ([^}]*)\\}.*", "\\1", bkm)
+    name_ref <- sub(".*REF ([^ ]*) .*", "\\1", ref)
+    expect_identical(name_ref, name_bkm)
+    name_bkm
+  }
+  ids <- c(
+    "tab:ventes", "tab_ventes", "tbl-ventes",
+    "tbl-ventes-par-region-et-trimestre",
+    "tbl-ventes-par-region-et-trimestre-2025"
+  )
+  names <- vapply(ids, name_of, character(1))
+  expect_true(all(grepl("^[0-9A-Za-z_]{1,40}$", names)))
+  expect_false(anyDuplicated(names) > 0)
+  expect_match(names[["tab:ventes"]], "^tab_ventes_[0-9a-f]{8}$")
+  # names Word reads are kept
+  expect_identical(names[["tab_ventes"]], "tab_ventes")
+})
