@@ -24,6 +24,10 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- The documentation of `body_add_toc()` and `block_toc()` says that 'Word'
+does not find a custom style that has the name of a built-in style in the
+language of its interface ("Légende" in a French 'Word'): the table is then
+empty. Other names, accented or not, work.
 - When a 'Word' document is written, an image whose `<a:blip>` holds a file
 path is now found whatever comes before `r:embed`, such as a namespace
 declaration or another attribute. The image was found only when `r:embed`

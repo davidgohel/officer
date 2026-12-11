@@ -583,6 +583,11 @@ body_add_table <- function(
 #' @param pos where to add the new element relative to the cursor,
 #' one of "after", "before", "on".
 #' @param style optional. style in the document that will be used to build entries of the TOC.
+#' 'Word' reads the style name in the language of its interface: a custom
+#' style with the name a built-in style takes in that language is not found,
+#' and the table is empty. For example, a custom style named "Légende" in a
+#' French 'Word', where it is the name of the built-in "Caption" style. Give
+#' such a style another name.
 #' @param separator unused, no effect
 #' @examples
 #' doc <- read_docx()

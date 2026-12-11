@@ -119,6 +119,11 @@ to_wml.block_caption <- function(x, add_ns = FALSE, knitting = FALSE, ...) {
 #' @param level max title level of the table
 #' @param style optional. If not NULL, its value is used as style in the
 #' document that will be used to build entries of the TOC.
+#' 'Word' reads the style name in the language of its interface: a custom
+#' style with the name a built-in style takes in that language is not found,
+#' and the table is empty. For example, a custom style named "Légende" in a
+#' French 'Word', where it is the name of the built-in "Caption" style. Give
+#' such a style another name.
 #' @param seq_id optional. If not NULL, its value is used as sequence
 #' identifier in the document that will be used to build entries of the
 #' TOC. See also [run_autonum()] to specify a sequence identifier.
