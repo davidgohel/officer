@@ -1050,3 +1050,29 @@ test_that("images no longer used are removed from a pptx", {
   kept <- media_of(remove_slide(read_pptx(encoded), 1))
   expect_true("my image.png" %in% kept$files)
 })
+
+test_that("an image path in a:blip is registered whatever precedes r:embed", {
+  # another producer (a Python library, copied as it is by pandoc) can write
+  # a namespace declaration before r:embed: the image was left unresolved
+  img <- file.path(R.home("doc"), "html", "logo.jpg")
+  x <- read_docx()
+  ns_r <- "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+  xml_str <- c(
+    sprintf("<a:blip r:embed=\"%s\"/>", img),
+    sprintf("<a:blip xmlns:r=\"%s\" r:embed=\"%s\"/>", ns_r, img),
+    sprintf("<a:blip cstate=\"print\" r:embed=\"%s\"><a:extLst/></a:blip>", img),
+    "<a:blip r:embed=\"rId5\"/>"
+  )
+  out <- officer:::fix_blip_embeds(
+    xml_str,
+    relationships = x$doc_obj$relationship(),
+    package_dir = x$package_dir
+  )
+  expect_false(any(grepl(img, out, fixed = TRUE)))
+  ids <- sub(".*r:embed=\"([^\"]+)\".*", "\\1", out)
+  expect_true(all(grepl("^rId[0-9]+$", ids)))
+  # the same file is registered once
+  expect_length(unique(ids[1:3]), 1)
+  expect_identical(ids[4], "rId5")
+  expect_match(out[2], sprintf("xmlns:r=\"%s\"", ns_r), fixed = TRUE)
+})

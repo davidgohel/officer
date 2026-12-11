@@ -110,44 +110,61 @@ fix_img_refs_in_wml <- function(
   media_dir = "word/media",
   media_rel_dir = "media"
 ) {
-  has_match <- grepl("<a:blip r:embed=\"[^\"]+\"", xml_str) &
-    !grepl("<a:blip r:embed=\"rId[0-9]+\"", xml_str)
-
-  if (!any(has_match)) {
-    return(xml_str)
-  }
-
-  img_nodes_chr <- xml_str[has_match]
-
-  path_values <- gsub(
-    "<a:blip r:embed=\"([^\"]+)\".*",
-    "\\1",
-    img_nodes_chr
-  )
-  path_values <- unique(path_values)
-
-  path_table <- data.frame(
-    path = path_values,
-    stringsAsFactors = FALSE
-  )
-
-  path_table <- register_images_in_relationships(
-    path_table = path_table,
+  fix_blip_embeds(
+    xml_str = xml_str,
     relationships = relationships,
     package_dir = package_dir,
     media_dir = media_dir,
     media_rel_dir = media_rel_dir
   )
-  for (i in seq_len(nrow(path_table))) {
-    path <- path_table[[i, "path"]]
-    rid <- path_table[[i, "id"]]
-    xml_str <- gsub(
-      sprintf("<a:blip r:embed=\"%s\"", path),
-      sprintf("<a:blip r:embed=\"%s\"", rid),
-      xml_str,
-      fixed = TRUE
-    )
+}
+
+# The start tag of an <a:blip> whose r:embed is a file path, whatever comes
+# before r:embed: another producer than officer (a Python library, a
+# post-processing tool) can write a namespace declaration or attributes
+# there, and pandoc copies the raw XML as it is.
+blip_embed_pattern <- "<a:blip\\b[^>]*?\\sr:embed=\"([^\"]+)\""
+
+# Register the files referenced by <a:blip r:embed="path"> and replace each
+# path with the id of its relationship.
+fix_blip_embeds <- function(
+  xml_str,
+  relationships,
+  package_dir,
+  media_dir = "word/media",
+  media_rel_dir = "media"
+) {
+  m <- gregexpr(blip_embed_pattern, xml_str, perl = TRUE)
+  tags <- regmatches(xml_str, m)
+  paths <- sub(blip_embed_pattern, "\\1", unlist(tags), perl = TRUE)
+  paths <- unique(paths[!grepl("^rId[0-9]+$", paths)])
+  if (length(paths) < 1) {
+    return(xml_str)
   }
+
+  path_table <- register_images_in_relationships(
+    path_table = data.frame(path = paths, stringsAsFactors = FALSE),
+    relationships = relationships,
+    package_dir = package_dir,
+    media_dir = media_dir,
+    media_rel_dir = media_rel_dir
+  )
+  regmatches(xml_str, m) <- lapply(tags, function(z) {
+    if (length(z) < 1) {
+      return(z)
+    }
+    path <- sub(blip_embed_pattern, "\\1", z, perl = TRUE)
+    rid <- path_table$id[match(path, path_table$path)]
+    for (k in which(!is.na(rid))) {
+      z[k] <- sub(
+        sprintf("r:embed=\"%s\"", path[k]),
+        sprintf("r:embed=\"%s\"", rid[k]),
+        z[k],
+        fixed = TRUE
+      )
+    }
+    z
+  })
   xml_str
 }
 
@@ -229,37 +246,13 @@ fix_svg_refs_in_wml <- function(
     )
   }
 
-  has_match <- grepl("<a:blip r:embed=\"[^\"]+\">", xml_str) &
-    !grepl("<a:blip r:embed=\"rId[0-9]+\">", xml_str)
-  img_nodes_chr <- xml_str[has_match]
-  img_path_values <- gsub(
-    "<a:blip r:embed=\"([^\"]+)\">",
-    "\\1",
-    img_nodes_chr
-  )
-  img_path_values <- unique(img_path_values)
-  path_table <- data.frame(
-    path = img_path_values,
-    stringsAsFactors = FALSE
-  )
-  path_table <- register_images_in_relationships(
-    path_table = path_table,
+  fix_blip_embeds(
+    xml_str = xml_str,
     relationships = relationships,
     package_dir = package_dir,
     media_dir = media_dir,
     media_rel_dir = media_rel_dir
   )
-  for (i in seq_len(nrow(path_table))) {
-    path <- path_table[[i, "path"]]
-    rid <- path_table[[i, "id"]]
-    xml_str <- gsub(
-      sprintf("<a:blip r:embed=\"%s\">", path),
-      sprintf("<a:blip r:embed=\"%s\">", rid),
-      xml_str,
-      fixed = TRUE
-    )
-  }
-  xml_str
 }
 
 #' @title Fix <w:hyperlink> hyperlink references in WML

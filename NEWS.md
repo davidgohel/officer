@@ -24,6 +24,12 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- When a 'Word' document is written, an image whose `<a:blip>` holds a file
+path is now found whatever comes before `r:embed`, such as a namespace
+declaration or another attribute. The image was found only when `r:embed`
+was the first attribute: raw XML written by another tool (a Python library,
+copied as it is by 'pandoc' in a 'Quarto' document) was left with an
+unresolved image, and `flextable::repair_docx()` could not repair it.
 - The documentation of `prop_section()` says that 'Word' uses `header_even`
 and `footer_even` only with `docx_set_settings(even_and_odd_headers = TRUE)`,
 and its example sets it: without it, the example showed the default header
