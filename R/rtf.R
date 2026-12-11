@@ -81,7 +81,7 @@ to_rtf.ftext <- function(x, ...) {
   value <- str_encode_to_rtf(x$value)
   if (!is.null(x$pr)) {
     rtf_fp_strings <- rpr_rtf(x$pr)
-    if (!is.na(x$pr$shading.color)) {
+    if (!is.na(x$pr$shading.color) && !is_transparent(x$pr$shading.color)) {
       value <- paste0(
         "%ftshading:",
         x$pr$shading.color,
@@ -1627,7 +1627,9 @@ fix_font_shading <- function(x, color_tbl) {
       }
     }
 
-    regmatches(x, m) <- sprintf("\\highlight%.0f", color_tbl$index[i])
+    # the space ends the control word: without it, the text that follows
+    # is read as part of it (a space is lost, a digit changes the index)
+    regmatches(x, m) <- sprintf("\\highlight%.0f ", color_tbl$index[i])
   }
   x <- gsub("%ftshading:transparent%", "", x, fixed = TRUE)
   x

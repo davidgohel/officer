@@ -24,6 +24,12 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- In RTF documents, text after a highlighted or a transparent shading no
+longer loses its first character. A transparent shading, the default of
+`fp_text()`, was written as a highlight, and `\highlightN` was written
+without the space that ends a control word: a leading space was lost, and a
+leading digit was read as part of the colour index. A transparent shading now
+writes nothing.
 - In RTF documents, the text properties of a run no longer apply to the
 runs that follow it in the paragraph. Bold, italic, underline, strike and
 superscript were written without a group around the run, and `FALSE` writes

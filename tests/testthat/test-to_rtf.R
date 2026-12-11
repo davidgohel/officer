@@ -23,7 +23,7 @@ test_that("rtf run properties do not apply to the next runs", {
   )
   out <- to_rtf(p)
   expect_match(out, "{%font:Arial%\\b\\fs20", fixed = TRUE)
-  expect_match(out, "bold\\highlight0} plain{", fixed = TRUE)
+  expect_match(out, "bold} plain{", fixed = TRUE)
   expect_match(out, "{%font:Arial%\\i\\fs20", fixed = TRUE)
   expect_match(out, "{\\fldrslt }}} after\\par}", fixed = TRUE)
   # groups are balanced
@@ -299,4 +299,22 @@ test_that("rtf bookmarks and their references share a name Word reads", {
   expect_match(names[["tab:ventes"]], "^tab_ventes_[0-9a-f]{8}$")
   # names Word reads are kept
   expect_identical(names[["tab_ventes"]], "tab_ventes")
+})
+
+test_that("rtf highlight ends its control word and skips transparent", {
+  # without a space after \\highlightN, the text that follows is read as
+  # part of the control word: a leading space is lost, a digit changes the
+  # index; a transparent shading writes no highlight at all
+  p <- fpar(
+    ftext("A", fp_text(shading.color = "yellow")),
+    ftext("5 kg", fp_text(shading.color = "yellow")),
+    ftext(" after", fp_text(shading.color = "transparent"))
+  )
+  path <- withr::local_tempfile(fileext = ".rtf")
+  print(rtf_add(rtf_doc(), p), target = path)
+  rtf <- paste(readLines(path, warn = FALSE), collapse = "")
+  expect_match(rtf, "\\\\highlight[0-9]+ 5 kg\\\\highlight0")
+  expect_match(rtf, "\\\\cf[0-9]+  after}")
+  expect_no_match(rtf, "%ftshading", fixed = TRUE)
+  expect_false(grepl("highlight[0-9]+ after", rtf))
 })
