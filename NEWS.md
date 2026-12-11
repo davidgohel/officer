@@ -24,6 +24,12 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- In RTF documents, the text properties of a run no longer apply to the
+runs that follow it in the paragraph. Bold, italic, underline, strike and
+superscript were written without a group around the run, and `FALSE` writes
+nothing: after a bold run, a run with `bold = FALSE` was still bold. This
+affected `rtf_add()` with `fpar()`, `run_word_field()` and the captions of
+'flextable' tables; the cells of 'flextable' tables were not affected.
 - In RTF documents, a reference to a bookmark whose name holds a `:` or a
 `-` is no longer empty. 'Word' only reads letters, digits and `_` in the
 name of a bookmark of an RTF document: the bookmark was not created, and

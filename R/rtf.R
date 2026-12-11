@@ -92,7 +92,11 @@ to_rtf.ftext <- function(x, ...) {
     }
   }
 
-  paste0(rtf_fp_strings, value)
+  if (nzchar(rtf_fp_strings)) {
+    # a group, so that the properties do not apply to the next runs
+    return(paste0("{", rtf_fp_strings, value, "}"))
+  }
+  value
 }
 
 #' @export
@@ -359,7 +363,12 @@ to_rtf.run_word_field <- function(x, ...) {
   # tolerates its absence for simple fields like PAGE but rejects the
   # document for complex fields like TOC. An empty result is valid;
   # Word recalculates it when the field is updated.
-  sprintf("%s{\\field{\\*\\fldinst %s}{\\fldrslt }}", rtf_fp, x$field)
+  out <- sprintf("{\\field{\\*\\fldinst %s}{\\fldrslt }}", x$field)
+  if (nzchar(rtf_fp)) {
+    # a group, so that the properties do not apply to the next runs
+    out <- paste0("{", rtf_fp, out, "}")
+  }
+  out
 }
 
 #' @export

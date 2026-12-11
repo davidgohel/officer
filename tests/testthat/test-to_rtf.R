@@ -8,8 +8,27 @@ test_that("to_rtf works with default strings and ftext", {
   ft <- ftext("Some text", properties2)
   expect_equal(
     to_rtf(ft),
-    "%font:Arial%\\b\\fs20%ftcolor:black% %ftshading:yellow%Some text\\highlight0"
+    "{%font:Arial%\\b\\fs20%ftcolor:black% %ftshading:yellow%Some text\\highlight0}"
   )
+})
+
+test_that("rtf run properties do not apply to the next runs", {
+  # each run with properties is a group: '\b' of the first run must not
+  # make the second one bold
+  p <- fpar(
+    ftext("bold", fp_text(bold = TRUE)),
+    ftext(" plain", fp_text_lite()),
+    run_word_field("PAGE", prop = fp_text(italic = TRUE)),
+    ftext(" after")
+  )
+  out <- to_rtf(p)
+  expect_match(out, "{%font:Arial%\\b\\fs20", fixed = TRUE)
+  expect_match(out, "bold\\highlight0} plain{", fixed = TRUE)
+  expect_match(out, "{%font:Arial%\\i\\fs20", fixed = TRUE)
+  expect_match(out, "{\\fldrslt }}} after\\par}", fixed = TRUE)
+  # groups are balanced
+  chars <- strsplit(gsub("\\\\[{}]", "", out), "")[[1]]
+  expect_equal(sum(chars == "{"), sum(chars == "}"))
 })
 
 test_that("to_rtf works with fpar and external images", {
