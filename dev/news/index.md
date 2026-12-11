@@ -39,6 +39,15 @@
 
 ### Issues
 
+- RTF documents no longer lose text that holds a backslash or a brace.
+  These three characters are the syntax of RTF, and they were written
+  out as they were: a `{` made the file unreadable, a `}` dropped
+  everything that followed it and a `\` ate the next word, silently.
+  This affected
+  [`rtf_add()`](https://davidgohel.github.io/officer/dev/reference/rtf_add.md)
+  and the cells of ‘flextable’ tables alike, so a path, a laboratory
+  code or a formula coming from the data could disappear from a report
+  without a warning.
 - [`body_remove()`](https://davidgohel.github.io/officer/dev/reference/body_remove.md)
   no longer fails with “x$`nodes_names[x`$which\] == what is not TRUE”
   after a block was inserted anywhere but at the end of the document.
