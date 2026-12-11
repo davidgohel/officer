@@ -24,6 +24,10 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- The documentation of `prop_section()` says that 'Word' uses `header_even`
+and `footer_even` only with `docx_set_settings(even_and_odd_headers = TRUE)`,
+and its example sets it: without it, the example showed the default header
+on every page.
 - In RTF documents with headers or footers for even pages, the default
 header and footer now go to the odd pages and the even ones to the even
 pages, as in 'Word'. The two were inverted: `header_default` was written for

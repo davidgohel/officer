@@ -179,6 +179,10 @@ for (i in 1:20) {
 # Apply the section properties with all header/footer configurations
 doc_2 <- body_set_default_section(doc_2, value = section_with_all_hf)
 
+# Word uses the even page header and footer only when the document
+# distinguishes odd and even pages
+doc_2 <- docx_set_settings(doc_2, even_and_odd_headers = TRUE)
+
 # Save the document
 # Open this document and scroll through pages to see:
 # - Page 1: Special first page header/footer

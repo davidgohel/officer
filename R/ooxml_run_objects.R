@@ -896,14 +896,17 @@ docx_section_type <- c(
 #' @param header_default content as a [block_list()] for the default page header.
 #' Use NULL (default value) for no content.
 #' @param header_even content as a [block_list()] for the even page header.
-#' Use NULL (default value) for no content.
+#' Use NULL (default value) for no content. In a Word document, the even
+#' page header and footer are used only when the document distinguishes odd
+#' and even pages, with `docx_set_settings(even_and_odd_headers = TRUE)`.
 #' @param header_first content as a [block_list()] for the first page header.
 #' Use NULL (default value) for no content.
 #' @param footer_default content as a [block_list()] for the default page footer.
 #' Use NULL (default value) for no content.
 #' @param footer_even content as a [block_list()] for the even page footer. Use
-#' NULL (default value) for no content.
-#' @param footer_first content as a [block_list()] for the default page footer.
+#' NULL (default value) for no content. In a Word document, it is used only
+#' with `docx_set_settings(even_and_odd_headers = TRUE)`.
+#' @param footer_first content as a [block_list()] for the first page footer.
 #' Use NULL (default value) for no content.
 #' @example inst/examples/example_prop_section.R
 #' @seealso [block_section]
