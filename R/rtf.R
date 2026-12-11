@@ -1447,12 +1447,19 @@ str_encode_to_rtf <- function(z) {
   int_list <- lapply(z, utf8ToInt)
   rtf_strings <- mapply(
     function(charv, intv) {
+      # `\`, `{` and `}` are the syntax of RTF: a backslash starts a control
+      # word, a brace opens or closes a group. Left as they are, a `{` in a
+      # text makes the file unreadable, a `}` drops everything that follows
+      # it and a `\` eats the next word. They have to be escaped with a
+      # backslash. Their code points are below 128, so none of the Unicode
+      # branches below touches them.
       is_tobeprotected <- charv %in% c("\\", "{", "}")
       # is_std_ansi <- intv < 128
       # is_ext_ansi <- !is_std_ansi & intv < 256
       is_ext_ansi <- intv < 128
       is_unic2b <- !is_ext_ansi & intv < 32768
       is_unic4b <- !is_ext_ansi & !is_unic2b
+      charv[is_tobeprotected] <- paste0("\\", charv[is_tobeprotected])
       charv[is_unic2b] <- paste0("\\uc1\\u", intv[is_unic2b], "?")
       charv[is_unic4b] <- paste0("\\uc1\\u", intv[is_unic4b] - 65536, "?")
       paste0(charv, collapse = "")

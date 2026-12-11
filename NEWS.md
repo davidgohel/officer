@@ -24,6 +24,12 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- RTF documents no longer lose text that holds a backslash or a brace. These
+three characters are the syntax of RTF, and they were written out as they
+were: a `{` made the file unreadable, a `}` dropped everything that followed
+it and a `\` ate the next word, silently. This affected `rtf_add()` and the
+cells of 'flextable' tables alike, so a path, a laboratory code or a formula
+coming from the data could disappear from a report without a warning.
 - `body_remove()` no longer fails with "x$nodes_names[x$which] == what is
 not TRUE" after a block was inserted anywhere but at the end of the
 document. The cursor kept the names of the blocks of the body in the wrong

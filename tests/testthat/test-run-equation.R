@@ -228,6 +228,9 @@ test_that("RTF: equations are images on the baseline of the text", {
 test_that("RTF: equations are LaTeX text when they can not be drawn", {
   local_mocked_bindings(can_draw_equations = function() FALSE)
   expect_warning(rtf <- to_rtf(fpar(run_equation("\\frac{a}{b}"))), "LaTeX text")
-  expect_match(rtf, "\\frac{a}{b}", fixed = TRUE)
+  # written as text, so escaped as text: the backslashes and braces of LaTeX
+  # are the syntax of RTF too. Unescaped, `\frac` is read as an unknown
+  # control word and the braces as groups, and the formula renders as "ab".
+  expect_match(rtf, "\\\\frac\\{a\\}\\{b\\}", fixed = TRUE)
   expect_no_match(rtf, "\\pngblip", fixed = TRUE)
 })
