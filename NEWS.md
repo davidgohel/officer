@@ -24,6 +24,12 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- In RTF documents with headers or footers for even pages, the default
+header and footer now go to the odd pages and the even ones to the even
+pages, as in 'Word'. The two were inverted: `header_default` was written for
+the left pages of RTF, which are the even pages. If you swapped
+`header_default` and `header_even` (or the footers) to get the right pages,
+swap them back.
 - In RTF documents, a section with a header or a footer for its first page
 no longer loses the default header and footer on the following pages. They
 were written for the left pages (`\headerl`, `\footerl`), which 'Word'

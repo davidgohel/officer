@@ -345,3 +345,22 @@ test_that("rtf section with a first page writes the default header for all pages
   expect_no_match(out, "\\headerl", fixed = TRUE)
   expect_no_match(out, "\\footerl", fixed = TRUE)
 })
+
+test_that("rtf default header goes to the odd pages, even header to the even", {
+  # the default pages of Word are the odd ones, the right pages of RTF:
+  # the two were inverted
+  sec <- prop_section(
+    header_default = block_list(fpar("H-DEFAULT")),
+    header_even = block_list(fpar("H-EVEN")),
+    footer_default = block_list(fpar("F-DEFAULT")),
+    footer_even = block_list(fpar("F-EVEN"))
+  )
+  path <- withr::local_tempfile(fileext = ".rtf")
+  print(rtf_add(rtf_doc(def_sec = sec), fpar("body")), target = path)
+  out <- paste(readLines(path, warn = FALSE), collapse = "")
+  expect_match(out, "\\facingp", fixed = TRUE)
+  expect_match(out, "\\{\\\\headerr [^}]*H-DEFAULT")
+  expect_match(out, "\\{\\\\headerl [^}]*H-EVEN")
+  expect_match(out, "\\{\\\\footerr [^}]*F-DEFAULT")
+  expect_match(out, "\\{\\\\footerl [^}]*F-EVEN")
+})

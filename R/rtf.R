@@ -526,17 +526,18 @@ to_rtf.prop_section <- function(x, ...) {
     hfr_str <- paste0(str_h, str_f)
   } else if ("evenodd" %in% hfr_type) {
     extra_rtf <- "\\facingp"
+    # the default pages of Word are the odd ones, the right pages of RTF
     if (!is.null(x$header_default)) {
-      str_h <- paste0("{\\headerl ", to_rtf(x$header_default), "}")
+      str_h <- paste0("{\\headerr ", to_rtf(x$header_default), "}")
     }
     if (!is.null(x$header_even)) {
-      str_h_even <- paste0("{\\headerr ", to_rtf(x$header_even), "}")
+      str_h_even <- paste0("{\\headerl ", to_rtf(x$header_even), "}")
     }
     if (!is.null(x$footer_default)) {
-      str_f <- paste0("{\\footerl ", to_rtf(x$footer_default), "}")
+      str_f <- paste0("{\\footerr ", to_rtf(x$footer_default), "}")
     }
     if (!is.null(x$footer_even)) {
-      str_f_even <- paste0("{\\footerr ", to_rtf(x$footer_even), "}")
+      str_f_even <- paste0("{\\footerl ", to_rtf(x$footer_even), "}")
     }
     hfr_str <- paste0(
       str_h,
@@ -546,20 +547,21 @@ to_rtf.prop_section <- function(x, ...) {
     )
   } else if ("evenoddfirst" %in% hfr_type) {
     extra_rtf <- "\\facingp\\titlepg"
+    # the default pages of Word are the odd ones, the right pages of RTF
     if (!is.null(x$header_default)) {
-      str_h <- paste0("{\\headerl ", to_rtf(x$header_default), "}")
+      str_h <- paste0("{\\headerr ", to_rtf(x$header_default), "}")
     }
     if (!is.null(x$header_even)) {
-      str_h_even <- paste0("{\\headerr ", to_rtf(x$header_even), "}")
+      str_h_even <- paste0("{\\headerl ", to_rtf(x$header_even), "}")
     }
     if (!is.null(x$header_first)) {
       str_h_first <- paste0("{\\headerf ", to_rtf(x$header_first), "}")
     }
     if (!is.null(x$footer_default)) {
-      str_f <- paste0("{\\footerl ", to_rtf(x$footer_default), "}")
+      str_f <- paste0("{\\footerr ", to_rtf(x$footer_default), "}")
     }
     if (!is.null(x$footer_even)) {
-      str_f_even <- paste0("{\\footerr ", to_rtf(x$footer_even), "}")
+      str_f_even <- paste0("{\\footerl ", to_rtf(x$footer_even), "}")
     }
     if (!is.null(x$footer_first)) {
       str_f_first <- paste0("{\\footerf ", to_rtf(x$footer_first), "}")
