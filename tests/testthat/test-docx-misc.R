@@ -352,3 +352,27 @@ test_that("relationship ids that are not rIdN are kept", {
   expect_length(image_target, 1L)
   expect_true(file.exists(file.path(x$package_dir, "word", image_target)))
 })
+
+test_that("bookmark ids are numbers, the same each time the document is written", {
+  # they were UUIDs: the format describes a number, and the same document
+  # gave a different file each time it was written
+  make_doc <- function() {
+    doc <- read_docx()
+    doc <- body_add_fpar(
+      doc,
+      fpar(run_bookmark("a", ftext("A")), " ", run_autonum(seq_id = "tab", bkm = "b"))
+    )
+    doc <- body_add_par(doc, "c")
+    body_bookmark(doc, "c")
+  }
+  body_of <- function(doc) {
+    path <- print(doc, target = tempfile(fileext = ".docx"))
+    xml2::read_xml(as.character(read_docx(path)$doc_obj$get()))
+  }
+  body <- body_of(make_doc())
+  ids <- xml2::xml_attr(xml2::xml_find_all(body, "//w:bookmarkStart"), "id")
+  end_ids <- xml2::xml_attr(xml2::xml_find_all(body, "//w:bookmarkEnd"), "id")
+  expect_identical(ids, c("0", "1", "2"))
+  expect_setequal(end_ids, ids)
+  expect_identical(as.character(body_of(make_doc())), as.character(body))
+})

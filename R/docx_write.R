@@ -235,6 +235,8 @@ print.rdocx <- function(
     xml_add_child(body, as_xml_document(str))
   }
 
+  renumber_bookmark_ids(x)
+
   for (header in x$headers) {
     header$save()
   }
@@ -265,4 +267,45 @@ print.rdocx <- function(
   target <- pack_folder(folder = x$package_dir, target = target)
   fix_zip_dates(target)
   invisible(target)
+}
+
+# Bookmarks get a UUID as id when they are inserted, so that fragments made
+# apart never collide. The format describes a number, and a UUID makes the
+# same document give a different file each time it is written: each id that
+# is not a number gets one here, after the largest number already used in
+# the document, in the order of the document. The start and the end of a
+# bookmark share their id, so they get the same number.
+renumber_bookmark_ids <- function(x) {
+  parts <- c(
+    list(x$doc_obj),
+    x$headers,
+    x$footers,
+    list(x$footnotes, x$comments)
+  )
+  nodes <- lapply(parts, function(part) {
+    xml_find_all(
+      part$get(),
+      "//w:bookmarkStart[@w:id]|//w:bookmarkEnd[@w:id]",
+      ns = c(w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main")
+    )
+  })
+  ids <- unlist(lapply(nodes, xml_attr, attr = "id"))
+  if (length(ids) < 1) {
+    return(invisible(x))
+  }
+  is_number <- grepl("^[0-9]+$", ids)
+  if (all(is_number)) {
+    return(invisible(x))
+  }
+  first_free <- max(c(-1, as.numeric(ids[is_number]))) + 1
+  to_renumber <- unique(ids[!is_number])
+  new_ids <- sprintf("%.0f", first_free + seq_along(to_renumber) - 1)
+  for (part_nodes in nodes) {
+    part_ids <- xml_attr(part_nodes, "id")
+    which_ones <- which(part_ids %in% to_renumber)
+    for (k in which_ones) {
+      xml_attr(part_nodes[[k]], "w:id") <- new_ids[match(part_ids[k], to_renumber)]
+    }
+  }
+  invisible(x)
 }

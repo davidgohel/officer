@@ -24,6 +24,10 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- The bookmarks of a 'Word' document are numbered when it is written: their
+`w:id` was a UUID, where the format describes a number, and the same document
+gave a different file each time it was written. Bookmarks written by 'Word'
+or by a template keep their id; the others are numbered after them.
 - `docx_summary()`: `col_span` is an integer, as `row_span`. It was text, so
 that `col_span > 1` compared strings. The values are unchanged.
 - `docx_summary()` now returns a row for every paragraph, also a paragraph
