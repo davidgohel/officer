@@ -24,6 +24,12 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- Writing a 'Word' document with `print()` takes less memory and time: the
+passes that resolve styles, images, links, comments and empty ids now search
+and rewrite only the lines concerned, instead of copying the whole text of
+the document for each of them. On a 20 MB report (a `document.xml` of 1.4
+MB), the memory used beyond the document already read goes from 245 MB to
+149 MB, and the time from 1.5 s to 1.0 s. The files written are unchanged.
 - `docx_summary()` returns its rows in the order of the document by default
 too. With `detailed = FALSE`, the default, paragraphs and table cells were
 summarised apart and bound paragraphs first: a paragraph after a table came

@@ -6,9 +6,10 @@ xml_document_to_chrs <- function(xml_doc) {
   xml_str <- readLines(tf, warn = FALSE)
   xml_str <- gsub("^[[:blank:]]+", "", xml_str)
   # Prepend newlines to the XML string
-  # where the opening tags are found
-  m <- gregexpr("(?=<[^/])", xml_str, perl = TRUE)
-  regmatches(xml_str, m) <- "\n"
+  # where the opening tags are found. gsub() rather than gregexpr() and
+  # regmatches<-(): the same result, without a list of matches for each of
+  # the tens of thousands of lines of a long document
+  xml_str <- gsub("(?=<[^/])", "\n", xml_str, perl = TRUE)
   # The following can be replaced with gregexpr()
   # but there is minor performance gain with the following
   writeLines(xml_str, tf, useBytes = TRUE)
@@ -35,9 +36,15 @@ replace_xml_body_from_chr <- function(x, xml_str) {
 #' with unique IDs.
 #' @noRd
 fix_empty_ids_in_wml <- function(xml_str) {
-  m <- regexpr(" id=\"\"", xml_str)
-  id_values <- seq_len(sum(m > 0))
-  regmatches(xml_str, m) <- sprintf(" id=\"%.0f\"", id_values)
+  # only the lines holding an empty id are rewritten
+  idx <- which(grepl(" id=\"\"", xml_str, fixed = TRUE))
+  if (length(idx) < 1) {
+    return(xml_str)
+  }
+  lines <- xml_str[idx]
+  m <- regexpr(" id=\"\"", lines, fixed = TRUE)
+  regmatches(lines, m) <- sprintf(" id=\"%.0f\"", seq_along(idx))
+  xml_str[idx] <- lines
   xml_str
 }
 
@@ -204,13 +211,14 @@ fix_svg_refs_in_wml <- function(
   media_dir = "word/media",
   media_rel_dir = "media"
 ) {
-  has_match <- grepl(
+  has_match <- grepl("<asvg:svgBlip", xml_str, fixed = TRUE)
+  has_match[has_match] <- grepl(
     "<asvg:svgBlip xmlns:asvg=\"http://schemas.microsoft.com/office/drawing/2016/SVG/main\" r:embed=\"[^\"]+\"/>",
-    xml_str
+    xml_str[has_match]
   ) &
     !grepl(
       "<asvg:svgBlip xmlns:asvg=\"http://schemas.microsoft.com/office/drawing/2016/SVG/main\" r:embed=\"rId[0-9]+\"/>",
-      xml_str
+      xml_str[has_match]
     )
   if (!any(has_match)) {
     return(xml_str)
@@ -280,8 +288,12 @@ fix_hyperlink_refs_in_wml <- function(xml_str, doc_obj) {
   rel <- doc_obj$relationship()
   next_rel_id <- rel$get_next_id()
 
-  has_match <- grepl("<w:hyperlink r:id=\"[^\"]+\"", xml_str) &
-    !grepl("<w:hyperlink r:id=\"rId[0-9]+\"", xml_str)
+  # the regular expressions are run on the lines holding a hyperlink only
+  has_match <- grepl("<w:hyperlink r:id=", xml_str, fixed = TRUE)
+  has_match[has_match] <- !grepl(
+    "<w:hyperlink r:id=\"rId[0-9]+\"",
+    xml_str[has_match]
+  )
   if (!any(has_match)) {
     return(xml_str)
   }
@@ -333,11 +345,20 @@ fix_hyperlink_refs_in_wml <- function(xml_str, doc_obj) {
 #' @return A character string (WML) with all custom style tags replaced by standard OOXML style references.
 #' @noRd
 convert_custom_styles_in_wml <- function(xml_str, styles) {
+  # only the lines naming a style are searched and rewritten: each regular
+  # expression otherwise copies the whole document, once per style
+  idx <- which(grepl("stlname=", xml_str, fixed = TRUE))
+  if (length(idx) < 1) {
+    return(xml_str)
+  }
+  all_str <- xml_str
+  xml_str <- xml_str[idx]
+
   m <- gregexpr("w:(pstlname|tstlname)=\"([^\"]+)\"", xml_str)
   stylenames <- unique(unlist(regmatches(xml_str, m)))
 
   if (length(stylenames) < 1) {
-    return(xml_str)
+    return(all_str)
   }
 
   stylenames_types <- gsub(
@@ -373,7 +394,8 @@ convert_custom_styles_in_wml <- function(xml_str, styles) {
       )
     }
   }
-  xml_str
+  all_str[idx] <- xml_str
+  all_str
 }
 
 
@@ -536,21 +558,23 @@ extract_comments <- function(x, xml_str, index) {
   starts <- grep("<w:comment ", xml_str, fixed = TRUE)
   stops <- grep("</w:comment>", xml_str, fixed = TRUE)
 
-  reference_positions <- grep(
+  # the regular expressions are run on the lines marked by officer only
+  marked <- which(grepl("w:officer=\"true\"", xml_str, fixed = TRUE))
+  reference_positions <- marked[grep(
     "<w:commentReference w:officer=\"true\"",
-    xml_str,
+    xml_str[marked],
     fixed = FALSE
-  )
-  range_start_positions <- grep(
+  )]
+  range_start_positions <- marked[grep(
     "<w:commentRangeStart( xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"){0,1} w:officer=\"true\"",
-    xml_str,
+    xml_str[marked],
     fixed = FALSE
-  )
-  range_end_positions <- grep(
+  )]
+  range_end_positions <- marked[grep(
     "<w:commentRangeEnd( xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"){0,1} w:officer=\"true\"",
-    xml_str,
+    xml_str[marked],
     fixed = FALSE
-  )
+  )]
 
   starts <- starts[(starts - 1) %in% reference_positions]
   stops <- stops[(starts - 1) %in% reference_positions]
