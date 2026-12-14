@@ -39,6 +39,18 @@
 
 ### Issues
 
+- In RTF documents, a decimal, right or centered tab stop now applies to
+  its own paragraph. Its kind was written after its position
+  (`\tx3600\tqdec`) where RTF wants it before: ‘Word’ gave it to the tab
+  stop of the next paragraph, so the first line of a column of numbers
+  aligned on a decimal tab was not aligned with the others.
+- In RTF documents, a digit right after
+  [`run_linebreak()`](https://davidgohel.github.io/officer/dev/reference/run_linebreak.md)
+  or
+  [`run_pagebreak()`](https://davidgohel.github.io/officer/dev/reference/run_pagebreak.md)
+  is no longer lost. `\line` and `\page` were written without the space
+  that ends a control word, so “12 rue du Port” after a line break was
+  read as `\line` with the parameter 12 and came out as “rue du Port”.
 - The documentation of
   [`body_add_toc()`](https://davidgohel.github.io/officer/dev/reference/body_add_toc.md)
   and
