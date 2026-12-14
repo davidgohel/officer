@@ -39,6 +39,12 @@
 
 ### Issues
 
+- RTF documents no longer start with a blank page when a `block_section`
+  is added before any content, the pattern of
+  [`?rtf_add`](https://davidgohel.github.io/officer/dev/reference/rtf_add.md):
+  it closed an empty first section. Such a section now defines the first
+  section of the document, in place of `def_sec`. A `block_section`
+  keeps applying to the content that follows it.
 - `external_img(guess_size = TRUE)` and the other users of the size of
   an image no longer fail on BMP files such as those of
   [`grDevices::bmp()`](https://rdrr.io/r/grDevices/png.html): their size

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.030</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.031</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="issues-0-7-10">Issues<a class="anchor" aria-label="anchor" href="#issues-0-7-10"></a></h3>
-<ul><li>
+<ul><li>RTF documents no longer start with a blank page when a <code>block_section</code> is added before any content, the pattern of <code><a href="../reference/rtf_add.html">?rtf_add</a></code>: it closed an empty first section. Such a section now defines the first section of the document, in place of <code>def_sec</code>. A <code>block_section</code> keeps applying to the content that follows it.</li>
+<li>
 <code>external_img(guess_size = TRUE)</code> and the other users of the size of an image no longer fail on BMP files such as those of <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">grDevices::bmp()</a></code>: their size is read from their header, where ‘magick’ failed with “CompressNotSupported”.</li>
 <li>In RTF documents, JPEG images are written as they are (<code>\jpegblip</code>) instead of being converted to PNG: the file is smaller (a third of the size for a photograph) and the image is not converted. Other formats than PNG and JPEG are still converted to PNG. A file named <code>.PNG</code> is no longer converted.</li>
 <li>The bookmarks of a ‘Word’ document are numbered when it is written: their <code>w:id</code> was a UUID, where the format describes a number, and the same document gave a different file each time it was written. Bookmarks written by ‘Word’ or by a template keep their id; the others are numbered after them.</li>
