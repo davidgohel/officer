@@ -24,6 +24,8 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- `docx_summary()`: `col_span` is an integer, as `row_span`. It was text, so
+that `col_span > 1` compared strings. The values are unchanged.
 - `docx_summary()` now returns a row for every paragraph, also a paragraph
 without any run: an empty line, or an empty table cell as 'Word' writes it.
 The summary started from the runs, so these were lost: a table written by

@@ -332,3 +332,12 @@ test_that("a table cell covered by a merge has no text, an empty cell has \"\"",
   expect_false(anyNA(cells$text[!covered]))
   expect_gt(sum(cells$text[!covered] %in% ""), 0)
 })
+
+test_that("docx_summary() gives col_span and row_span as integers", {
+  doc <- read_docx(path = "docs_dir/table-complex.docx")
+  for (detailed in c(FALSE, TRUE)) {
+    s <- docx_summary(doc, detailed = detailed)
+    expect_type(s$col_span, "integer")
+    expect_type(s$row_span, "integer")
+  }
+})

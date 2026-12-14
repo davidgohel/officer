@@ -95,10 +95,7 @@ infotbl_tables_compute <- function(
   infotbl_tables <- mutate(
     .data = infotbl_tables,
     .by = all_of(c("table_index", "row_id")),
-    add_span = as.integer(
-      lag(.data$col_span, default = "1")
-    ) -
-      1L,
+    add_span = lag(.data$col_span, default = 1L) - 1L,
     cell_id = consecutive_id(.data$cell_id) + cumsum(.data$add_span),
     add_span = NULL
   )
@@ -108,7 +105,7 @@ infotbl_tables_compute <- function(
     fill = list(
       row_merge = FALSE,
       first = FALSE,
-      col_span = "0",
+      col_span = 0L,
       is_header = FALSE
     )
   )
@@ -385,13 +382,14 @@ infotbl_join <- function(
 
 # extract tools ----
 docx_tablecells_information <- function(tc_nodes) {
-  col_span_str <- rep("1", length(tc_nodes))
+  # an integer, as row_span: the number of columns the cell spans
+  col_span_str <- rep(1L, length(tc_nodes))
   col_span_nodes <- xml_child(tc_nodes, "w:tcPr/w:gridSpan")
   has_col_span_nodes <- xml_name(col_span_nodes) %in% "gridSpan"
-  col_span_str[has_col_span_nodes] <- xml_attr(
+  col_span_str[has_col_span_nodes] <- as.integer(xml_attr(
     col_span_nodes[has_col_span_nodes],
     "val"
-  )
+  ))
 
   vmerge_nodes <- xml_child(tc_nodes, "w:tcPr/w:vMerge")
   row_merge <- !is.na(xml_name(vmerge_nodes))
@@ -744,7 +742,7 @@ summarise_as_paragraph <- function(data, preserve = FALSE) {
 #' - `cell_id`: Cell position in table row (integer). `NA` for non-table content.
 #' - `is_header`: Whether the row is a table header (logical). `NA` for non-table content.
 #' - `row_span`: Number of rows spanned by the cell (integer). `0` for merged cells. `NA` for non-table content.
-#' - `col_span`: Number of columns spanned by the cell (character). `NA` for non-table content.
+#' - `col_span`: Number of columns spanned by the cell (integer). `0` for merged cells. `NA` for non-table content.
 #' - `table_stylename`: Name of the table style (character). `NA` for non-table content.
 #'
 #' When `detailed = TRUE`, the data.frame contains additional run-level information:

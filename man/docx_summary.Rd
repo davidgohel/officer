@@ -42,7 +42,7 @@ paragraph has no id, e.g. in documents not produced by 'Word'.
 \item \code{cell_id}: Cell position in table row (integer). \code{NA} for non-table content.
 \item \code{is_header}: Whether the row is a table header (logical). \code{NA} for non-table content.
 \item \code{row_span}: Number of rows spanned by the cell (integer). \code{0} for merged cells. \code{NA} for non-table content.
-\item \code{col_span}: Number of columns spanned by the cell (character). \code{NA} for non-table content.
+\item \code{col_span}: Number of columns spanned by the cell (integer). \code{0} for merged cells. \code{NA} for non-table content.
 \item \code{table_stylename}: Name of the table style (character). \code{NA} for non-table content.
 }
 
