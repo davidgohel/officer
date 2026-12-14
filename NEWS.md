@@ -43,14 +43,14 @@ gave a different file each time it was written. Bookmarks written by 'Word'
 or by a template keep their id; the others are numbered after them.
 - `docx_summary()`: `col_span` is an integer, as `row_span`. It was text, so
 that `col_span > 1` compared strings. The values are unchanged.
-- `docx_summary()` now returns a row for every paragraph, also a paragraph
-without any run: an empty line, or an empty table cell as 'Word' writes it.
-The summary started from the runs, so these were lost: a table written by
+- `docx_summary()` now returns a row for every table cell, also a cell
+whose paragraph has no run, as 'Word' writes an empty cell. The summary
+started from the runs, so these were lost: a table written by
 'Word' with empty cells lost them, and lost its shape (10 cells of 742 in a
-test document). **The summary has more rows**: empty paragraphs give a row
-whose text is `""`, also a paragraph left empty by `remove_fields = TRUE`;
-an empty cell has the text `""`, and a cell covered by a merge has `NA`. The
-rows that were already returned are unchanged.
+test document). **The summary has more rows for such tables**: an empty cell
+has the text `""`, and a cell covered by a merge has `NA`. An empty paragraph
+outside a table still has no row, as the first paragraph of the default
+template is one. The rows that were already returned are unchanged.
 - A 'Word' document or a 'PowerPoint' presentation read and written again
 by officer no longer loses links and images whose relationship id is not of
 the form `rIdN`, such as "Ra88d5b3b687d4616", which 'Word' and 'PowerPoint'

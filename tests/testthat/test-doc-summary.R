@@ -8,10 +8,8 @@ test_that("docx summary", {
 
   doc_data_pr <- docx_summary(doc)
   table_data <- doc_data_pr[!is.na(doc_data_pr$table_index), ]
-  # the document ends with two empty paragraphs, which are rows too
-  doc_text <- doc_data_pr$text[nzchar(doc_data_pr$text)]
-  expect_equal(tail(doc_text, 2), c("Note", "New line note"))
-  expect_equal(tail(doc_data_pr, 2)[["text"]], c("", ""))
+  # the document ends with two empty paragraphs, which have no row
+  expect_equal(tail(doc_data_pr, 2)[["text"]], c("Note", "New line note"))
 
   doc <- read_docx()
   doc <- body_add_fpar(
@@ -22,8 +20,8 @@ test_that("docx summary", {
   doc <- read_docx(x)
   expect_equal(docx_summary(doc)$text, "Date \\@ \"MMMM d yyyy\"")
   doc <- read_docx(x)
-  # the paragraph is still there once its field is removed, empty
-  expect_equal(docx_summary(doc, remove_fields = TRUE)$text, "")
+  # once its field is removed, the paragraph is empty: no row
+  expect_equal(nrow(docx_summary(doc, remove_fields = TRUE)), 0)
 })
 
 test_that("complex docx table", {
@@ -295,9 +293,10 @@ test_that("docx_summary() keeps the order of the document", {
   }
 })
 
-test_that("docx_summary() keeps paragraphs and table cells without runs", {
-  # the summary started from the runs: an empty paragraph, and an empty
-  # cell as Word writes it (a paragraph without run), were lost
+test_that("docx_summary() keeps table cells without runs, not empty paragraphs", {
+  # the summary started from the runs: an empty cell as Word writes it (a
+  # paragraph without run) was lost. An empty paragraph outside a table has
+  # no row: the default template starts with one
   doc <- read_docx()
   doc <- body_add_par(doc, "before")
   doc <- body_add_xml(
@@ -315,11 +314,13 @@ test_that("docx_summary() keeps paragraphs and table cells without runs", {
   )
   doc <- body_add_par(doc, "after")
   s <- docx_summary(doc)
-  expect_identical(s$text, c("before", "A", "", "", "after"))
-  expect_identical(s$content_type, c("paragraph", "table cell", "table cell", "paragraph", "paragraph"))
+  expect_identical(s$text, c("before", "A", "", "after"))
+  expect_identical(s$content_type, c("paragraph", "table cell", "table cell", "paragraph"))
   s <- docx_summary(doc, detailed = TRUE)
-  expect_identical(nrow(s), 5L)
-  expect_true(is.na(s$run_index[4]))
+  expect_identical(nrow(s), 4L)
+  expect_true(is.na(s$run_index[3]))
+  # the default template, empty paragraph included
+  expect_identical(nrow(docx_summary(read_docx())), 0L)
 })
 
 test_that("a table cell covered by a merge has no text, an empty cell has \"\"", {

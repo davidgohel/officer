@@ -331,8 +331,8 @@ infotbl_join <- function(
     infotbl_runs,
     by = "run_index"
   )
-  # every paragraph is kept, also one without any run (an empty line, an
-  # empty table cell written by Word): it has no run content to start from
+  # every paragraph is kept, also one without any run: an empty table cell
+  # as Word writes it has no run content to start from
   data <- right_join(
     data,
     infotbl_paragraphs,
@@ -343,6 +343,13 @@ infotbl_join <- function(
     data,
     infotbl_tables,
     by = "doc_index"
+  )
+  # but not an empty paragraph outside a table: the first paragraph of the
+  # default template is one, and the summary of every document made from
+  # read_docx() would start with an empty row
+  data <- filter(
+    .data = data,
+    !is.na(.data$run_index) | !is.na(.data$table_index)
   )
 
   data <- relocate(
