@@ -134,8 +134,15 @@ fix_blip_embeds <- function(
   media_dir = "word/media",
   media_rel_dir = "media"
 ) {
-  m <- gregexpr(blip_embed_pattern, xml_str, perl = TRUE)
-  tags <- regmatches(xml_str, m)
+  # only the lines holding an <a:blip> are searched and rewritten: the
+  # whole document is otherwise copied by each regular expression
+  idx <- which(grepl("<a:blip", xml_str, fixed = TRUE))
+  if (length(idx) < 1) {
+    return(xml_str)
+  }
+  lines <- xml_str[idx]
+  m <- gregexpr(blip_embed_pattern, lines, perl = TRUE)
+  tags <- regmatches(lines, m)
   paths <- sub(blip_embed_pattern, "\\1", unlist(tags), perl = TRUE)
   paths <- unique(paths[!grepl("^rId[0-9]+$", paths)])
   if (length(paths) < 1) {
@@ -149,7 +156,7 @@ fix_blip_embeds <- function(
     media_dir = media_dir,
     media_rel_dir = media_rel_dir
   )
-  regmatches(xml_str, m) <- lapply(tags, function(z) {
+  regmatches(lines, m) <- lapply(tags, function(z) {
     if (length(z) < 1) {
       return(z)
     }
@@ -165,6 +172,7 @@ fix_blip_embeds <- function(
     }
     z
   })
+  xml_str[idx] <- lines
   xml_str
 }
 

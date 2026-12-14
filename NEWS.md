@@ -59,6 +59,8 @@ declaration or another attribute. The image was found only when `r:embed`
 was the first attribute: raw XML written by another tool (a Python library,
 copied as it is by 'pandoc' in a 'Quarto' document) was left with an
 unresolved image, and `flextable::repair_docx()` could not repair it.
+Only the lines that hold an image are searched, so that writing a long
+document does not cost more memory than before.
 - The documentation of `prop_section()` says that 'Word' uses `header_even`
 and `footer_even` only with `docx_set_settings(even_and_odd_headers = TRUE)`,
 and its example sets it: without it, the example showed the default header
