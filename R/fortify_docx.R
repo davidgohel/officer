@@ -147,7 +147,7 @@ infotbl_tables_compute <- function(
 #' @return A data.frame with image paths, footnote text, and hyperlink URLs
 #'   added, and temporary ID columns removed.
 #' @noRd
-augment_with_non_text_content <- function(data, x) {
+augment_with_non_text_content <- function(data, x, doc = x$doc_obj$get()) {
   doc_rel <- x$doc_obj$rel_df()
 
   # add images
@@ -196,8 +196,9 @@ augment_with_non_text_content <- function(data, x) {
   data$footnote_id <- NULL
 
   # add hyperlinks
+  # the tree that holds the index attributes, the copy made by docx_summary()
   run_within_hl_nodes <- xml_find_all(
-    x$doc_obj$get(),
+    doc,
     "//w:hyperlink/w:r"
   )
 
@@ -787,59 +788,70 @@ docx_summary <- function(
     )
   }
 
+  # the document as it is written: links and images get their relationships
+  # only when the document is written, and the tree read again is clean of
+  # the namespace declarations that inserted blocks pile up. The summary
+  # removes fields and adds index attributes to this tree, not to `x`.
+  path <- tempfile(fileext = ".docx")
+  on.exit(unlink(path), add = TRUE)
+  print(x, target = path)
+  # its unpacked folder is kept: `image_path` points to the images in it
+  x <- read_docx(path)
+  doc <- x$doc_obj$get()
+
   if (remove_fields) {
     # also remove complex field characters
-    fldChar_nodes <- xml_find_all(x$doc_obj$get(), "//w:fldChar")
+    fldChar_nodes <- xml_find_all(doc, "//w:fldChar")
     xml_remove(fldChar_nodes)
 
     # remove instrText nodes
-    instrText_nodes <- xml_find_all(x$doc_obj$get(), "//w:instrText")
+    instrText_nodes <- xml_find_all(doc, "//w:instrText")
     xml_remove(instrText_nodes)
 
     # remove fldData nodes
-    fldData_nodes <- xml_find_all(x$doc_obj$get(), "//w:fldData")
+    fldData_nodes <- xml_find_all(doc, "//w:fldData")
     xml_remove(fldData_nodes)
   }
 
   # add info to xml -----
   ## p_nodes
   p_nodes <- xml_find_all(
-    x$doc_obj$get(),
+    doc,
     "//w:p"
   )
   xml_attr(p_nodes, "w:doc_index") <- seq_along(p_nodes)
 
   ## tbl_nodes
   tbl_nodes <- xml_find_all(
-    x$doc_obj$get(),
+    doc,
     "//w:tbl"
   )
   xml_attr(tbl_nodes, "w:table_index") <- seq_along(tbl_nodes)
 
   ## tr_nodes
   tr_nodes <- xml_find_all(
-    x$doc_obj$get(),
+    doc,
     "//w:tr"
   )
   xml_attr(tr_nodes, "w:tr_index") <- seq_along(tr_nodes)
 
   ## tc_nodes
   tc_nodes <- xml_find_all(
-    x$doc_obj$get(),
+    doc,
     "//w:tc"
   )
   xml_attr(tc_nodes, "w:tc_index") <- seq_along(tc_nodes)
 
   ## run_nodes
   run_nodes <- xml_find_all(
-    x$doc_obj$get(),
+    doc,
     "//w:r"
   )
   xml_attr(run_nodes, "w:run_index") <- seq_along(run_nodes)
 
   ## run_content_nodes
   run_content_nodes <- xml_find_all(
-    x$doc_obj$get(),
+    doc,
     "//w:r/*[not(self::w:rPr)]"
   )
   xml_attr(run_content_nodes, "w:run_content_index") <- seq_along(
@@ -848,7 +860,7 @@ docx_summary <- function(
 
   ## bookmark_nodes
   bookmark_nodes <- xml_find_all(
-    x$doc_obj$get(),
+    doc,
     "w:body/w:p/w:bookmarkStart"
   )
 
@@ -865,7 +877,7 @@ docx_summary <- function(
 
   ## p_in_cell_nodes
   p_in_cell_nodes <- xml_find_all(
-    x$doc_obj$get(),
+    doc,
     "//w:tbl/w:tr/w:tc/w:p"
   )
 
@@ -910,7 +922,7 @@ docx_summary <- function(
   data <- augment_with_styles(data, styles_data)
 
   # add non textual content -----
-  data <- augment_with_non_text_content(data, x)
+  data <- augment_with_non_text_content(data, x, doc = doc)
 
   data <- mutate(
     .data = data,

@@ -24,6 +24,16 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- `docx_summary()` summarises the document as it is written, and no longer
+damages it. With `remove_fields = TRUE`, it removed the fields from the
+document itself, so a document written afterwards had lost its page numbers
+and other fields; and it always left index attributes (`w:doc_index`,
+`w:run_index`...) in the document, written to the file. It now writes the
+document to a temporary file and summarises that file. For a document built
+in the session, links and images are now reported (they get their
+relationships only when the document is written), and the summary of a long
+document is much faster: 1 s instead of 63 s for 3000 paragraphs added with
+`body_add_par()`. The summary of a document read from a file is unchanged.
 - In RTF documents, a decimal, right or centered tab stop now applies to its
 own paragraph. Its kind was written after its position (`\tx3600\tqdec`)
 where RTF wants it before: 'Word' gave it to the tab stop of the next

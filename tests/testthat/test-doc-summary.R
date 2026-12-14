@@ -242,3 +242,38 @@ test_that("docx summary exposes para_id for joining with comments", {
   single_par_ids <- single_par_ids[!is.na(single_par_ids)]
   expect_true(all(single_par_ids %in% doc_data$para_id))
 })
+
+test_that("docx_summary() does not change the document", {
+  # it removed the fields of the document with remove_fields = TRUE, and
+  # always left its index attributes in the tree, so in the file written.
+  # The file written after a summary must be the one written without it.
+  make_doc <- function() {
+    doc <- read_docx()
+    doc <- body_add_fpar(doc, fpar(ftext("Page "), run_word_field(field = "PAGE")))
+    body_add_table(doc, data.frame(a = 1:2))
+  }
+  body_xml <- function(doc) {
+    path <- print(doc, target = tempfile(fileext = ".docx"))
+    as.character(read_docx(path)$doc_obj$get())
+  }
+  reference <- body_xml(make_doc())
+  doc <- make_doc()
+  s <- docx_summary(doc, remove_fields = TRUE)
+  s_detailed <- docx_summary(doc, detailed = TRUE)
+  expect_identical(body_xml(doc), reference)
+  expect_length(xml2::xml_find_all(doc$doc_obj$get(), "//w:instrText"), 1L)
+  expect_length(xml2::xml_find_all(doc$doc_obj$get(), "//@w:doc_index"), 0L)
+})
+
+test_that("docx_summary() reports the links of the document", {
+  # the links are found by the index attributes of the copy summarised
+  doc <- read_docx()
+  doc <- body_add_fpar(
+    doc,
+    fpar("See ", hyperlink_ftext(href = "https://www.r-project.org", text = "R"))
+  )
+  path <- print(doc, target = tempfile(fileext = ".docx"))
+  s <- docx_summary(read_docx(path), detailed = TRUE)
+  expect_identical(s$link[s$run_content_text %in% "R"], "https://www.r-project.org")
+})
+
