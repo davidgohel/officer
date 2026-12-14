@@ -111,24 +111,34 @@ to_rtf.external_img <- function(x, ...) {
   width <- dims$width
   height <- dims$height
 
-  if (!grepl("\\.png$", x)) {
-    imgpath <- tempfile(fileext = ".png")
-    img <- magick::image_read(x)
-    magick::image_write(img, path = imgpath, format = "png")
-  } else {
-    imgpath <- x
-  }
-
-  # https://stat.ethz.ch/pipermail/r-help/2017-September/449253.html
-  dat <- readBin(imgpath, what = "raw", size = 1, endian = "little", n = 1e+8)
-  dat <- paste(dat, collapse = "")
+  blip <- rtf_image_blip(x)
 
   rtf_str <- sprintf(
-    "{\\pict\\pngblip\\picwgoal%.0f\\pichgoal%.0f ",
+    "{\\pict%s\\picwgoal%.0f\\pichgoal%.0f ",
+    blip$kind,
     width * 1440,
     height * 1440
   )
-  paste(rtf_str, dat, "\n}", sep = "")
+  paste(rtf_str, blip$hex, "\n}", sep = "")
+}
+
+# The picture of an RTF document, as a control word and hexadecimal bytes.
+# RTF holds PNG and JPEG as they are (\pngblip, \jpegblip); other formats
+# are converted to PNG. A JPEG was converted too: a bigger file, for nothing.
+rtf_image_blip <- function(path) {
+  if (grepl("\\.png$", path, ignore.case = TRUE)) {
+    kind <- "\\pngblip"
+  } else if (grepl("\\.(jpg|jpeg)$", path, ignore.case = TRUE)) {
+    kind <- "\\jpegblip"
+  } else {
+    kind <- "\\pngblip"
+    png_path <- tempfile(fileext = ".png")
+    magick::image_write(magick::image_read(path), path = png_path, format = "png")
+    path <- png_path
+  }
+  # https://stat.ethz.ch/pipermail/r-help/2017-September/449253.html
+  dat <- readBin(path, what = "raw", size = 1, endian = "little", n = 1e+8)
+  list(kind = kind, hex = paste(dat, collapse = ""))
 }
 
 
@@ -152,17 +162,7 @@ to_rtf.floating_external_img <- function(x, ...) {
   wrap_dist_left <- wrap$dist_left
   wrap_dist_right <- wrap$dist_right
 
-  if (!grepl("\\.png$", x)) {
-    imgpath <- tempfile(fileext = ".png")
-    img <- magick::image_read(x)
-    magick::image_write(img, path = imgpath, format = "png")
-  } else {
-    imgpath <- x
-  }
-
-  # Read image data
-  dat <- readBin(imgpath, what = "raw", size = 1, endian = "little", n = 1e+8)
-  dat <- paste(dat, collapse = "")
+  blip <- rtf_image_blip(x)
 
   # RTF units: twips (1/1440 inch)
   width_twips <- width * 1440
@@ -288,10 +288,11 @@ to_rtf.floating_external_img <- function(x, ...) {
   rtf_str <- paste0(
     rtf_str,
     sprintf(
-      "{\\sp{\\sn pib}{\\sv {\\pict\\pngblip\\picwgoal%.0f\\pichgoal%.0f %s}}}",
+      "{\\sp{\\sn pib}{\\sv {\\pict%s\\picwgoal%.0f\\pichgoal%.0f %s}}}",
+      blip$kind,
       width_twips,
       height_twips,
-      dat
+      blip$hex
     )
   )
 

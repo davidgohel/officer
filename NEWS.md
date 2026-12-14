@@ -24,6 +24,10 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- In RTF documents, JPEG images are written as they are (`\jpegblip`)
+instead of being converted to PNG: the file is smaller (a third of the size
+for a photograph) and the image is not converted. Other formats than PNG and
+JPEG are still converted to PNG. A file named `.PNG` is no longer converted.
 - The bookmarks of a 'Word' document are numbered when it is written: their
 `w:id` was a UUID, where the format describes a number, and the same document
 gave a different file each time it was written. Bookmarks written by 'Word'

@@ -513,7 +513,7 @@ test_that("add floating image in RTF with default params", {
 
   # Check picture data exists
   expect_true(grepl("\\{\\\\sp\\{\\\\sn pib\\}", rtf_text))
-  expect_true(grepl("\\{\\\\pict\\\\pngblip", rtf_text))
+  expect_true(grepl("\\{\\\\pict\\\\(png|jpeg)blip", rtf_text))
 
   # Check structure ends correctly
   expect_true(grepl("\\\\par\\}\\}\\}", rtf_text))
