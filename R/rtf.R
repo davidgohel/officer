@@ -373,7 +373,9 @@ to_rtf.run_word_field <- function(x, ...) {
 
 #' @export
 to_rtf.run_pagebreak <- function(x, ...) {
-  "\\page"
+  # the space ends the control word: a digit right after it would be read
+  # as its parameter and lost from the text
+  "\\page "
 }
 #' @export
 to_rtf.run_columnbreak <- function(x, ...) {
@@ -381,7 +383,7 @@ to_rtf.run_columnbreak <- function(x, ...) {
 }
 #' @export
 to_rtf.run_linebreak <- function(x, ...) {
-  "\\line"
+  "\\line "
 }
 
 #' @export

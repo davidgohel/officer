@@ -364,3 +364,12 @@ test_that("rtf default header goes to the odd pages, even header to the even", {
   expect_match(out, "\\{\\\\footerr [^}]*F-DEFAULT")
   expect_match(out, "\\{\\\\footerl [^}]*F-EVEN")
 })
+
+test_that("rtf breaks end their control word before a digit", {
+  # '\line12' is read as '\line' with the parameter 12: the digits were
+  # lost from the text
+  out <- to_rtf(fpar("A", run_linebreak(), "12 rue", run_pagebreak(), "2026", run_columnbreak(), "3"))
+  expect_match(out, "\\line 12 rue", fixed = TRUE)
+  expect_match(out, "\\page 2026", fixed = TRUE)
+  expect_false(grepl("\\\\(line|page|column|tab)[0-9]", out))
+})

@@ -24,6 +24,11 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- In RTF documents, a digit right after `run_linebreak()` or
+`run_pagebreak()` is no longer lost. `\line` and `\page` were written
+without the space that ends a control word, so "12 rue du Port" after a line
+break was read as `\line` with the parameter 12 and came out as "rue du
+Port".
 - The documentation of `body_add_toc()` and `block_toc()` says that 'Word'
 does not find a custom style that has the name of a built-in style in the
 language of its interface ("Légende" in a French 'Word'): the table is then
