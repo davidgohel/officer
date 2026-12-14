@@ -379,3 +379,25 @@ test_that("rtf breaks end their control word before a digit", {
   expect_match(out, "\\page 2026", fixed = TRUE)
   expect_false(grepl("\\\\(line|page|column|tab)[0-9]", out))
 })
+
+test_that("a section added before any content defines the first section", {
+  # it closed an empty first section: a blank page in Word
+  rtf_text <- function(doc) {
+    path <- print(doc, target = tempfile(fileext = ".rtf"))
+    paste(readLines(path, warn = FALSE), collapse = "")
+  }
+  land <- block_section(prop_section(page_size = page_size(orient = "landscape")))
+  port <- block_section(prop_section(page_size = page_size(orient = "portrait")))
+  count <- function(txt, x) lengths(regmatches(txt, gregexpr(x, txt, fixed = TRUE)))
+
+  one <- rtf_text(rtf_add(rtf_add(rtf_doc(), land), fpar("a")))
+  expect_equal(count(one, "\\sect\\sectd"), 0)
+  expect_match(one, "\\lndscpsxn", fixed = TRUE)
+
+  two <- rtf_text(rtf_add(rtf_add(rtf_add(rtf_add(rtf_doc(), land), fpar("a")), port), fpar("b")))
+  expect_equal(count(two, "\\sect\\sectd"), 1)
+
+  # content first: the section still opens a second section
+  after <- rtf_text(rtf_add(rtf_add(rtf_add(rtf_doc(), fpar("a")), land), fpar("b")))
+  expect_equal(count(after, "\\sect\\sectd"), 1)
+})

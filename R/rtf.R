@@ -1369,6 +1369,13 @@ print.rtf <- function(x, target = NULL, ...) {
   # new section whose hfr is emitted just before the next \sect (or at
   # end of document for the last section). hfr groups must precede the
   # \sect that closes the section they describe (RTF spec).
+  # A block_section added before any content would close an empty first
+  # section, which Word renders as a blank page: it defines the first
+  # section instead (the last one wins when there are several).
+  while (length(x$content) && inherits(x$content[[1]], "block_section")) {
+    x$default_section <- x$content[[1]]$property
+    x$content <- x$content[-1]
+  }
   default_sect <- to_rtf(x$default_section)
   rtf_content <- character()
   current_hfr <- attr(default_sect, "hfr")
