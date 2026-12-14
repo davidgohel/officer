@@ -4,7 +4,7 @@ test_that("fp_tab", {
     to_wml(tab),
     "<w:tab w:val=\"decimal\" w:leader=\"none\" w:pos=\"576\"/>"
   )
-  expect_equal(rtf_fp_tab(tab), "\\tx576\\tqdec")
+  expect_equal(rtf_fp_tab(tab), "\\tqdec\\tx576")
   tab <- fp_tab(pos = 0.4, style = "left")
   expect_equal(
     to_wml(tab),
@@ -16,13 +16,13 @@ test_that("fp_tab", {
     to_wml(tab),
     "<w:tab w:val=\"right\" w:leader=\"none\" w:pos=\"576\"/>"
   )
-  expect_equal(rtf_fp_tab(tab), "\\tx576\\tqr")
+  expect_equal(rtf_fp_tab(tab), "\\tqr\\tx576")
   tab <- fp_tab(pos = 0.4, style = "center")
   expect_equal(
     to_wml(tab),
     "<w:tab w:val=\"center\" w:leader=\"none\" w:pos=\"576\"/>"
   )
-  expect_equal(rtf_fp_tab(tab), "\\tx576\\tqc")
+  expect_equal(rtf_fp_tab(tab), "\\tqc\\tx576")
   expect_error(fp_tab(pos = 0.4, style = "blah"))
 })
 

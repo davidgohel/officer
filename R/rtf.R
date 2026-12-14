@@ -1548,10 +1548,13 @@ rtf_fp_tab <- function(x) {
     tab_style <- "\\tqr"
   }
 
+  # the kind of a tab stop comes before its position (RTF specification):
+  # written after it, Word applies it to the next tab stop, the one of the
+  # next paragraph, and the first decimal tab is a left one
   sprintf(
-    "\\tx%.0f%s",
-    inch_to_tweep(x$pos),
-    tab_style
+    "%s\\tx%.0f",
+    tab_style,
+    inch_to_tweep(x$pos)
   )
 }
 

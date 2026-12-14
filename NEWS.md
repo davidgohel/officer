@@ -24,6 +24,11 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- In RTF documents, a decimal, right or centered tab stop now applies to its
+own paragraph. Its kind was written after its position (`\tx3600\tqdec`)
+where RTF wants it before: 'Word' gave it to the tab stop of the next
+paragraph, so the first line of a column of numbers aligned on a decimal tab
+was not aligned with the others.
 - In RTF documents, a digit right after `run_linebreak()` or
 `run_pagebreak()` is no longer lost. `\line` and `\page` were written
 without the space that ends a control word, so "12 rue du Port" after a line
