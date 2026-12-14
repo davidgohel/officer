@@ -8,7 +8,10 @@ test_that("docx summary", {
 
   doc_data_pr <- docx_summary(doc)
   table_data <- doc_data_pr[!is.na(doc_data_pr$table_index), ]
-  expect_equal(tail(doc_data_pr, 2)[["text"]], c("Note", "New line note"))
+  # the document ends with two empty paragraphs, which are rows too
+  doc_text <- doc_data_pr$text[nzchar(doc_data_pr$text)]
+  expect_equal(tail(doc_text, 2), c("Note", "New line note"))
+  expect_equal(tail(doc_data_pr, 2)[["text"]], c("", ""))
 
   doc <- read_docx()
   doc <- body_add_fpar(
@@ -19,7 +22,8 @@ test_that("docx summary", {
   doc <- read_docx(x)
   expect_equal(docx_summary(doc)$text, "Date \\@ \"MMMM d yyyy\"")
   doc <- read_docx(x)
-  expect_equal(nrow(docx_summary(doc, remove_fields = TRUE)), 0)
+  # the paragraph is still there once its field is removed, empty
+  expect_equal(docx_summary(doc, remove_fields = TRUE)$text, "")
 })
 
 test_that("complex docx table", {
@@ -289,4 +293,42 @@ test_that("docx_summary() keeps the order of the document", {
     expect_false(is.unsorted(s$doc_index))
     expect_identical(s$text[c(1, nrow(s))], c("before", "after"))
   }
+})
+
+test_that("docx_summary() keeps paragraphs and table cells without runs", {
+  # the summary started from the runs: an empty paragraph, and an empty
+  # cell as Word writes it (a paragraph without run), were lost
+  doc <- read_docx()
+  doc <- body_add_par(doc, "before")
+  doc <- body_add_xml(
+    doc,
+    paste0(
+      "<w:tbl xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">",
+      "<w:tblPr/><w:tblGrid><w:gridCol w:w=\"2000\"/><w:gridCol w:w=\"2000\"/></w:tblGrid>",
+      "<w:tr><w:tc><w:p><w:r><w:t>A</w:t></w:r></w:p></w:tc><w:tc><w:p/></w:tc></w:tr>",
+      "</w:tbl>"
+    )
+  )
+  doc <- body_add_xml(
+    doc,
+    "<w:p xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"/>"
+  )
+  doc <- body_add_par(doc, "after")
+  s <- docx_summary(doc)
+  expect_identical(s$text, c("before", "A", "", "", "after"))
+  expect_identical(s$content_type, c("paragraph", "table cell", "table cell", "paragraph", "paragraph"))
+  s <- docx_summary(doc, detailed = TRUE)
+  expect_identical(nrow(s), 5L)
+  expect_true(is.na(s$run_index[4]))
+})
+
+test_that("a table cell covered by a merge has no text, an empty cell has \"\"", {
+  doc <- read_docx(path = "docs_dir/table-complex.docx")
+  s <- docx_summary(doc)
+  cells <- s[!is.na(s$table_index), ]
+  covered <- as.integer(cells$col_span) < 1 | as.integer(cells$row_span) < 1
+  expect_gt(sum(covered), 0)
+  expect_true(all(is.na(cells$text[covered])))
+  expect_false(anyNA(cells$text[!covered]))
+  expect_gt(sum(cells$text[!covered] %in% ""), 0)
 })

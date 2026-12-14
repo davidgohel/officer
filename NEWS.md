@@ -24,6 +24,14 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- `docx_summary()` now returns a row for every paragraph, also a paragraph
+without any run: an empty line, or an empty table cell as 'Word' writes it.
+The summary started from the runs, so these were lost: a table written by
+'Word' with empty cells lost them, and lost its shape (10 cells of 742 in a
+test document). **The summary has more rows**: empty paragraphs give a row
+whose text is `""`, also a paragraph left empty by `remove_fields = TRUE`;
+an empty cell has the text `""`, and a cell covered by a merge has `NA`. The
+rows that were already returned are unchanged.
 - A 'Word' document or a 'PowerPoint' presentation read and written again
 by officer no longer loses links and images whose relationship id is not of
 the form `rIdN`, such as "Ra88d5b3b687d4616", which 'Word' and 'PowerPoint'

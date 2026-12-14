@@ -1,7 +1,7 @@
 #' @importFrom cli cli_abort
 #' @importFrom dplyr mutate case_when left_join arrange across all_of lag
 #' @importFrom dplyr consecutive_id syms n select inner_join if_else filter
-#' @importFrom dplyr relocate summarise group_by as_tibble first bind_rows
+#' @importFrom dplyr relocate summarise group_by as_tibble first bind_rows right_join
 #' @importFrom tidyr complete
 #' @importFrom xml2 as_xml_document xml_has_attr xml_child xml_name xml_children xml_replace
 
@@ -334,7 +334,9 @@ infotbl_join <- function(
     infotbl_runs,
     by = "run_index"
   )
-  data <- left_join(
+  # every paragraph is kept, also one without any run (an empty line, an
+  # empty table cell written by Word): it has no run content to start from
+  data <- right_join(
     data,
     infotbl_paragraphs,
     by = "doc_index"
@@ -677,6 +679,12 @@ summarise_as_paragraph <- function(data, preserve = FALSE) {
     )
   }
 
+  # a cell covered by a merge has no content of its own: NA, where an empty
+  # cell has ""
+  covered <- as.integer(table_data$col_span) < 1L |
+    as.integer(table_data$row_span) < 1L
+  table_data$text[covered %in% TRUE] <- NA_character_
+
   par_data <- filter(.data = data, is.na(.data$table_index))
   par_data <- add_text_column(par_data)
   par_data <- summarise(
@@ -931,7 +939,11 @@ docx_summary <- function(
     .data = data,
     .by = all_of(c("doc_index")),
     .keep = "all",
-    run_index = consecutive_id(.data$run_index)
+    run_index = if_else(
+      is.na(.data$run_index),
+      NA_integer_,
+      consecutive_id(.data$run_index)
+    )
   )
   data <- mutate(
     .data = data,
