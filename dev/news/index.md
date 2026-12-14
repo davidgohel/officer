@@ -39,6 +39,33 @@
 
 ### Issues
 
+- Writing a ‘Word’ document with
+  [`print()`](https://rdrr.io/r/base/print.html) takes less memory and
+  time: the passes that resolve styles, images, links, comments and
+  empty ids now search and rewrite only the lines concerned, instead of
+  copying the whole text of the document for each of them. On a 20 MB
+  report (a `document.xml` of 1.4 MB), the memory used beyond the
+  document already read goes from 245 MB to 149 MB, and the time from
+  1.5 s to 1.0 s. The files written are unchanged.
+- [`docx_summary()`](https://davidgohel.github.io/officer/dev/reference/docx_summary.md)
+  returns its rows in the order of the document by default too. With
+  `detailed = FALSE`, the default, paragraphs and table cells were
+  summarised apart and bound paragraphs first: a paragraph after a table
+  came before the cells of the table. `detailed = TRUE` was not
+  affected. Only the order of the rows changes.
+- [`docx_summary()`](https://davidgohel.github.io/officer/dev/reference/docx_summary.md)
+  summarises the document as it is written, and no longer damages it.
+  With `remove_fields = TRUE`, it removed the fields from the document
+  itself, so a document written afterwards had lost its page numbers and
+  other fields; and it always left index attributes (`w:doc_index`,
+  `w:run_index`…) in the document, written to the file. It now writes
+  the document to a temporary file and summarises that file. For a
+  document built in the session, links and images are now reported (they
+  get their relationships only when the document is written), and the
+  summary of a long document is much faster: 1 s instead of 63 s for
+  3000 paragraphs added with
+  [`body_add_par()`](https://davidgohel.github.io/officer/dev/reference/body_add_par.md).
+  The summary of a document read from a file is unchanged.
 - In RTF documents, a decimal, right or centered tab stop now applies to
   its own paragraph. Its kind was written after its position
   (`\tx3600\tqdec`) where RTF wants it before: ‘Word’ gave it to the tab
@@ -64,7 +91,9 @@
   when `r:embed` was the first attribute: raw XML written by another
   tool (a Python library, copied as it is by ‘pandoc’ in a ‘Quarto’
   document) was left with an unresolved image, and
-  `flextable::repair_docx()` could not repair it.
+  `flextable::repair_docx()` could not repair it. Only the lines that
+  hold an image are searched, so that writing a long document does not
+  cost more memory than before.
 - The documentation of
   [`prop_section()`](https://davidgohel.github.io/officer/dev/reference/prop_section.md)
   says that ‘Word’ uses `header_even` and `footer_even` only with
