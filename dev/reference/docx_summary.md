@@ -174,52 +174,62 @@ docx_summary(doc)
 #> 8          8 2F68EB53    paragraph List Paragraph
 #> 9          9 6718A3AB    paragraph List Paragraph
 #> 10        10 374BD321    paragraph List Paragraph
-#> 11        12 0B98AFE8    paragraph           <NA>
-#> 12        13 7BA11984    paragraph      heading 2
-#> 13        14 6E5CCCAB    paragraph           <NA>
-#> 14        16 105C9948   table cell           <NA>
-#> 15        17 4B712A9C   table cell           <NA>
-#> 16        18 4F7C7923   table cell           <NA>
-#> 17        19 75402514   table cell           <NA>
-#> 18        20 0AA8CF0C   table cell           <NA>
-#> 19        21 07F46688   table cell           <NA>
-#> 20        22 058EDA18   table cell           <NA>
-#> 21        23 529A35E8   table cell           <NA>
-#> 22        24 0112F740   table cell           <NA>
-#> 23        25 4FA4104A   table cell           <NA>
-#> 24        26 6411D002   table cell           <NA>
-#> 25        27 4BE8A109   table cell           <NA>
-#> 26        29 03C4A309   table cell           <NA>
-#> 27        30 6742B786   table cell           <NA>
-#> 28        31 058788C5   table cell           <NA>
-#> 29        32 3B968F0F   table cell           <NA>
-#> 30        33 502FD7C0   table cell           <NA>
-#> 31        34 5674C826   table cell           <NA>
-#> 32        35 592F4D1E   table cell           <NA>
-#> 33        36 5A8BE950   table cell           <NA>
-#> 34        37 448288CA   table cell           <NA>
-#> 35        38 06AE66A5   table cell           <NA>
-#> 36        39 22CBAAC4   table cell           <NA>
-#> 37        40 7A62E4DC   table cell           <NA>
-#> 38        41 3EF2CCF3   table cell           <NA>
-#> 39        43 7F987E3C   table cell           <NA>
-#> 40        44 182FB64A   table cell           <NA>
-#> 41        45 7970FD56   table cell           <NA>
-#> 42        47 5A3B1DFD   table cell           <NA>
-#> 43        49 24C6DA47   table cell           <NA>
-#> 44        50 7BB0A36A   table cell           <NA>
-#> 45        51 6241A0F7   table cell           <NA>
-#> 46        53 5D5B28B3   table cell           <NA>
-#> 47        54 0D353C70   table cell           <NA>
-#> 48        55 460CBC23   table cell           <NA>
-#> 49        57 493EC235   table cell           <NA>
-#> 50        58 07AD5415   table cell           <NA>
-#> 51        59 74CD3ED9   table cell           <NA>
-#> 52        60 00F0FDA0   table cell           <NA>
-#> 53        61 383EA117   table cell           <NA>
-#> 54        62 55B6D183   table cell           <NA>
-#> 55        63 4E9DE916   table cell           <NA>
-#> 56        64 3FC8AA5E   table cell           <NA>
+#> 11        11 416A8B25    paragraph           <NA>
+#> 12        12 0B98AFE8    paragraph           <NA>
+#> 13        13 7BA11984    paragraph      heading 2
+#> 14        14 6E5CCCAB    paragraph           <NA>
+#> 15        15 7924B5BA    paragraph           <NA>
+#> 16        16 105C9948   table cell           <NA>
+#> 17        17 4B712A9C   table cell           <NA>
+#> 18        18 4F7C7923   table cell           <NA>
+#> 19        19 75402514   table cell           <NA>
+#> 20        20 0AA8CF0C   table cell           <NA>
+#> 21        21 07F46688   table cell           <NA>
+#> 22        22 058EDA18   table cell           <NA>
+#> 23        23 529A35E8   table cell           <NA>
+#> 24        24 0112F740   table cell           <NA>
+#> 25        25 4FA4104A   table cell           <NA>
+#> 26        26 6411D002   table cell           <NA>
+#> 27        27 4BE8A109   table cell           <NA>
+#> 28        28 3676B9DA   table cell           <NA>
+#> 29        29 03C4A309   table cell           <NA>
+#> 30        30 6742B786   table cell           <NA>
+#> 31        31 058788C5   table cell           <NA>
+#> 32        32 3B968F0F   table cell           <NA>
+#> 33        33 502FD7C0   table cell           <NA>
+#> 34        34 5674C826   table cell           <NA>
+#> 35        35 592F4D1E   table cell           <NA>
+#> 36        36 5A8BE950   table cell           <NA>
+#> 37        37 448288CA   table cell           <NA>
+#> 38        38 06AE66A5   table cell           <NA>
+#> 39        39 22CBAAC4   table cell           <NA>
+#> 40        40 7A62E4DC   table cell           <NA>
+#> 41        41 3EF2CCF3   table cell           <NA>
+#> 42        42 03AD5807   table cell           <NA>
+#> 43        43 7F987E3C   table cell           <NA>
+#> 44        44 182FB64A   table cell           <NA>
+#> 45        45 7970FD56   table cell           <NA>
+#> 46        46 7EB3BEE1   table cell           <NA>
+#> 47        47 5A3B1DFD   table cell           <NA>
+#> 48        48 28FA48C8   table cell           <NA>
+#> 49        49 24C6DA47   table cell           <NA>
+#> 50        50 7BB0A36A   table cell           <NA>
+#> 51        51 6241A0F7   table cell           <NA>
+#> 52        52 0AC90896   table cell           <NA>
+#> 53        53 5D5B28B3   table cell           <NA>
+#> 54        54 0D353C70   table cell           <NA>
+#> 55        55 460CBC23   table cell           <NA>
+#> 56        56 719A586A   table cell           <NA>
+#> 57        57 493EC235   table cell           <NA>
+#> 58        58 07AD5415   table cell           <NA>
+#> 59        59 74CD3ED9   table cell           <NA>
+#> 60        60 00F0FDA0   table cell           <NA>
+#> 61        61 383EA117   table cell           <NA>
+#> 62        62 55B6D183   table cell           <NA>
+#> 63        63 4E9DE916   table cell           <NA>
+#> 64        64 3FC8AA5E   table cell           <NA>
+#> 65        65 003DAE59    paragraph           <NA>
+#> 66        66 59564D72    paragraph           <NA>
 #>                                                                       text
 #> 1                                                                  Title 1
 #> 2                Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
@@ -231,52 +241,62 @@ docx_summary(doc)
 #> 8                                                       Quisque tristique 
 #> 9                                                Augue nisi, et convallis 
 #> 10                                                     Sapien mollis nec. 
-#> 11          Phasellus nec nunc vitae nulla interdum volutpat eu ac massa. 
-#> 12                                                             Sub title 2
-#> 13 Morbi rhoncus sapien sit amet leo eleifend, vel fermentum nisi mattis. 
-#> 14                                                                  Petals
-#> 15                                                               Internode
-#> 16                                                                   Sepal
-#> 17                                                                   Bract
-#> 18                                                             5,621498349
-#> 19                                                             2,462106579
-#> 20                                                              18,2034091
-#> 21                                                             4,994616997
-#> 22                                                                      AA
-#> 23                                                             2,429320759
-#> 24                                                             17,65204912
-#> 25                                                             4,767504884
-#> 26                                                                     AAA
-#> 27                                                              25,9242382
-#> 28                                                             2,066051345
-#> 29                                                             18,37915478
-#> 30                                                             6,489375001
-#> 31                                                             25,21130805
-#> 32                                                             2,901582763
-#> 33                                                             17,31304737
-#> 34                                                             17,07215724
-#> 35                                                              18,2902189
-#> 36                                                               5,7858682
-#> 37                                                             25,52433147
-#> 38                                                             2,655642742
-#> 39                                                             5,645575295
-#> 40                                                             Merged cell
-#> 41                                                             2,278691288
-#> 42                                                             4,828953215
-#> 43                                                             2,238467716
-#> 44                                                             19,87376227
-#> 45                                                             6,783500773
-#> 46                                                             2,202762147
-#> 47                                                             19,85326662
-#> 48                                                             5,395076839
-#> 49                                                             2,538375992
-#> 50                                                             19,56545356
-#> 51                                                             4,683617783
-#> 52                                                              29,2459239
-#> 53                                                             2,601945544
-#> 54                                                             18,95335451
-#> 55                                                                    Note
-#> 56                                                           New line note
+#> 11                                                                        
+#> 12          Phasellus nec nunc vitae nulla interdum volutpat eu ac massa. 
+#> 13                                                             Sub title 2
+#> 14 Morbi rhoncus sapien sit amet leo eleifend, vel fermentum nisi mattis. 
+#> 15                                                                        
+#> 16                                                                  Petals
+#> 17                                                               Internode
+#> 18                                                                   Sepal
+#> 19                                                                   Bract
+#> 20                                                             5,621498349
+#> 21                                                             2,462106579
+#> 22                                                              18,2034091
+#> 23                                                             4,994616997
+#> 24                                                                      AA
+#> 25                                                             2,429320759
+#> 26                                                             17,65204912
+#> 27                                                             4,767504884
+#> 28                                                                    <NA>
+#> 29                                                                     AAA
+#> 30                                                              25,9242382
+#> 31                                                             2,066051345
+#> 32                                                             18,37915478
+#> 33                                                             6,489375001
+#> 34                                                             25,21130805
+#> 35                                                             2,901582763
+#> 36                                                             17,31304737
+#> 37                                                             17,07215724
+#> 38                                                              18,2902189
+#> 39                                                               5,7858682
+#> 40                                                             25,52433147
+#> 41                                                             2,655642742
+#> 42                                                                    <NA>
+#> 43                                                             5,645575295
+#> 44                                                             Merged cell
+#> 45                                                             2,278691288
+#> 46                                                                    <NA>
+#> 47                                                             4,828953215
+#> 48                                                                    <NA>
+#> 49                                                             2,238467716
+#> 50                                                             19,87376227
+#> 51                                                             6,783500773
+#> 52                                                                    <NA>
+#> 53                                                             2,202762147
+#> 54                                                             19,85326662
+#> 55                                                             5,395076839
+#> 56                                                                    <NA>
+#> 57                                                             2,538375992
+#> 58                                                             19,56545356
+#> 59                                                             4,683617783
+#> 60                                                              29,2459239
+#> 61                                                             2,601945544
+#> 62                                                             18,95335451
+#> 63                                                                    Note
+#> 64                                                           New line note
+#> 65                                                                        
+#> 66                                                                        
 #>    table_index row_id cell_id is_header row_span col_span table_stylename
 #> 1           NA     NA      NA        NA       NA     <NA>            <NA>
 #> 2           NA     NA      NA        NA       NA     <NA>            <NA>
@@ -291,49 +311,59 @@ docx_summary(doc)
 #> 11          NA     NA      NA        NA       NA     <NA>            <NA>
 #> 12          NA     NA      NA        NA       NA     <NA>            <NA>
 #> 13          NA     NA      NA        NA       NA     <NA>            <NA>
-#> 14           1      1       1      TRUE        1        1   Light Shading
-#> 15           1      1       2      TRUE        1        1   Light Shading
-#> 16           1      1       3      TRUE        1        1   Light Shading
-#> 17           1      1       4      TRUE        1        1   Light Shading
-#> 18           1      2       1     FALSE        1        2   Light Shading
-#> 19           1      2       3     FALSE        1        2   Light Shading
-#> 20           1      2       4     FALSE        1        2   Light Shading
-#> 21           1      3       1     FALSE        1        1   Light Shading
-#> 22           1      3       2     FALSE        2        1   Light Shading
-#> 23           1      3       3     FALSE        1        1   Light Shading
-#> 24           1      3       4     FALSE        1        1   Light Shading
-#> 25           1      4       1     FALSE        1        1   Light Shading
-#> 26           1      4       3     FALSE        1        2   Light Shading
-#> 27           1      5       1     FALSE        1        2   Light Shading
-#> 28           1      5       3     FALSE        1        1   Light Shading
-#> 29           1      5       4     FALSE        1        1   Light Shading
-#> 30           1      6       1     FALSE        1        1   Light Shading
-#> 31           1      6       2     FALSE        1        1   Light Shading
-#> 32           1      6       3     FALSE        1        1   Light Shading
-#> 33           1      6       4     FALSE        1        1   Light Shading
-#> 34           1      6       4     FALSE        1        1   Light Shading
-#> 35           1      6       4     FALSE        3        1   Light Shading
-#> 36           1      7       1     FALSE        1        1   Light Shading
-#> 37           1      7       2     FALSE        1        1   Light Shading
-#> 38           1      7       3     FALSE        1        1   Light Shading
-#> 39           1      8       1     FALSE        1        1   Light Shading
-#> 40           1      8       2     FALSE        4        1   Light Shading
-#> 41           1      8       3     FALSE        1        1   Light Shading
-#> 42           1      9       1     FALSE        1        1   Light Shading
-#> 43           1      9       3     FALSE        1        1   Light Shading
-#> 44           1      9       4     FALSE        1        1   Light Shading
-#> 45           1     10       1     FALSE        1        1   Light Shading
-#> 46           1     10       3     FALSE        1        1   Light Shading
-#> 47           1     10       4     FALSE        1        1   Light Shading
-#> 48           1     11       1     FALSE        1        1   Light Shading
-#> 49           1     11       3     FALSE        1        1   Light Shading
-#> 50           1     11       4     FALSE        1        1   Light Shading
-#> 51           1     12       1     FALSE        1        1   Light Shading
-#> 52           1     12       2     FALSE        1        1   Light Shading
-#> 53           1     12       3     FALSE        1        1   Light Shading
-#> 54           1     12       4     FALSE        1        1   Light Shading
-#> 55           1     13       1     FALSE        1        4   Light Shading
-#> 56           1     13       4     FALSE        1        4   Light Shading
+#> 14          NA     NA      NA        NA       NA     <NA>            <NA>
+#> 15          NA     NA      NA        NA       NA     <NA>            <NA>
+#> 16           1      1       1      TRUE        1        1   Light Shading
+#> 17           1      1       2      TRUE        1        1   Light Shading
+#> 18           1      1       3      TRUE        1        1   Light Shading
+#> 19           1      1       4      TRUE        1        1   Light Shading
+#> 20           1      2       1     FALSE        1        2   Light Shading
+#> 21           1      2       3     FALSE        1        2   Light Shading
+#> 22           1      2       4     FALSE        1        2   Light Shading
+#> 23           1      3       1     FALSE        1        1   Light Shading
+#> 24           1      3       2     FALSE        2        1   Light Shading
+#> 25           1      3       3     FALSE        1        1   Light Shading
+#> 26           1      3       4     FALSE        1        1   Light Shading
+#> 27           1      4       1     FALSE        1        1   Light Shading
+#> 28           1      4       2     FALSE        0        1   Light Shading
+#> 29           1      4       3     FALSE        1        2   Light Shading
+#> 30           1      5       1     FALSE        1        2   Light Shading
+#> 31           1      5       3     FALSE        1        1   Light Shading
+#> 32           1      5       4     FALSE        1        1   Light Shading
+#> 33           1      6       1     FALSE        1        1   Light Shading
+#> 34           1      6       2     FALSE        1        1   Light Shading
+#> 35           1      6       3     FALSE        1        1   Light Shading
+#> 36           1      6       4     FALSE        1        1   Light Shading
+#> 37           1      6       4     FALSE        1        1   Light Shading
+#> 38           1      6       4     FALSE        3        1   Light Shading
+#> 39           1      7       1     FALSE        1        1   Light Shading
+#> 40           1      7       2     FALSE        1        1   Light Shading
+#> 41           1      7       3     FALSE        1        1   Light Shading
+#> 42           1      7       4     FALSE        0        1   Light Shading
+#> 43           1      8       1     FALSE        1        1   Light Shading
+#> 44           1      8       2     FALSE        4        1   Light Shading
+#> 45           1      8       3     FALSE        1        1   Light Shading
+#> 46           1      8       4     FALSE        0        1   Light Shading
+#> 47           1      9       1     FALSE        1        1   Light Shading
+#> 48           1      9       2     FALSE        0        1   Light Shading
+#> 49           1      9       3     FALSE        1        1   Light Shading
+#> 50           1      9       4     FALSE        1        1   Light Shading
+#> 51           1     10       1     FALSE        1        1   Light Shading
+#> 52           1     10       2     FALSE        0        1   Light Shading
+#> 53           1     10       3     FALSE        1        1   Light Shading
+#> 54           1     10       4     FALSE        1        1   Light Shading
+#> 55           1     11       1     FALSE        1        1   Light Shading
+#> 56           1     11       2     FALSE        0        1   Light Shading
+#> 57           1     11       3     FALSE        1        1   Light Shading
+#> 58           1     11       4     FALSE        1        1   Light Shading
+#> 59           1     12       1     FALSE        1        1   Light Shading
+#> 60           1     12       2     FALSE        1        1   Light Shading
+#> 61           1     12       3     FALSE        1        1   Light Shading
+#> 62           1     12       4     FALSE        1        1   Light Shading
+#> 63           1     13       1     FALSE        1        4   Light Shading
+#> 64           1     13       4     FALSE        1        4   Light Shading
+#> 65          NA     NA      NA        NA       NA     <NA>            <NA>
+#> 66          NA     NA      NA        NA       NA     <NA>            <NA>
 
 docx_summary(doc, detailed = TRUE)
 #>     doc_index  para_id content_type run_index run_content_index
@@ -378,84 +408,94 @@ docx_summary(doc, detailed = TRUE)
 #> 39          9 6718A3AB    paragraph         5                 1
 #> 40          9 6718A3AB    paragraph         6                 1
 #> 41         10 374BD321    paragraph         1                 1
-#> 42         12 0B98AFE8    paragraph         1                 1
-#> 43         12 0B98AFE8    paragraph         2                 1
-#> 44         12 0B98AFE8    paragraph         3                 1
-#> 45         12 0B98AFE8    paragraph         4                 1
-#> 46         12 0B98AFE8    paragraph         5                 1
-#> 47         12 0B98AFE8    paragraph         6                 1
-#> 48         12 0B98AFE8    paragraph         7                 1
-#> 49         12 0B98AFE8    paragraph         8                 1
-#> 50         12 0B98AFE8    paragraph         9                 1
-#> 51         12 0B98AFE8    paragraph        10                 1
-#> 52         13 7BA11984    paragraph         1                 1
-#> 53         13 7BA11984    paragraph         2                 1
-#> 54         13 7BA11984    paragraph         3                 1
-#> 55         13 7BA11984    paragraph         4                 1
-#> 56         14 6E5CCCAB    paragraph         1                 1
-#> 57         14 6E5CCCAB    paragraph         2                 1
-#> 58         14 6E5CCCAB    paragraph         3                 1
-#> 59         14 6E5CCCAB    paragraph         4                 1
-#> 60         14 6E5CCCAB    paragraph         5                 1
-#> 61         14 6E5CCCAB    paragraph         6                 1
-#> 62         14 6E5CCCAB    paragraph         7                 1
-#> 63         14 6E5CCCAB    paragraph         8                 1
-#> 64         14 6E5CCCAB    paragraph         9                 1
-#> 65         14 6E5CCCAB    paragraph        10                 1
-#> 66         14 6E5CCCAB    paragraph        11                 1
-#> 67         14 6E5CCCAB    paragraph        12                 1
-#> 68         14 6E5CCCAB    paragraph        13                 1
-#> 69         14 6E5CCCAB    paragraph        14                 1
-#> 70         14 6E5CCCAB    paragraph        15                 1
-#> 71         14 6E5CCCAB    paragraph        16                 1
-#> 72         14 6E5CCCAB    paragraph        17                 1
-#> 73         14 6E5CCCAB    paragraph        18                 1
-#> 74         14 6E5CCCAB    paragraph        19                 1
-#> 75         16 105C9948   table cell         1                 1
-#> 76         17 4B712A9C   table cell         1                 1
-#> 77         18 4F7C7923   table cell         1                 1
-#> 78         19 75402514   table cell         1                 1
-#> 79         20 0AA8CF0C   table cell         1                 1
-#> 80         21 07F46688   table cell         1                 1
-#> 81         22 058EDA18   table cell         1                 1
-#> 82         23 529A35E8   table cell         1                 1
-#> 83         24 0112F740   table cell         1                 1
-#> 84         25 4FA4104A   table cell         1                 1
-#> 85         26 6411D002   table cell         1                 1
-#> 86         27 4BE8A109   table cell         1                 1
-#> 87         29 03C4A309   table cell         1                 1
-#> 88         30 6742B786   table cell         1                 1
-#> 89         31 058788C5   table cell         1                 1
-#> 90         32 3B968F0F   table cell         1                 1
-#> 91         33 502FD7C0   table cell         1                 1
-#> 92         34 5674C826   table cell         1                 1
-#> 93         35 592F4D1E   table cell         1                 1
-#> 94         36 5A8BE950   table cell         1                 1
-#> 95         37 448288CA   table cell         1                 1
-#> 96         38 06AE66A5   table cell         1                 1
-#> 97         39 22CBAAC4   table cell         1                 1
-#> 98         40 7A62E4DC   table cell         1                 1
-#> 99         41 3EF2CCF3   table cell         1                 1
-#> 100        43 7F987E3C   table cell         1                 1
-#> 101        44 182FB64A   table cell         1                 1
-#> 102        44 182FB64A   table cell         2                 1
-#> 103        44 182FB64A   table cell         3                 1
-#> 104        45 7970FD56   table cell         1                 1
-#> 105        47 5A3B1DFD   table cell         1                 1
-#> 106        49 24C6DA47   table cell         1                 1
-#> 107        50 7BB0A36A   table cell         1                 1
-#> 108        51 6241A0F7   table cell         1                 1
-#> 109        53 5D5B28B3   table cell         1                 1
-#> 110        54 0D353C70   table cell         1                 1
-#> 111        55 460CBC23   table cell         1                 1
-#> 112        57 493EC235   table cell         1                 1
-#> 113        58 07AD5415   table cell         1                 1
-#> 114        59 74CD3ED9   table cell         1                 1
-#> 115        60 00F0FDA0   table cell         1                 1
-#> 116        61 383EA117   table cell         1                 1
-#> 117        62 55B6D183   table cell         1                 1
-#> 118        63 4E9DE916   table cell         1                 1
-#> 119        64 3FC8AA5E   table cell         1                 1
+#> 42         11 416A8B25    paragraph        NA                 1
+#> 43         12 0B98AFE8    paragraph         1                 1
+#> 44         12 0B98AFE8    paragraph         2                 1
+#> 45         12 0B98AFE8    paragraph         3                 1
+#> 46         12 0B98AFE8    paragraph         4                 1
+#> 47         12 0B98AFE8    paragraph         5                 1
+#> 48         12 0B98AFE8    paragraph         6                 1
+#> 49         12 0B98AFE8    paragraph         7                 1
+#> 50         12 0B98AFE8    paragraph         8                 1
+#> 51         12 0B98AFE8    paragraph         9                 1
+#> 52         12 0B98AFE8    paragraph        10                 1
+#> 53         13 7BA11984    paragraph         1                 1
+#> 54         13 7BA11984    paragraph         2                 1
+#> 55         13 7BA11984    paragraph         3                 1
+#> 56         13 7BA11984    paragraph         4                 1
+#> 57         14 6E5CCCAB    paragraph         1                 1
+#> 58         14 6E5CCCAB    paragraph         2                 1
+#> 59         14 6E5CCCAB    paragraph         3                 1
+#> 60         14 6E5CCCAB    paragraph         4                 1
+#> 61         14 6E5CCCAB    paragraph         5                 1
+#> 62         14 6E5CCCAB    paragraph         6                 1
+#> 63         14 6E5CCCAB    paragraph         7                 1
+#> 64         14 6E5CCCAB    paragraph         8                 1
+#> 65         14 6E5CCCAB    paragraph         9                 1
+#> 66         14 6E5CCCAB    paragraph        10                 1
+#> 67         14 6E5CCCAB    paragraph        11                 1
+#> 68         14 6E5CCCAB    paragraph        12                 1
+#> 69         14 6E5CCCAB    paragraph        13                 1
+#> 70         14 6E5CCCAB    paragraph        14                 1
+#> 71         14 6E5CCCAB    paragraph        15                 1
+#> 72         14 6E5CCCAB    paragraph        16                 1
+#> 73         14 6E5CCCAB    paragraph        17                 1
+#> 74         14 6E5CCCAB    paragraph        18                 1
+#> 75         14 6E5CCCAB    paragraph        19                 1
+#> 76         15 7924B5BA    paragraph        NA                 1
+#> 77         16 105C9948   table cell         1                 1
+#> 78         17 4B712A9C   table cell         1                 1
+#> 79         18 4F7C7923   table cell         1                 1
+#> 80         19 75402514   table cell         1                 1
+#> 81         20 0AA8CF0C   table cell         1                 1
+#> 82         21 07F46688   table cell         1                 1
+#> 83         22 058EDA18   table cell         1                 1
+#> 84         23 529A35E8   table cell         1                 1
+#> 85         24 0112F740   table cell         1                 1
+#> 86         25 4FA4104A   table cell         1                 1
+#> 87         26 6411D002   table cell         1                 1
+#> 88         27 4BE8A109   table cell         1                 1
+#> 89         28 3676B9DA   table cell        NA                 1
+#> 90         29 03C4A309   table cell         1                 1
+#> 91         30 6742B786   table cell         1                 1
+#> 92         31 058788C5   table cell         1                 1
+#> 93         32 3B968F0F   table cell         1                 1
+#> 94         33 502FD7C0   table cell         1                 1
+#> 95         34 5674C826   table cell         1                 1
+#> 96         35 592F4D1E   table cell         1                 1
+#> 97         36 5A8BE950   table cell         1                 1
+#> 98         37 448288CA   table cell         1                 1
+#> 99         38 06AE66A5   table cell         1                 1
+#> 100        39 22CBAAC4   table cell         1                 1
+#> 101        40 7A62E4DC   table cell         1                 1
+#> 102        41 3EF2CCF3   table cell         1                 1
+#> 103        42 03AD5807   table cell        NA                 1
+#> 104        43 7F987E3C   table cell         1                 1
+#> 105        44 182FB64A   table cell         1                 1
+#> 106        44 182FB64A   table cell         2                 1
+#> 107        44 182FB64A   table cell         3                 1
+#> 108        45 7970FD56   table cell         1                 1
+#> 109        46 7EB3BEE1   table cell        NA                 1
+#> 110        47 5A3B1DFD   table cell         1                 1
+#> 111        48 28FA48C8   table cell        NA                 1
+#> 112        49 24C6DA47   table cell         1                 1
+#> 113        50 7BB0A36A   table cell         1                 1
+#> 114        51 6241A0F7   table cell         1                 1
+#> 115        52 0AC90896   table cell        NA                 1
+#> 116        53 5D5B28B3   table cell         1                 1
+#> 117        54 0D353C70   table cell         1                 1
+#> 118        55 460CBC23   table cell         1                 1
+#> 119        56 719A586A   table cell        NA                 1
+#> 120        57 493EC235   table cell         1                 1
+#> 121        58 07AD5415   table cell         1                 1
+#> 122        59 74CD3ED9   table cell         1                 1
+#> 123        60 00F0FDA0   table cell         1                 1
+#> 124        61 383EA117   table cell         1                 1
+#> 125        62 55B6D183   table cell         1                 1
+#> 126        63 4E9DE916   table cell         1                 1
+#> 127        64 3FC8AA5E   table cell         1                 1
+#> 128        65 003DAE59    paragraph        NA                 1
+#> 129        66 59564D72    paragraph        NA                 1
 #>        run_content_text image_path field_code footnote_text link
 #> 1                 Title       <NA>       <NA>               <NA>
 #> 2                     1       <NA>       <NA>               <NA>
@@ -498,84 +538,94 @@ docx_summary(doc, detailed = TRUE)
 #> 39            convallis       <NA>       <NA>               <NA>
 #> 40                            <NA>       <NA>               <NA>
 #> 41  Sapien mollis nec.        <NA>       <NA>               <NA>
-#> 42            Phasellus       <NA>       <NA>               <NA>
-#> 43      nec nunc vitae        <NA>       <NA>               <NA>
-#> 44                nulla       <NA>       <NA>               <NA>
-#> 45                            <NA>       <NA>               <NA>
-#> 46             interdum       <NA>       <NA>               <NA>
-#> 47                            <NA>       <NA>               <NA>
-#> 48             volutpat       <NA>       <NA>               <NA>
-#> 49                  eu        <NA>       <NA>               <NA>
-#> 50                   ac       <NA>       <NA>               <NA>
-#> 51              massa.        <NA>       <NA>               <NA>
-#> 52                  Sub       <NA>       <NA>               <NA>
-#> 53                            <NA>       <NA>               <NA>
-#> 54                title       <NA>       <NA>               <NA>
-#> 55                    2       <NA>       <NA>               <NA>
-#> 56       Morbi rhoncus        <NA>       <NA>               <NA>
-#> 57               sapien       <NA>       <NA>               <NA>
-#> 58                            <NA>       <NA>               <NA>
-#> 59                  sit       <NA>       <NA>               <NA>
-#> 60                            <NA>       <NA>               <NA>
-#> 61                 amet       <NA>       <NA>               <NA>
-#> 62                            <NA>       <NA>               <NA>
-#> 63                  leo       <NA>       <NA>               <NA>
-#> 64                            <NA>       <NA>               <NA>
-#> 65             eleifend       <NA>       <NA>               <NA>
-#> 66                   ,        <NA>       <NA>               <NA>
-#> 67                  vel       <NA>       <NA>               <NA>
-#> 68                            <NA>       <NA>               <NA>
-#> 69            fermentum       <NA>       <NA>               <NA>
-#> 70                            <NA>       <NA>               <NA>
-#> 71                 nisi       <NA>       <NA>               <NA>
-#> 72                            <NA>       <NA>               <NA>
-#> 73               mattis       <NA>       <NA>               <NA>
-#> 74                   .        <NA>       <NA>               <NA>
-#> 75               Petals       <NA>       <NA>               <NA>
-#> 76            Internode       <NA>       <NA>               <NA>
-#> 77                Sepal       <NA>       <NA>               <NA>
-#> 78                Bract       <NA>       <NA>               <NA>
-#> 79          5,621498349       <NA>       <NA>               <NA>
-#> 80          2,462106579       <NA>       <NA>               <NA>
-#> 81           18,2034091       <NA>       <NA>               <NA>
-#> 82          4,994616997       <NA>       <NA>               <NA>
-#> 83                   AA       <NA>       <NA>               <NA>
-#> 84          2,429320759       <NA>       <NA>               <NA>
-#> 85          17,65204912       <NA>       <NA>               <NA>
-#> 86          4,767504884       <NA>       <NA>               <NA>
-#> 87                  AAA       <NA>       <NA>               <NA>
-#> 88           25,9242382       <NA>       <NA>               <NA>
-#> 89          2,066051345       <NA>       <NA>               <NA>
-#> 90          18,37915478       <NA>       <NA>               <NA>
-#> 91          6,489375001       <NA>       <NA>               <NA>
-#> 92          25,21130805       <NA>       <NA>               <NA>
-#> 93          2,901582763       <NA>       <NA>               <NA>
-#> 94          17,31304737       <NA>       <NA>               <NA>
-#> 95          17,07215724       <NA>       <NA>               <NA>
-#> 96           18,2902189       <NA>       <NA>               <NA>
-#> 97            5,7858682       <NA>       <NA>               <NA>
-#> 98          25,52433147       <NA>       <NA>               <NA>
-#> 99          2,655642742       <NA>       <NA>               <NA>
-#> 100         5,645575295       <NA>       <NA>               <NA>
-#> 101              Merged       <NA>       <NA>               <NA>
-#> 102                           <NA>       <NA>               <NA>
-#> 103                cell       <NA>       <NA>               <NA>
-#> 104         2,278691288       <NA>       <NA>               <NA>
-#> 105         4,828953215       <NA>       <NA>               <NA>
-#> 106         2,238467716       <NA>       <NA>               <NA>
-#> 107         19,87376227       <NA>       <NA>               <NA>
-#> 108         6,783500773       <NA>       <NA>               <NA>
-#> 109         2,202762147       <NA>       <NA>               <NA>
-#> 110         19,85326662       <NA>       <NA>               <NA>
-#> 111         5,395076839       <NA>       <NA>               <NA>
-#> 112         2,538375992       <NA>       <NA>               <NA>
-#> 113         19,56545356       <NA>       <NA>               <NA>
-#> 114         4,683617783       <NA>       <NA>               <NA>
-#> 115          29,2459239       <NA>       <NA>               <NA>
-#> 116         2,601945544       <NA>       <NA>               <NA>
-#> 117         18,95335451       <NA>       <NA>               <NA>
-#> 118                Note       <NA>       <NA>               <NA>
-#> 119       New line note       <NA>       <NA>               <NA>
+#> 42                 <NA>       <NA>       <NA>               <NA>
+#> 43            Phasellus       <NA>       <NA>               <NA>
+#> 44      nec nunc vitae        <NA>       <NA>               <NA>
+#> 45                nulla       <NA>       <NA>               <NA>
+#> 46                            <NA>       <NA>               <NA>
+#> 47             interdum       <NA>       <NA>               <NA>
+#> 48                            <NA>       <NA>               <NA>
+#> 49             volutpat       <NA>       <NA>               <NA>
+#> 50                  eu        <NA>       <NA>               <NA>
+#> 51                   ac       <NA>       <NA>               <NA>
+#> 52              massa.        <NA>       <NA>               <NA>
+#> 53                  Sub       <NA>       <NA>               <NA>
+#> 54                            <NA>       <NA>               <NA>
+#> 55                title       <NA>       <NA>               <NA>
+#> 56                    2       <NA>       <NA>               <NA>
+#> 57       Morbi rhoncus        <NA>       <NA>               <NA>
+#> 58               sapien       <NA>       <NA>               <NA>
+#> 59                            <NA>       <NA>               <NA>
+#> 60                  sit       <NA>       <NA>               <NA>
+#> 61                            <NA>       <NA>               <NA>
+#> 62                 amet       <NA>       <NA>               <NA>
+#> 63                            <NA>       <NA>               <NA>
+#> 64                  leo       <NA>       <NA>               <NA>
+#> 65                            <NA>       <NA>               <NA>
+#> 66             eleifend       <NA>       <NA>               <NA>
+#> 67                   ,        <NA>       <NA>               <NA>
+#> 68                  vel       <NA>       <NA>               <NA>
+#> 69                            <NA>       <NA>               <NA>
+#> 70            fermentum       <NA>       <NA>               <NA>
+#> 71                            <NA>       <NA>               <NA>
+#> 72                 nisi       <NA>       <NA>               <NA>
+#> 73                            <NA>       <NA>               <NA>
+#> 74               mattis       <NA>       <NA>               <NA>
+#> 75                   .        <NA>       <NA>               <NA>
+#> 76                 <NA>       <NA>       <NA>               <NA>
+#> 77               Petals       <NA>       <NA>               <NA>
+#> 78            Internode       <NA>       <NA>               <NA>
+#> 79                Sepal       <NA>       <NA>               <NA>
+#> 80                Bract       <NA>       <NA>               <NA>
+#> 81          5,621498349       <NA>       <NA>               <NA>
+#> 82          2,462106579       <NA>       <NA>               <NA>
+#> 83           18,2034091       <NA>       <NA>               <NA>
+#> 84          4,994616997       <NA>       <NA>               <NA>
+#> 85                   AA       <NA>       <NA>               <NA>
+#> 86          2,429320759       <NA>       <NA>               <NA>
+#> 87          17,65204912       <NA>       <NA>               <NA>
+#> 88          4,767504884       <NA>       <NA>               <NA>
+#> 89                 <NA>       <NA>       <NA>               <NA>
+#> 90                  AAA       <NA>       <NA>               <NA>
+#> 91           25,9242382       <NA>       <NA>               <NA>
+#> 92          2,066051345       <NA>       <NA>               <NA>
+#> 93          18,37915478       <NA>       <NA>               <NA>
+#> 94          6,489375001       <NA>       <NA>               <NA>
+#> 95          25,21130805       <NA>       <NA>               <NA>
+#> 96          2,901582763       <NA>       <NA>               <NA>
+#> 97          17,31304737       <NA>       <NA>               <NA>
+#> 98          17,07215724       <NA>       <NA>               <NA>
+#> 99           18,2902189       <NA>       <NA>               <NA>
+#> 100           5,7858682       <NA>       <NA>               <NA>
+#> 101         25,52433147       <NA>       <NA>               <NA>
+#> 102         2,655642742       <NA>       <NA>               <NA>
+#> 103                <NA>       <NA>       <NA>               <NA>
+#> 104         5,645575295       <NA>       <NA>               <NA>
+#> 105              Merged       <NA>       <NA>               <NA>
+#> 106                           <NA>       <NA>               <NA>
+#> 107                cell       <NA>       <NA>               <NA>
+#> 108         2,278691288       <NA>       <NA>               <NA>
+#> 109                <NA>       <NA>       <NA>               <NA>
+#> 110         4,828953215       <NA>       <NA>               <NA>
+#> 111                <NA>       <NA>       <NA>               <NA>
+#> 112         2,238467716       <NA>       <NA>               <NA>
+#> 113         19,87376227       <NA>       <NA>               <NA>
+#> 114         6,783500773       <NA>       <NA>               <NA>
+#> 115                <NA>       <NA>       <NA>               <NA>
+#> 116         2,202762147       <NA>       <NA>               <NA>
+#> 117         19,85326662       <NA>       <NA>               <NA>
+#> 118         5,395076839       <NA>       <NA>               <NA>
+#> 119                <NA>       <NA>       <NA>               <NA>
+#> 120         2,538375992       <NA>       <NA>               <NA>
+#> 121         19,56545356       <NA>       <NA>               <NA>
+#> 122         4,683617783       <NA>       <NA>               <NA>
+#> 123          29,2459239       <NA>       <NA>               <NA>
+#> 124         2,601945544       <NA>       <NA>               <NA>
+#> 125         18,95335451       <NA>       <NA>               <NA>
+#> 126                Note       <NA>       <NA>               <NA>
+#> 127       New line note       <NA>       <NA>               <NA>
+#> 128                <NA>       <NA>       <NA>               <NA>
+#> 129                <NA>       <NA>       <NA>               <NA>
 #>     link_to_bookmark bookmark_start character_stylename sz sz_cs
 #> 1               <NA>           <NA>                <NA> NA    NA
 #> 2               <NA>           <NA>                <NA> NA    NA
@@ -632,7 +682,7 @@ docx_summary(doc, detailed = TRUE)
 #> 53              <NA>           <NA>                <NA> NA    NA
 #> 54              <NA>           <NA>                <NA> NA    NA
 #> 55              <NA>           <NA>                <NA> NA    NA
-#> 56              <NA>          bmk_2                <NA> NA    NA
+#> 56              <NA>           <NA>                <NA> NA    NA
 #> 57              <NA>          bmk_2                <NA> NA    NA
 #> 58              <NA>          bmk_2                <NA> NA    NA
 #> 59              <NA>          bmk_2                <NA> NA    NA
@@ -651,7 +701,7 @@ docx_summary(doc, detailed = TRUE)
 #> 72              <NA>          bmk_2                <NA> NA    NA
 #> 73              <NA>          bmk_2                <NA> NA    NA
 #> 74              <NA>          bmk_2                <NA> NA    NA
-#> 75              <NA>           <NA>                <NA> NA    NA
+#> 75              <NA>          bmk_2                <NA> NA    NA
 #> 76              <NA>           <NA>                <NA> NA    NA
 #> 77              <NA>           <NA>                <NA> NA    NA
 #> 78              <NA>           <NA>                <NA> NA    NA
@@ -696,6 +746,16 @@ docx_summary(doc, detailed = TRUE)
 #> 117             <NA>           <NA>                <NA> NA    NA
 #> 118             <NA>           <NA>                <NA> NA    NA
 #> 119             <NA>           <NA>                <NA> NA    NA
+#> 120             <NA>           <NA>                <NA> NA    NA
+#> 121             <NA>           <NA>                <NA> NA    NA
+#> 122             <NA>           <NA>                <NA> NA    NA
+#> 123             <NA>           <NA>                <NA> NA    NA
+#> 124             <NA>           <NA>                <NA> NA    NA
+#> 125             <NA>           <NA>                <NA> NA    NA
+#> 126             <NA>           <NA>                <NA> NA    NA
+#> 127             <NA>           <NA>                <NA> NA    NA
+#> 128             <NA>           <NA>                <NA> NA    NA
+#> 129             <NA>           <NA>                <NA> NA    NA
 #>     font_family_ascii font_family_eastasia font_family_hansi  font_family_cs
 #> 1                <NA>                 <NA>              <NA>            <NA>
 #> 2                <NA>                 <NA>              <NA>            <NA>
@@ -771,8 +831,8 @@ docx_summary(doc, detailed = TRUE)
 #> 72               <NA>                 <NA>              <NA>            <NA>
 #> 73               <NA>                 <NA>              <NA>            <NA>
 #> 74               <NA>                 <NA>              <NA>            <NA>
-#> 75            Calibri      Times New Roman           Calibri Times New Roman
-#> 76            Calibri      Times New Roman           Calibri Times New Roman
+#> 75               <NA>                 <NA>              <NA>            <NA>
+#> 76               <NA>                 <NA>              <NA>            <NA>
 #> 77            Calibri      Times New Roman           Calibri Times New Roman
 #> 78            Calibri      Times New Roman           Calibri Times New Roman
 #> 79            Calibri      Times New Roman           Calibri Times New Roman
@@ -785,7 +845,7 @@ docx_summary(doc, detailed = TRUE)
 #> 86            Calibri      Times New Roman           Calibri Times New Roman
 #> 87            Calibri      Times New Roman           Calibri Times New Roman
 #> 88            Calibri      Times New Roman           Calibri Times New Roman
-#> 89            Calibri      Times New Roman           Calibri Times New Roman
+#> 89               <NA>                 <NA>              <NA>            <NA>
 #> 90            Calibri      Times New Roman           Calibri Times New Roman
 #> 91            Calibri      Times New Roman           Calibri Times New Roman
 #> 92            Calibri      Times New Roman           Calibri Times New Roman
@@ -799,23 +859,33 @@ docx_summary(doc, detailed = TRUE)
 #> 100           Calibri      Times New Roman           Calibri Times New Roman
 #> 101           Calibri      Times New Roman           Calibri Times New Roman
 #> 102           Calibri      Times New Roman           Calibri Times New Roman
-#> 103           Calibri      Times New Roman           Calibri Times New Roman
+#> 103              <NA>                 <NA>              <NA>            <NA>
 #> 104           Calibri      Times New Roman           Calibri Times New Roman
 #> 105           Calibri      Times New Roman           Calibri Times New Roman
 #> 106           Calibri      Times New Roman           Calibri Times New Roman
 #> 107           Calibri      Times New Roman           Calibri Times New Roman
 #> 108           Calibri      Times New Roman           Calibri Times New Roman
-#> 109           Calibri      Times New Roman           Calibri Times New Roman
+#> 109              <NA>                 <NA>              <NA>            <NA>
 #> 110           Calibri      Times New Roman           Calibri Times New Roman
-#> 111           Calibri      Times New Roman           Calibri Times New Roman
+#> 111              <NA>                 <NA>              <NA>            <NA>
 #> 112           Calibri      Times New Roman           Calibri Times New Roman
 #> 113           Calibri      Times New Roman           Calibri Times New Roman
 #> 114           Calibri      Times New Roman           Calibri Times New Roman
-#> 115           Calibri      Times New Roman           Calibri Times New Roman
+#> 115              <NA>                 <NA>              <NA>            <NA>
 #> 116           Calibri      Times New Roman           Calibri Times New Roman
 #> 117           Calibri      Times New Roman           Calibri Times New Roman
 #> 118           Calibri      Times New Roman           Calibri Times New Roman
-#> 119           Calibri      Times New Roman           Calibri Times New Roman
+#> 119              <NA>                 <NA>              <NA>            <NA>
+#> 120           Calibri      Times New Roman           Calibri Times New Roman
+#> 121           Calibri      Times New Roman           Calibri Times New Roman
+#> 122           Calibri      Times New Roman           Calibri Times New Roman
+#> 123           Calibri      Times New Roman           Calibri Times New Roman
+#> 124           Calibri      Times New Roman           Calibri Times New Roman
+#> 125           Calibri      Times New Roman           Calibri Times New Roman
+#> 126           Calibri      Times New Roman           Calibri Times New Roman
+#> 127           Calibri      Times New Roman           Calibri Times New Roman
+#> 128              <NA>                 <NA>              <NA>            <NA>
+#> 129              <NA>                 <NA>              <NA>            <NA>
 #>      bold italic underline   color shading shading_color shading_fill
 #> 1   FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
 #> 2   FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
@@ -858,7 +928,7 @@ docx_summary(doc, detailed = TRUE)
 #> 39  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
 #> 40  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
 #> 41  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
-#> 42  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
+#> 42     NA     NA        NA    <NA>    <NA>          <NA>         <NA>
 #> 43  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
 #> 44  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
 #> 45  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
@@ -891,8 +961,8 @@ docx_summary(doc, detailed = TRUE)
 #> 72  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
 #> 73  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
 #> 74  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
-#> 75  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
-#> 76  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 75  FALSE  FALSE     FALSE    <NA>    <NA>          <NA>         <NA>
+#> 76     NA     NA        NA    <NA>    <NA>          <NA>         <NA>
 #> 77  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 78  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 79  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
@@ -905,7 +975,7 @@ docx_summary(doc, detailed = TRUE)
 #> 86  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 87  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 88  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
-#> 89  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 89     NA     NA        NA    <NA>    <NA>          <NA>         <NA>
 #> 90  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 91  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 92  FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
@@ -919,23 +989,33 @@ docx_summary(doc, detailed = TRUE)
 #> 100 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 101 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 102 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
-#> 103 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 103    NA     NA        NA    <NA>    <NA>          <NA>         <NA>
 #> 104 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 105 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 106 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 107 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 108 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
-#> 109 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 109    NA     NA        NA    <NA>    <NA>          <NA>         <NA>
 #> 110 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
-#> 111 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 111    NA     NA        NA    <NA>    <NA>          <NA>         <NA>
 #> 112 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 113 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 114 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
-#> 115 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 115    NA     NA        NA    <NA>    <NA>          <NA>         <NA>
 #> 116 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 117 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
 #> 118 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
-#> 119 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 119    NA     NA        NA    <NA>    <NA>          <NA>         <NA>
+#> 120 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 121 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 122 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 123 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 124 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 125 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 126 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 127 FALSE  FALSE     FALSE #000000    <NA>          <NA>         <NA>
+#> 128    NA     NA        NA    <NA>    <NA>          <NA>         <NA>
+#> 129    NA     NA        NA    <NA>    <NA>          <NA>         <NA>
 #>     paragraph_stylename keep_with_next  align level num_id table_index row_id
 #> 1             heading 1          FALSE   <NA>    NA     NA          NA     NA
 #> 2             heading 1          FALSE   <NA>    NA     NA          NA     NA
@@ -988,11 +1068,11 @@ docx_summary(doc, detailed = TRUE)
 #> 49                 <NA>          FALSE   <NA>    NA     NA          NA     NA
 #> 50                 <NA>          FALSE   <NA>    NA     NA          NA     NA
 #> 51                 <NA>          FALSE   <NA>    NA     NA          NA     NA
-#> 52            heading 2          FALSE   <NA>    NA     NA          NA     NA
+#> 52                 <NA>          FALSE   <NA>    NA     NA          NA     NA
 #> 53            heading 2          FALSE   <NA>    NA     NA          NA     NA
 #> 54            heading 2          FALSE   <NA>    NA     NA          NA     NA
 #> 55            heading 2          FALSE   <NA>    NA     NA          NA     NA
-#> 56                 <NA>          FALSE   <NA>    NA     NA          NA     NA
+#> 56            heading 2          FALSE   <NA>    NA     NA          NA     NA
 #> 57                 <NA>          FALSE   <NA>    NA     NA          NA     NA
 #> 58                 <NA>          FALSE   <NA>    NA     NA          NA     NA
 #> 59                 <NA>          FALSE   <NA>    NA     NA          NA     NA
@@ -1011,51 +1091,61 @@ docx_summary(doc, detailed = TRUE)
 #> 72                 <NA>          FALSE   <NA>    NA     NA          NA     NA
 #> 73                 <NA>          FALSE   <NA>    NA     NA          NA     NA
 #> 74                 <NA>          FALSE   <NA>    NA     NA          NA     NA
-#> 75                 <NA>          FALSE   <NA>    NA     NA           1      1
-#> 76                 <NA>          FALSE   <NA>    NA     NA           1      1
+#> 75                 <NA>          FALSE   <NA>    NA     NA          NA     NA
+#> 76                 <NA>          FALSE   <NA>    NA     NA          NA     NA
 #> 77                 <NA>          FALSE   <NA>    NA     NA           1      1
 #> 78                 <NA>          FALSE   <NA>    NA     NA           1      1
-#> 79                 <NA>          FALSE  right    NA     NA           1      2
-#> 80                 <NA>          FALSE  right    NA     NA           1      2
+#> 79                 <NA>          FALSE   <NA>    NA     NA           1      1
+#> 80                 <NA>          FALSE   <NA>    NA     NA           1      1
 #> 81                 <NA>          FALSE  right    NA     NA           1      2
-#> 82                 <NA>          FALSE  right    NA     NA           1      3
-#> 83                 <NA>          FALSE  right    NA     NA           1      3
+#> 82                 <NA>          FALSE  right    NA     NA           1      2
+#> 83                 <NA>          FALSE  right    NA     NA           1      2
 #> 84                 <NA>          FALSE  right    NA     NA           1      3
 #> 85                 <NA>          FALSE  right    NA     NA           1      3
-#> 86                 <NA>          FALSE  right    NA     NA           1      4
-#> 87                 <NA>          FALSE center    NA     NA           1      4
-#> 88                 <NA>          FALSE  right    NA     NA           1      5
-#> 89                 <NA>          FALSE  right    NA     NA           1      5
-#> 90                 <NA>          FALSE  right    NA     NA           1      5
-#> 91                 <NA>          FALSE  right    NA     NA           1      6
-#> 92                 <NA>          FALSE  right    NA     NA           1      6
-#> 93                 <NA>          FALSE  right    NA     NA           1      6
+#> 86                 <NA>          FALSE  right    NA     NA           1      3
+#> 87                 <NA>          FALSE  right    NA     NA           1      3
+#> 88                 <NA>          FALSE  right    NA     NA           1      4
+#> 89                 <NA>          FALSE  right    NA     NA           1      4
+#> 90                 <NA>          FALSE center    NA     NA           1      4
+#> 91                 <NA>          FALSE  right    NA     NA           1      5
+#> 92                 <NA>          FALSE  right    NA     NA           1      5
+#> 93                 <NA>          FALSE  right    NA     NA           1      5
 #> 94                 <NA>          FALSE  right    NA     NA           1      6
 #> 95                 <NA>          FALSE  right    NA     NA           1      6
 #> 96                 <NA>          FALSE  right    NA     NA           1      6
-#> 97                 <NA>          FALSE  right    NA     NA           1      7
-#> 98                 <NA>          FALSE  right    NA     NA           1      7
-#> 99                 <NA>          FALSE  right    NA     NA           1      7
-#> 100                <NA>          FALSE  right    NA     NA           1      8
-#> 101                <NA>          FALSE  right    NA     NA           1      8
-#> 102                <NA>          FALSE  right    NA     NA           1      8
-#> 103                <NA>          FALSE  right    NA     NA           1      8
+#> 97                 <NA>          FALSE  right    NA     NA           1      6
+#> 98                 <NA>          FALSE  right    NA     NA           1      6
+#> 99                 <NA>          FALSE  right    NA     NA           1      6
+#> 100                <NA>          FALSE  right    NA     NA           1      7
+#> 101                <NA>          FALSE  right    NA     NA           1      7
+#> 102                <NA>          FALSE  right    NA     NA           1      7
+#> 103                <NA>          FALSE  right    NA     NA           1      7
 #> 104                <NA>          FALSE  right    NA     NA           1      8
-#> 105                <NA>          FALSE  right    NA     NA           1      9
-#> 106                <NA>          FALSE  right    NA     NA           1      9
-#> 107                <NA>          FALSE  right    NA     NA           1      9
-#> 108                <NA>          FALSE  right    NA     NA           1     10
-#> 109                <NA>          FALSE  right    NA     NA           1     10
-#> 110                <NA>          FALSE  right    NA     NA           1     10
-#> 111                <NA>          FALSE  right    NA     NA           1     11
-#> 112                <NA>          FALSE  right    NA     NA           1     11
-#> 113                <NA>          FALSE  right    NA     NA           1     11
-#> 114                <NA>          FALSE  right    NA     NA           1     12
-#> 115                <NA>          FALSE  right    NA     NA           1     12
-#> 116                <NA>          FALSE  right    NA     NA           1     12
-#> 117                <NA>          FALSE  right    NA     NA           1     12
-#> 118                <NA>          FALSE  right    NA     NA           1     13
-#> 119                <NA>          FALSE  right    NA     NA           1     13
+#> 105                <NA>          FALSE  right    NA     NA           1      8
+#> 106                <NA>          FALSE  right    NA     NA           1      8
+#> 107                <NA>          FALSE  right    NA     NA           1      8
+#> 108                <NA>          FALSE  right    NA     NA           1      8
+#> 109                <NA>          FALSE  right    NA     NA           1      8
+#> 110                <NA>          FALSE  right    NA     NA           1      9
+#> 111                <NA>          FALSE  right    NA     NA           1      9
+#> 112                <NA>          FALSE  right    NA     NA           1      9
+#> 113                <NA>          FALSE  right    NA     NA           1      9
+#> 114                <NA>          FALSE  right    NA     NA           1     10
+#> 115                <NA>          FALSE  right    NA     NA           1     10
+#> 116                <NA>          FALSE  right    NA     NA           1     10
+#> 117                <NA>          FALSE  right    NA     NA           1     10
+#> 118                <NA>          FALSE  right    NA     NA           1     11
+#> 119                <NA>          FALSE  right    NA     NA           1     11
+#> 120                <NA>          FALSE  right    NA     NA           1     11
+#> 121                <NA>          FALSE  right    NA     NA           1     11
+#> 122                <NA>          FALSE  right    NA     NA           1     12
+#> 123                <NA>          FALSE  right    NA     NA           1     12
+#> 124                <NA>          FALSE  right    NA     NA           1     12
+#> 125                <NA>          FALSE  right    NA     NA           1     12
+#> 126                <NA>          FALSE  right    NA     NA           1     13
+#> 127                <NA>          FALSE  right    NA     NA           1     13
+#> 128                <NA>          FALSE   <NA>    NA     NA          NA     NA
+#> 129                <NA>          FALSE   <NA>    NA     NA          NA     NA
 #>     cell_id col_span row_span is_header table_stylename
 #> 1        NA     <NA>       NA        NA            <NA>
 #> 2        NA     <NA>       NA        NA            <NA>
@@ -1131,49 +1221,59 @@ docx_summary(doc, detailed = TRUE)
 #> 72       NA     <NA>       NA        NA            <NA>
 #> 73       NA     <NA>       NA        NA            <NA>
 #> 74       NA     <NA>       NA        NA            <NA>
-#> 75        1        1        1      TRUE   Light Shading
-#> 76        2        1        1      TRUE   Light Shading
-#> 77        3        1        1      TRUE   Light Shading
-#> 78        4        1        1      TRUE   Light Shading
-#> 79        1        2        1     FALSE   Light Shading
-#> 80        3        2        1     FALSE   Light Shading
-#> 81        4        2        1     FALSE   Light Shading
-#> 82        1        1        1     FALSE   Light Shading
-#> 83        2        1        2     FALSE   Light Shading
-#> 84        3        1        1     FALSE   Light Shading
-#> 85        4        1        1     FALSE   Light Shading
-#> 86        1        1        1     FALSE   Light Shading
-#> 87        3        2        1     FALSE   Light Shading
-#> 88        1        2        1     FALSE   Light Shading
-#> 89        3        1        1     FALSE   Light Shading
-#> 90        4        1        1     FALSE   Light Shading
-#> 91        1        1        1     FALSE   Light Shading
-#> 92        2        1        1     FALSE   Light Shading
-#> 93        3        1        1     FALSE   Light Shading
-#> 94        4        1        1     FALSE   Light Shading
-#> 95        4        1        1     FALSE   Light Shading
-#> 96        4        1        3     FALSE   Light Shading
-#> 97        1        1        1     FALSE   Light Shading
-#> 98        2        1        1     FALSE   Light Shading
-#> 99        3        1        1     FALSE   Light Shading
+#> 75       NA     <NA>       NA        NA            <NA>
+#> 76       NA     <NA>       NA        NA            <NA>
+#> 77        1        1        1      TRUE   Light Shading
+#> 78        2        1        1      TRUE   Light Shading
+#> 79        3        1        1      TRUE   Light Shading
+#> 80        4        1        1      TRUE   Light Shading
+#> 81        1        2        1     FALSE   Light Shading
+#> 82        3        2        1     FALSE   Light Shading
+#> 83        4        2        1     FALSE   Light Shading
+#> 84        1        1        1     FALSE   Light Shading
+#> 85        2        1        2     FALSE   Light Shading
+#> 86        3        1        1     FALSE   Light Shading
+#> 87        4        1        1     FALSE   Light Shading
+#> 88        1        1        1     FALSE   Light Shading
+#> 89        2        1        0     FALSE   Light Shading
+#> 90        3        2        1     FALSE   Light Shading
+#> 91        1        2        1     FALSE   Light Shading
+#> 92        3        1        1     FALSE   Light Shading
+#> 93        4        1        1     FALSE   Light Shading
+#> 94        1        1        1     FALSE   Light Shading
+#> 95        2        1        1     FALSE   Light Shading
+#> 96        3        1        1     FALSE   Light Shading
+#> 97        4        1        1     FALSE   Light Shading
+#> 98        4        1        1     FALSE   Light Shading
+#> 99        4        1        3     FALSE   Light Shading
 #> 100       1        1        1     FALSE   Light Shading
-#> 101       2        1        4     FALSE   Light Shading
-#> 102       2        1        4     FALSE   Light Shading
-#> 103       2        1        4     FALSE   Light Shading
-#> 104       3        1        1     FALSE   Light Shading
-#> 105       1        1        1     FALSE   Light Shading
-#> 106       3        1        1     FALSE   Light Shading
-#> 107       4        1        1     FALSE   Light Shading
-#> 108       1        1        1     FALSE   Light Shading
-#> 109       3        1        1     FALSE   Light Shading
-#> 110       4        1        1     FALSE   Light Shading
-#> 111       1        1        1     FALSE   Light Shading
+#> 101       2        1        1     FALSE   Light Shading
+#> 102       3        1        1     FALSE   Light Shading
+#> 103       4        1        0     FALSE   Light Shading
+#> 104       1        1        1     FALSE   Light Shading
+#> 105       2        1        4     FALSE   Light Shading
+#> 106       2        1        4     FALSE   Light Shading
+#> 107       2        1        4     FALSE   Light Shading
+#> 108       3        1        1     FALSE   Light Shading
+#> 109       4        1        0     FALSE   Light Shading
+#> 110       1        1        1     FALSE   Light Shading
+#> 111       2        1        0     FALSE   Light Shading
 #> 112       3        1        1     FALSE   Light Shading
 #> 113       4        1        1     FALSE   Light Shading
 #> 114       1        1        1     FALSE   Light Shading
-#> 115       2        1        1     FALSE   Light Shading
+#> 115       2        1        0     FALSE   Light Shading
 #> 116       3        1        1     FALSE   Light Shading
 #> 117       4        1        1     FALSE   Light Shading
-#> 118       1        4        1     FALSE   Light Shading
-#> 119       4        4        1     FALSE   Light Shading
+#> 118       1        1        1     FALSE   Light Shading
+#> 119       2        1        0     FALSE   Light Shading
+#> 120       3        1        1     FALSE   Light Shading
+#> 121       4        1        1     FALSE   Light Shading
+#> 122       1        1        1     FALSE   Light Shading
+#> 123       2        1        1     FALSE   Light Shading
+#> 124       3        1        1     FALSE   Light Shading
+#> 125       4        1        1     FALSE   Light Shading
+#> 126       1        4        1     FALSE   Light Shading
+#> 127       4        4        1     FALSE   Light Shading
+#> 128      NA     <NA>       NA        NA            <NA>
+#> 129      NA     <NA>       NA        NA            <NA>
 ```
