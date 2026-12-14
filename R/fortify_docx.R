@@ -687,7 +687,10 @@ summarise_as_paragraph <- function(data, preserve = FALSE) {
     text = paste0(.data$text, collapse = "")
   )
 
+  # back in the order of the document: paragraphs and cells were summarised
+  # apart, and bound paragraphs first
   dataset <- bind_rows(par_data, table_data)
+  dataset <- arrange(dataset, .data$doc_index)
 
   # patch for WordR
   names(dataset)[names(dataset) %in% "paragraph_stylename"] <- "style_name"

@@ -24,6 +24,11 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- `docx_summary()` returns its rows in the order of the document by default
+too. With `detailed = FALSE`, the default, paragraphs and table cells were
+summarised apart and bound paragraphs first: a paragraph after a table came
+before the cells of the table. `detailed = TRUE` was not affected. Only the
+order of the rows changes.
 - `docx_summary()` summarises the document as it is written, and no longer
 damages it. With `remove_fields = TRUE`, it removed the fields from the
 document itself, so a document written afterwards had lost its page numbers

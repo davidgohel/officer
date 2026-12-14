@@ -277,3 +277,16 @@ test_that("docx_summary() reports the links of the document", {
   expect_identical(s$link[s$run_content_text %in% "R"], "https://www.r-project.org")
 })
 
+test_that("docx_summary() keeps the order of the document", {
+  # paragraphs and table cells were bound paragraphs first: a paragraph
+  # after a table came before the cells of the table
+  doc <- read_docx()
+  doc <- body_add_par(doc, "before")
+  doc <- body_add_table(doc, data.frame(a = c("x", "y")))
+  doc <- body_add_par(doc, "after")
+  for (preserve in c(FALSE, TRUE)) {
+    s <- docx_summary(doc, preserve = preserve)
+    expect_false(is.unsorted(s$doc_index))
+    expect_identical(s$text[c(1, nrow(s))], c("before", "after"))
+  }
+})
