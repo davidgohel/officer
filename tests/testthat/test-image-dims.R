@@ -144,3 +144,20 @@ test_that("guess_size uses the dimensions of the files", {
   expect_equal(dim(floating)$width, 1)
   expect_equal(dim(floating)$height, 2)
 })
+
+test_that("image_dims() reads the size of a BMP from its header", {
+  # magick fails on the BMP files of grDevices::bmp() (CompressNotSupported)
+  path <- tempfile(fileext = ".bmp")
+  ok <- tryCatch(
+    {
+      grDevices::bmp(path, width = 144, height = 72, res = 72)
+      graphics::par(mar = c(0, 0, 0, 0))
+      graphics::plot.new()
+      grDevices::dev.off()
+      TRUE
+    },
+    error = function(e) FALSE
+  )
+  skip_if_not(ok && file.exists(path), "no bmp device")
+  expect_equal(image_dims(path), c(width = 144, height = 72))
+})

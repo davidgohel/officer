@@ -24,6 +24,10 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- `external_img(guess_size = TRUE)` and the other users of the size of an
+image no longer fail on BMP files such as those of `grDevices::bmp()`: their
+size is read from their header, where 'magick' failed with
+"CompressNotSupported".
 - In RTF documents, JPEG images are written as they are (`\jpegblip`)
 instead of being converted to PNG: the file is smaller (a third of the size
 for a photograph) and the image is not converted. Other formats than PNG and

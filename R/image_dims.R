@@ -24,6 +24,22 @@ image_dims_from_header <- function(path) {
   if (identical(header[1:3], as.raw(c(0xff, 0xd8, 0xff)))) {
     return(jpeg_dims_from_header(con, uint))
   }
+  # BMP: the header gives the size, which magick does not read for every
+  # compression (CompressNotSupported for the files of grDevices::bmp())
+  if (identical(header[1:2], charToRaw("BM")) && length(header) >= 26L) {
+    dib_size <- uint(header[18:15])
+    if (dib_size == 12) {
+      # OS/2 BITMAPCOREHEADER: 16-bit width and height
+      return(c(width = uint(header[20:19]), height = uint(header[22:21])))
+    }
+    # BITMAPINFOHEADER and later: 32-bit signed width and height, a negative
+    # height for an image stored top-down
+    int32 <- function(bytes) {
+      v <- uint(rev(bytes))
+      if (v >= 2^31) v - 2^32 else v
+    }
+    return(c(width = abs(int32(header[19:22])), height = abs(int32(header[23:26]))))
+  }
   NULL
 }
 
