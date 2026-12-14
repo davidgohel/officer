@@ -39,6 +39,24 @@
 
 ### Issues
 
+- `external_img(guess_size = TRUE)` and the other users of the size of
+  an image no longer fail on BMP files such as those of
+  [`grDevices::bmp()`](https://rdrr.io/r/grDevices/png.html): their size
+  is read from their header, where ‘magick’ failed with
+  “CompressNotSupported”.
+- In RTF documents, JPEG images are written as they are (`\jpegblip`)
+  instead of being converted to PNG: the file is smaller (a third of the
+  size for a photograph) and the image is not converted. Other formats
+  than PNG and JPEG are still converted to PNG. A file named `.PNG` is
+  no longer converted.
+- The bookmarks of a ‘Word’ document are numbered when it is written:
+  their `w:id` was a UUID, where the format describes a number, and the
+  same document gave a different file each time it was written.
+  Bookmarks written by ‘Word’ or by a template keep their id; the others
+  are numbered after them.
+- [`docx_summary()`](https://davidgohel.github.io/officer/dev/reference/docx_summary.md):
+  `col_span` is an integer, as `row_span`. It was text, so that
+  `col_span > 1` compared strings. The values are unchanged.
 - [`docx_summary()`](https://davidgohel.github.io/officer/dev/reference/docx_summary.md)
   now returns a row for every paragraph, also a paragraph without any
   run: an empty line, or an empty table cell as ‘Word’ writes it. The

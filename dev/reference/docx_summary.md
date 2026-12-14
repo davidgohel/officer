@@ -74,8 +74,8 @@ When `detailed = FALSE` (default), the data.frame contains:
 - `row_span`: Number of rows spanned by the cell (integer). `0` for
   merged cells. `NA` for non-table content.
 
-- `col_span`: Number of columns spanned by the cell (character). `NA`
-  for non-table content.
+- `col_span`: Number of columns spanned by the cell (integer). `0` for
+  merged cells. `NA` for non-table content.
 
 - `table_stylename`: Name of the table style (character). `NA` for
   non-table content.
@@ -298,21 +298,21 @@ docx_summary(doc)
 #> 65                                                                        
 #> 66                                                                        
 #>    table_index row_id cell_id is_header row_span col_span table_stylename
-#> 1           NA     NA      NA        NA       NA     <NA>            <NA>
-#> 2           NA     NA      NA        NA       NA     <NA>            <NA>
-#> 3           NA     NA      NA        NA       NA     <NA>            <NA>
-#> 4           NA     NA      NA        NA       NA     <NA>            <NA>
-#> 5           NA     NA      NA        NA       NA     <NA>            <NA>
-#> 6           NA     NA      NA        NA       NA     <NA>            <NA>
-#> 7           NA     NA      NA        NA       NA     <NA>            <NA>
-#> 8           NA     NA      NA        NA       NA     <NA>            <NA>
-#> 9           NA     NA      NA        NA       NA     <NA>            <NA>
-#> 10          NA     NA      NA        NA       NA     <NA>            <NA>
-#> 11          NA     NA      NA        NA       NA     <NA>            <NA>
-#> 12          NA     NA      NA        NA       NA     <NA>            <NA>
-#> 13          NA     NA      NA        NA       NA     <NA>            <NA>
-#> 14          NA     NA      NA        NA       NA     <NA>            <NA>
-#> 15          NA     NA      NA        NA       NA     <NA>            <NA>
+#> 1           NA     NA      NA        NA       NA       NA            <NA>
+#> 2           NA     NA      NA        NA       NA       NA            <NA>
+#> 3           NA     NA      NA        NA       NA       NA            <NA>
+#> 4           NA     NA      NA        NA       NA       NA            <NA>
+#> 5           NA     NA      NA        NA       NA       NA            <NA>
+#> 6           NA     NA      NA        NA       NA       NA            <NA>
+#> 7           NA     NA      NA        NA       NA       NA            <NA>
+#> 8           NA     NA      NA        NA       NA       NA            <NA>
+#> 9           NA     NA      NA        NA       NA       NA            <NA>
+#> 10          NA     NA      NA        NA       NA       NA            <NA>
+#> 11          NA     NA      NA        NA       NA       NA            <NA>
+#> 12          NA     NA      NA        NA       NA       NA            <NA>
+#> 13          NA     NA      NA        NA       NA       NA            <NA>
+#> 14          NA     NA      NA        NA       NA       NA            <NA>
+#> 15          NA     NA      NA        NA       NA       NA            <NA>
 #> 16           1      1       1      TRUE        1        1   Light Shading
 #> 17           1      1       2      TRUE        1        1   Light Shading
 #> 18           1      1       3      TRUE        1        1   Light Shading
@@ -362,8 +362,8 @@ docx_summary(doc)
 #> 62           1     12       4     FALSE        1        1   Light Shading
 #> 63           1     13       1     FALSE        1        4   Light Shading
 #> 64           1     13       4     FALSE        1        4   Light Shading
-#> 65          NA     NA      NA        NA       NA     <NA>            <NA>
-#> 66          NA     NA      NA        NA       NA     <NA>            <NA>
+#> 65          NA     NA      NA        NA       NA       NA            <NA>
+#> 66          NA     NA      NA        NA       NA       NA            <NA>
 
 docx_summary(doc, detailed = TRUE)
 #>     doc_index  para_id content_type run_index run_content_index
@@ -1147,82 +1147,82 @@ docx_summary(doc, detailed = TRUE)
 #> 128                <NA>          FALSE   <NA>    NA     NA          NA     NA
 #> 129                <NA>          FALSE   <NA>    NA     NA          NA     NA
 #>     cell_id col_span row_span is_header table_stylename
-#> 1        NA     <NA>       NA        NA            <NA>
-#> 2        NA     <NA>       NA        NA            <NA>
-#> 3        NA     <NA>       NA        NA            <NA>
-#> 4        NA     <NA>       NA        NA            <NA>
-#> 5        NA     <NA>       NA        NA            <NA>
-#> 6        NA     <NA>       NA        NA            <NA>
-#> 7        NA     <NA>       NA        NA            <NA>
-#> 8        NA     <NA>       NA        NA            <NA>
-#> 9        NA     <NA>       NA        NA            <NA>
-#> 10       NA     <NA>       NA        NA            <NA>
-#> 11       NA     <NA>       NA        NA            <NA>
-#> 12       NA     <NA>       NA        NA            <NA>
-#> 13       NA     <NA>       NA        NA            <NA>
-#> 14       NA     <NA>       NA        NA            <NA>
-#> 15       NA     <NA>       NA        NA            <NA>
-#> 16       NA     <NA>       NA        NA            <NA>
-#> 17       NA     <NA>       NA        NA            <NA>
-#> 18       NA     <NA>       NA        NA            <NA>
-#> 19       NA     <NA>       NA        NA            <NA>
-#> 20       NA     <NA>       NA        NA            <NA>
-#> 21       NA     <NA>       NA        NA            <NA>
-#> 22       NA     <NA>       NA        NA            <NA>
-#> 23       NA     <NA>       NA        NA            <NA>
-#> 24       NA     <NA>       NA        NA            <NA>
-#> 25       NA     <NA>       NA        NA            <NA>
-#> 26       NA     <NA>       NA        NA            <NA>
-#> 27       NA     <NA>       NA        NA            <NA>
-#> 28       NA     <NA>       NA        NA            <NA>
-#> 29       NA     <NA>       NA        NA            <NA>
-#> 30       NA     <NA>       NA        NA            <NA>
-#> 31       NA     <NA>       NA        NA            <NA>
-#> 32       NA     <NA>       NA        NA            <NA>
-#> 33       NA     <NA>       NA        NA            <NA>
-#> 34       NA     <NA>       NA        NA            <NA>
-#> 35       NA     <NA>       NA        NA            <NA>
-#> 36       NA     <NA>       NA        NA            <NA>
-#> 37       NA     <NA>       NA        NA            <NA>
-#> 38       NA     <NA>       NA        NA            <NA>
-#> 39       NA     <NA>       NA        NA            <NA>
-#> 40       NA     <NA>       NA        NA            <NA>
-#> 41       NA     <NA>       NA        NA            <NA>
-#> 42       NA     <NA>       NA        NA            <NA>
-#> 43       NA     <NA>       NA        NA            <NA>
-#> 44       NA     <NA>       NA        NA            <NA>
-#> 45       NA     <NA>       NA        NA            <NA>
-#> 46       NA     <NA>       NA        NA            <NA>
-#> 47       NA     <NA>       NA        NA            <NA>
-#> 48       NA     <NA>       NA        NA            <NA>
-#> 49       NA     <NA>       NA        NA            <NA>
-#> 50       NA     <NA>       NA        NA            <NA>
-#> 51       NA     <NA>       NA        NA            <NA>
-#> 52       NA     <NA>       NA        NA            <NA>
-#> 53       NA     <NA>       NA        NA            <NA>
-#> 54       NA     <NA>       NA        NA            <NA>
-#> 55       NA     <NA>       NA        NA            <NA>
-#> 56       NA     <NA>       NA        NA            <NA>
-#> 57       NA     <NA>       NA        NA            <NA>
-#> 58       NA     <NA>       NA        NA            <NA>
-#> 59       NA     <NA>       NA        NA            <NA>
-#> 60       NA     <NA>       NA        NA            <NA>
-#> 61       NA     <NA>       NA        NA            <NA>
-#> 62       NA     <NA>       NA        NA            <NA>
-#> 63       NA     <NA>       NA        NA            <NA>
-#> 64       NA     <NA>       NA        NA            <NA>
-#> 65       NA     <NA>       NA        NA            <NA>
-#> 66       NA     <NA>       NA        NA            <NA>
-#> 67       NA     <NA>       NA        NA            <NA>
-#> 68       NA     <NA>       NA        NA            <NA>
-#> 69       NA     <NA>       NA        NA            <NA>
-#> 70       NA     <NA>       NA        NA            <NA>
-#> 71       NA     <NA>       NA        NA            <NA>
-#> 72       NA     <NA>       NA        NA            <NA>
-#> 73       NA     <NA>       NA        NA            <NA>
-#> 74       NA     <NA>       NA        NA            <NA>
-#> 75       NA     <NA>       NA        NA            <NA>
-#> 76       NA     <NA>       NA        NA            <NA>
+#> 1        NA       NA       NA        NA            <NA>
+#> 2        NA       NA       NA        NA            <NA>
+#> 3        NA       NA       NA        NA            <NA>
+#> 4        NA       NA       NA        NA            <NA>
+#> 5        NA       NA       NA        NA            <NA>
+#> 6        NA       NA       NA        NA            <NA>
+#> 7        NA       NA       NA        NA            <NA>
+#> 8        NA       NA       NA        NA            <NA>
+#> 9        NA       NA       NA        NA            <NA>
+#> 10       NA       NA       NA        NA            <NA>
+#> 11       NA       NA       NA        NA            <NA>
+#> 12       NA       NA       NA        NA            <NA>
+#> 13       NA       NA       NA        NA            <NA>
+#> 14       NA       NA       NA        NA            <NA>
+#> 15       NA       NA       NA        NA            <NA>
+#> 16       NA       NA       NA        NA            <NA>
+#> 17       NA       NA       NA        NA            <NA>
+#> 18       NA       NA       NA        NA            <NA>
+#> 19       NA       NA       NA        NA            <NA>
+#> 20       NA       NA       NA        NA            <NA>
+#> 21       NA       NA       NA        NA            <NA>
+#> 22       NA       NA       NA        NA            <NA>
+#> 23       NA       NA       NA        NA            <NA>
+#> 24       NA       NA       NA        NA            <NA>
+#> 25       NA       NA       NA        NA            <NA>
+#> 26       NA       NA       NA        NA            <NA>
+#> 27       NA       NA       NA        NA            <NA>
+#> 28       NA       NA       NA        NA            <NA>
+#> 29       NA       NA       NA        NA            <NA>
+#> 30       NA       NA       NA        NA            <NA>
+#> 31       NA       NA       NA        NA            <NA>
+#> 32       NA       NA       NA        NA            <NA>
+#> 33       NA       NA       NA        NA            <NA>
+#> 34       NA       NA       NA        NA            <NA>
+#> 35       NA       NA       NA        NA            <NA>
+#> 36       NA       NA       NA        NA            <NA>
+#> 37       NA       NA       NA        NA            <NA>
+#> 38       NA       NA       NA        NA            <NA>
+#> 39       NA       NA       NA        NA            <NA>
+#> 40       NA       NA       NA        NA            <NA>
+#> 41       NA       NA       NA        NA            <NA>
+#> 42       NA       NA       NA        NA            <NA>
+#> 43       NA       NA       NA        NA            <NA>
+#> 44       NA       NA       NA        NA            <NA>
+#> 45       NA       NA       NA        NA            <NA>
+#> 46       NA       NA       NA        NA            <NA>
+#> 47       NA       NA       NA        NA            <NA>
+#> 48       NA       NA       NA        NA            <NA>
+#> 49       NA       NA       NA        NA            <NA>
+#> 50       NA       NA       NA        NA            <NA>
+#> 51       NA       NA       NA        NA            <NA>
+#> 52       NA       NA       NA        NA            <NA>
+#> 53       NA       NA       NA        NA            <NA>
+#> 54       NA       NA       NA        NA            <NA>
+#> 55       NA       NA       NA        NA            <NA>
+#> 56       NA       NA       NA        NA            <NA>
+#> 57       NA       NA       NA        NA            <NA>
+#> 58       NA       NA       NA        NA            <NA>
+#> 59       NA       NA       NA        NA            <NA>
+#> 60       NA       NA       NA        NA            <NA>
+#> 61       NA       NA       NA        NA            <NA>
+#> 62       NA       NA       NA        NA            <NA>
+#> 63       NA       NA       NA        NA            <NA>
+#> 64       NA       NA       NA        NA            <NA>
+#> 65       NA       NA       NA        NA            <NA>
+#> 66       NA       NA       NA        NA            <NA>
+#> 67       NA       NA       NA        NA            <NA>
+#> 68       NA       NA       NA        NA            <NA>
+#> 69       NA       NA       NA        NA            <NA>
+#> 70       NA       NA       NA        NA            <NA>
+#> 71       NA       NA       NA        NA            <NA>
+#> 72       NA       NA       NA        NA            <NA>
+#> 73       NA       NA       NA        NA            <NA>
+#> 74       NA       NA       NA        NA            <NA>
+#> 75       NA       NA       NA        NA            <NA>
+#> 76       NA       NA       NA        NA            <NA>
 #> 77        1        1        1      TRUE   Light Shading
 #> 78        2        1        1      TRUE   Light Shading
 #> 79        3        1        1      TRUE   Light Shading
@@ -1274,6 +1274,6 @@ docx_summary(doc, detailed = TRUE)
 #> 125       4        1        1     FALSE   Light Shading
 #> 126       1        4        1     FALSE   Light Shading
 #> 127       4        4        1     FALSE   Light Shading
-#> 128      NA     <NA>       NA        NA            <NA>
-#> 129      NA     <NA>       NA        NA            <NA>
+#> 128      NA       NA       NA        NA            <NA>
+#> 129      NA       NA       NA        NA            <NA>
 ```

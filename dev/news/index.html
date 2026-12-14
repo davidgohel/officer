@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.026</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.030</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,12 @@
 <div class="section level3">
 <h3 id="issues-0-7-10">Issues<a class="anchor" aria-label="anchor" href="#issues-0-7-10"></a></h3>
 <ul><li>
+<code>external_img(guess_size = TRUE)</code> and the other users of the size of an image no longer fail on BMP files such as those of <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">grDevices::bmp()</a></code>: their size is read from their header, where ‘magick’ failed with “CompressNotSupported”.</li>
+<li>In RTF documents, JPEG images are written as they are (<code>\jpegblip</code>) instead of being converted to PNG: the file is smaller (a third of the size for a photograph) and the image is not converted. Other formats than PNG and JPEG are still converted to PNG. A file named <code>.PNG</code> is no longer converted.</li>
+<li>The bookmarks of a ‘Word’ document are numbered when it is written: their <code>w:id</code> was a UUID, where the format describes a number, and the same document gave a different file each time it was written. Bookmarks written by ‘Word’ or by a template keep their id; the others are numbered after them.</li>
+<li>
+<code><a href="../reference/docx_summary.html">docx_summary()</a></code>: <code>col_span</code> is an integer, as <code>row_span</code>. It was text, so that <code>col_span &gt; 1</code> compared strings. The values are unchanged.</li>
+<li>
 <code><a href="../reference/docx_summary.html">docx_summary()</a></code> now returns a row for every paragraph, also a paragraph without any run: an empty line, or an empty table cell as ‘Word’ writes it. The summary started from the runs, so these were lost: a table written by ‘Word’ with empty cells lost them, and lost its shape (10 cells of 742 in a test document). <strong>The summary has more rows</strong>: empty paragraphs give a row whose text is <code>""</code>, also a paragraph left empty by <code>remove_fields = TRUE</code>; an empty cell has the text <code>""</code>, and a cell covered by a merge has <code>NA</code>. The rows that were already returned are unchanged.</li>
 <li>A ‘Word’ document or a ‘PowerPoint’ presentation read and written again by officer no longer loses links and images whose relationship id is not of the form <code>rIdN</code>, such as “Ra88d5b3b687d4616”, which ‘Word’ and ‘PowerPoint’ write in some cases and which the format allows. officer took such an id for the address or the image path it writes itself in place of an id: the link was sent to “Ra88d5b3b687d4616”, and the image was deleted as unused, silently. These ids are now kept, and the warning “relationship file contains invalid id(s)” is no longer given.</li>
 <li>Writing a ‘Word’ document with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> takes less memory and time: the passes that resolve styles, images, links, comments and empty ids now search and rewrite only the lines concerned, instead of copying the whole text of the document for each of them. On a 20 MB report (a <code>document.xml</code> of 1.4 MB), the memory used beyond the document already read goes from 245 MB to 149 MB, and the time from 1.5 s to 1.0 s. The files written are unchanged.</li>

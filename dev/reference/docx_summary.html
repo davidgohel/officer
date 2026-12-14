@@ -9,7 +9,7 @@ return a data.frame representing the document."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.026</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.030</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,7 +89,7 @@ paragraph has no id, e.g. in documents not produced by 'Word'.</p></li>
 <li><p><code>cell_id</code>: Cell position in table row (integer). <code>NA</code> for non-table content.</p></li>
 <li><p><code>is_header</code>: Whether the row is a table header (logical). <code>NA</code> for non-table content.</p></li>
 <li><p><code>row_span</code>: Number of rows spanned by the cell (integer). <code>0</code> for merged cells. <code>NA</code> for non-table content.</p></li>
-<li><p><code>col_span</code>: Number of columns spanned by the cell (character). <code>NA</code> for non-table content.</p></li>
+<li><p><code>col_span</code>: Number of columns spanned by the cell (integer). <code>0</code> for merged cells. <code>NA</code> for non-table content.</p></li>
 <li><p><code>table_stylename</code>: Name of the table style (character). <code>NA</code> for non-table content.</p></li>
 </ul><p>When <code>detailed = TRUE</code>, the data.frame contains additional run-level information:</p><ul><li><p><code>run_index</code>: Index of the run within the paragraph (integer).</p></li>
 <li><p><code>run_content_index</code>: Index of content element within the run (integer).</p></li>
@@ -275,21 +275,21 @@ not be accessible in the results.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 65                                                                        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 66                                                                        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    table_index row_id cell_id is_header row_span col_span table_stylename</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7           NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8           NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9           NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10          NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11          NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12          NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13          NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14          NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15          NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2           NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3           NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4           NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5           NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6           NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7           NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8           NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9           NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10          NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11          NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12          NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13          NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14          NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15          NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16           1      1       1      TRUE        1        1   Light Shading</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17           1      1       2      TRUE        1        1   Light Shading</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18           1      1       3      TRUE        1        1   Light Shading</span>
@@ -339,8 +339,8 @@ not be accessible in the results.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 62           1     12       4     FALSE        1        1   Light Shading</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 63           1     13       1     FALSE        1        4   Light Shading</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 64           1     13       4     FALSE        1        4   Light Shading</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 65          NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 66          NA     NA      NA        NA       NA     &lt;NA&gt;            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 65          NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 66          NA     NA      NA        NA       NA       NA            &lt;NA&gt;</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">docx_summary</span><span class="op">(</span><span class="va">doc</span>, detailed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     doc_index  para_id content_type run_index run_content_index</span>
@@ -1124,82 +1124,82 @@ not be accessible in the results.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 128                &lt;NA&gt;          FALSE   &lt;NA&gt;    NA     NA          NA     NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 129                &lt;NA&gt;          FALSE   &lt;NA&gt;    NA     NA          NA     NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     cell_id col_span row_span is_header table_stylename</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4        NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5        NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6        NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7        NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8        NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9        NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 52       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 54       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 56       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 57       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 58       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 60       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 61       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 62       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 63       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 64       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 65       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 66       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 67       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 68       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 69       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 70       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 71       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 72       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 73       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 74       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 75       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 76       NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3        NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4        NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5        NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6        NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7        NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8        NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9        NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 52       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 54       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 56       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 58       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 60       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 61       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 63       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 64       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 65       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 66       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 67       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 68       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 69       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 70       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 71       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 72       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 73       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 74       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 75       NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 76       NA       NA       NA        NA            &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 77        1        1        1      TRUE   Light Shading</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 78        2        1        1      TRUE   Light Shading</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 79        3        1        1      TRUE   Light Shading</span>
@@ -1251,8 +1251,8 @@ not be accessible in the results.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 125       4        1        1     FALSE   Light Shading</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 126       1        4        1     FALSE   Light Shading</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 127       4        4        1     FALSE   Light Shading</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 128      NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 129      NA     &lt;NA&gt;       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 128      NA       NA       NA        NA            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 129      NA       NA       NA        NA            &lt;NA&gt;</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
