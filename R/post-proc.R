@@ -40,7 +40,12 @@ process_images <- function(
       "r" = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     )
   )
-  which_to_add <- hl_nodes[!grepl("^rId[0-9]+$", xml_attr(hl_nodes, "embed"))]
+  # an id that is already the id of a relationship is kept, whatever its
+  # form: Word and PowerPoint also write ids such as "R5c1e9f0a2b3d4e6f"
+  embeds <- xml_attr(hl_nodes, "embed")
+  which_to_add <- hl_nodes[
+    !grepl("^rId[0-9]+$", embeds) & !embeds %in% relationships$get_ids()
+  ]
   hl_ref <- unique(xml_attr(which_to_add, "embed"))
   for (i in seq_along(hl_ref)) {
     dest_basename <- fake_newname(hl_ref[i])
@@ -91,7 +96,11 @@ process_docx_poured <- function(
     )
   )
 
-  which_to_add <- hl_nodes[!grepl("^rId[0-9]+$", xml_attr(hl_nodes, "id"))]
+  # an id that is already the id of a relationship is kept, whatever its form
+  ids <- xml_attr(hl_nodes, "id")
+  which_to_add <- hl_nodes[
+    !grepl("^rId[0-9]+$", ids) & !ids %in% relationships$get_ids()
+  ]
   hl_ref <- unique(xml_attr(which_to_add, "id"))
   for (i in seq_along(hl_ref)) {
     rid <- sprintf("rId%.0f", relationships$get_next_id())
@@ -133,7 +142,10 @@ process_links <- function(doc_obj, type = "wml") {
   } else {
     hl_nodes <- xml_find_all(doc_obj$get(), "/descendant::a:hlinkClick[@r:id]")
   }
-  which_to_add <- hl_nodes[!grepl("^rId[0-9]+$", xml_attr(hl_nodes, "id"))]
+  # an id that is already the id of a relationship is kept, whatever its
+  # form: Word and PowerPoint also write ids such as "Ra88d5b3b687d4616"
+  ids <- xml_attr(hl_nodes, "id")
+  which_to_add <- hl_nodes[!grepl("^rId[0-9]+$", ids) & !ids %in% rel$get_ids()]
   hl_ref <- unique(xml_attr(which_to_add, "id"))
   for (i in seq_along(hl_ref)) {
     rid <- sprintf("rId%.0f", rel$get_next_id())
@@ -370,7 +382,7 @@ sanitize_images <- function(x, warn_user = TRUE) {
       suppressWarnings({
         blip_nodes <- xml_find_all(
           doc_part$get(),
-          "/descendant::a:blip[contains(@r:embed, 'rId')]|/descendant::asvg:svgBlip[contains(@r:embed, 'rId')]",
+          "/descendant::a:blip[@r:embed]|/descendant::asvg:svgBlip[@r:embed]",
           ns = c(
             "a" = "http://schemas.openxmlformats.org/drawingml/2006/main",
             "asvg" = "http://schemas.microsoft.com/office/drawing/2016/SVG/main",
@@ -378,9 +390,12 @@ sanitize_images <- function(x, warn_user = TRUE) {
           )
         )
         # VML images (e.g. OLE object previews) reference their media through <v:imagedata>, not <a:blip>.
+        # Every reference counts, whatever the form of its id: Word also
+        # writes ids such as "R5c1e9f0a2b3d4e6f", and an image referenced so
+        # was deleted as unused
         imagedata_nodes <- xml_find_all(
           doc_part$get(),
-          "/descendant::v:imagedata[contains(@r:id, 'rId')]",
+          "/descendant::v:imagedata[@r:id]",
           ns = c(
             "v" = "urn:schemas-microsoft-com:vml",
             "r" = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"

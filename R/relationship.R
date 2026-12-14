@@ -67,6 +67,9 @@ relationship <- R6Class(
       writeLines(str, con = path, useBytes = TRUE)
       self
     },
+    get_ids = function() {
+      private$id
+    },
     get_next_id = function() {
       max(c(0, private$get_int_id()), na.rm = TRUE) + 1
     },
@@ -81,23 +84,14 @@ relationship <- R6Class(
         stringsAsFactors = FALSE
       )
       if (length(private$id)) {
-        chr_stripped_id <- gsub("rId([0-9]+)", "\\1", private$id)
-        test_id_as_num <- grepl("^rId[0-9]+$", private$id)
-        if (!all(test_id_as_num)) {
-          wrong_targets <- paste0(
-            "invalid id(s) for {shQuote(private$target[!test_id_as_num])}"
-          )
-          names(wrong_targets) <- rep("*", length(wrong_targets))
-          cli::cli_warn(
-            c(
-              "x" = "relationship file contains invalid id(s).",
-              wrong_targets
-            )
-          )
-        }
+        # an id needs not be rIdN: Word also writes ids such as
+        # "Ra88d5b3b687d4616", valid in the format; they have no int_id
+        is_rid <- grepl("^rId[0-9]+$", private$id)
+        int_id <- rep(NA_integer_, length(private$id))
+        int_id[is_rid] <- as.integer(sub("^rId", "", private$id[is_rid]))
         data <- data.frame(
           id = private$id,
-          int_id = as.integer(chr_stripped_id),
+          int_id = int_id,
           type = private$type,
           target = private$target,
           target_mode = private$target_mode,
@@ -199,11 +193,8 @@ relationship <- R6Class(
     target_mode = NA,
     ext_src = NA,
     get_int_id = function() {
-      if (length(private$id) > 0) {
-        as.integer(gsub("rId([0-9]+)", "\\1", private$id))
-      } else {
-        integer(0)
-      }
+      ids <- private$id[grepl("^rId[0-9]+$", private$id)]
+      as.integer(sub("^rId", "", ids))
     }
   )
 )

@@ -356,3 +356,51 @@ test_that("rm_images of remove_slide() is deprecated", {
   expect_length(x, 0L)
 })
 
+
+test_that("pptx relationship ids that are not rIdN are kept", {
+  # PowerPoint also writes ids such as "R5c1e9f0a2b3d4e6f": officer took
+  # them for an image path or a url and lost the image and the link
+  img <- file.path(R.home("doc"), "html", "logo.jpg")
+  x <- read_pptx()
+  x <- add_slide(x, layout = "Title and Content", master = "Office Theme")
+  x <- ph_with(
+    x,
+    external_img(img, width = 1, height = 1),
+    location = ph_location(left = 1, top = 1, width = 1, height = 1)
+  )
+  x <- ph_with(
+    x,
+    fpar(hyperlink_ftext(href = "https://www.r-project.org/", text = "R")),
+    location = ph_location_type("body")
+  )
+  path <- print(x, target = tempfile(fileext = ".pptx"))
+
+  folder <- tempfile()
+  unpack_folder(path, folder)
+  rels_file <- file.path(folder, "ppt", "slides", "_rels", "slide1.xml.rels")
+  slide_file <- file.path(folder, "ppt", "slides", "slide1.xml")
+  rels <- xml2::read_xml(rels_file)
+  slide <- paste(readLines(slide_file, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  for (node in xml2::xml_children(rels)) {
+    kind <- basename(xml2::xml_attr(node, "Type"))
+    if (!kind %in% c("hyperlink", "image")) next
+    old_id <- xml2::xml_attr(node, "Id")
+    new_id <- if (kind == "hyperlink") "Ra88d5b3b687d4616" else "R5c1e9f0a2b3d4e6f"
+    xml2::xml_attr(node, "Id") <- new_id
+    slide <- gsub(sprintf("=\"%s\"", old_id), sprintf("=\"%s\"", new_id), slide, fixed = TRUE)
+  }
+  xml2::write_xml(rels, rels_file)
+  writeLines(slide, slide_file, useBytes = TRUE)
+  ppt_like <- pack_folder(folder, tempfile(fileext = ".pptx"))
+
+  rewritten <- print(read_pptx(ppt_like), target = tempfile(fileext = ".pptx"))
+  y <- read_pptx(rewritten)
+  s <- y$slide$get_slide(1)
+  rel <- s$rel_df()
+  blip_id <- xml2::xml_attr(xml2::xml_find_first(s$get(), "//a:blip"), "embed")
+  link_id <- xml2::xml_attr(xml2::xml_find_first(s$get(), "//a:hlinkClick"), "id")
+  expect_identical(blip_id, "R5c1e9f0a2b3d4e6f")
+  expect_identical(link_id, "Ra88d5b3b687d4616")
+  expect_identical(rel$target[rel$id == link_id], "https://www.r-project.org/")
+  expect_true(file.exists(file.path(y$package_dir, "ppt", "slides", rel$target[rel$id == blip_id])))
+})

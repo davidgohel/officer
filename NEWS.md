@@ -24,6 +24,13 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- A 'Word' document or a 'PowerPoint' presentation read and written again
+by officer no longer loses links and images whose relationship id is not of
+the form `rIdN`, such as "Ra88d5b3b687d4616", which 'Word' and 'PowerPoint'
+write in some cases and which the format allows. officer took such an id for the address or the image path it writes
+itself in place of an id: the link was sent to "Ra88d5b3b687d4616", and the
+image was deleted as unused, silently. These ids are now kept, and the
+warning "relationship file contains invalid id(s)" is no longer given.
 - Writing a 'Word' document with `print()` takes less memory and time: the
 passes that resolve styles, images, links, comments and empty ids now search
 and rewrite only the lines concerned, instead of copying the whole text of

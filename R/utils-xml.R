@@ -151,7 +151,10 @@ fix_blip_embeds <- function(
   m <- gregexpr(blip_embed_pattern, lines, perl = TRUE)
   tags <- regmatches(lines, m)
   paths <- sub(blip_embed_pattern, "\\1", unlist(tags), perl = TRUE)
+  # an id that is already the id of a relationship is kept, whatever its
+  # form: Word also writes ids such as "R5c1e9f0a2b3d4e6f"
   paths <- unique(paths[!grepl("^rId[0-9]+$", paths)])
+  paths <- setdiff(paths, relationships$get_ids())
   if (length(paths) < 1) {
     return(xml_str)
   }
@@ -230,7 +233,17 @@ fix_svg_refs_in_wml <- function(
     "\\1",
     img_nodes_chr
   )
-  svg_path_values <- unique(svg_path_values)
+  # an id that is already the id of a relationship is kept, whatever its form
+  svg_path_values <- setdiff(unique(svg_path_values), relationships$get_ids())
+  if (length(svg_path_values) < 1) {
+    return(fix_blip_embeds(
+      xml_str = xml_str,
+      relationships = relationships,
+      package_dir = package_dir,
+      media_dir = media_dir,
+      media_rel_dir = media_rel_dir
+    ))
+  }
 
   path_table <- data.frame(
     path = svg_path_values,
@@ -305,7 +318,12 @@ fix_hyperlink_refs_in_wml <- function(xml_str, doc_obj) {
     "\\1",
     hyperlink_nodes_chr
   )
-  hyperlink_values <- unique(hyperlink_values)
+  # an id that is already the id of a relationship is kept, whatever its
+  # form: Word also writes ids such as "Ra88d5b3b687d4616"
+  hyperlink_values <- setdiff(unique(hyperlink_values), rel$get_ids())
+  if (length(hyperlink_values) < 1) {
+    return(xml_str)
+  }
   hyperlinks_table <- data.frame(
     url = hyperlink_values,
     id = seq(from = next_rel_id, along.with = hyperlink_values, by = 1L),

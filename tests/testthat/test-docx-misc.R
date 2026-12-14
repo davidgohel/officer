@@ -304,3 +304,51 @@ test_that("docx_dim() gives the body of the page", {
   expect_equal(docx_dim(rtf_doc(def_sec = ps))$body, sec_dims$body)
   expect_error(docx_dim(fp_par()), "rdocx object, a prop_section object or an rtf object")
 })
+
+test_that("relationship ids that are not rIdN are kept", {
+  # Word also writes ids such as "Ra88d5b3b687d4616". officer took them for
+  # the url or the image path it writes in place of an id: the link was
+  # sent to "Ra88d5b3b687d4616" and the image was deleted as unused
+  img <- file.path(R.home("doc"), "html", "logo.jpg")
+  doc <- read_docx()
+  doc <- body_add_fpar(
+    doc,
+    fpar(hyperlink_ftext(href = "https://www.r-project.org/", text = "R"))
+  )
+  doc <- body_add_fpar(doc, fpar(external_img(src = img, width = .5, height = .5)))
+  path <- print(doc, target = tempfile(fileext = ".docx"))
+
+  # give the two relationships ids as Word may write them
+  folder <- tempfile()
+  unpack_folder(path, folder)
+  rels_file <- file.path(folder, "word", "_rels", "document.xml.rels")
+  body_file <- file.path(folder, "word", "document.xml")
+  rels <- xml2::read_xml(rels_file)
+  body <- paste(readLines(body_file, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  for (node in xml2::xml_children(rels)) {
+    kind <- basename(xml2::xml_attr(node, "Type"))
+    if (!kind %in% c("hyperlink", "image")) next
+    old_id <- xml2::xml_attr(node, "Id")
+    new_id <- if (kind == "hyperlink") "Ra88d5b3b687d4616" else "R5c1e9f0a2b3d4e6f"
+    xml2::xml_attr(node, "Id") <- new_id
+    body <- gsub(sprintf("=\"%s\"", old_id), sprintf("=\"%s\"", new_id), body, fixed = TRUE)
+  }
+  xml2::write_xml(rels, rels_file)
+  writeLines(body, body_file, useBytes = TRUE)
+  word_like <- pack_folder(folder, tempfile(fileext = ".docx"))
+
+  expect_no_warning(
+    rewritten <- print(read_docx(word_like), target = tempfile(fileext = ".docx"))
+  )
+  x <- read_docx(rewritten)
+  rel <- x$doc_obj$rel_df()
+  body <- x$doc_obj$get()
+  link_id <- xml2::xml_attr(xml2::xml_find_first(body, "//w:hyperlink"), "id")
+  expect_identical(link_id, "Ra88d5b3b687d4616")
+  expect_identical(rel$target[rel$id == link_id], "https://www.r-project.org/")
+  blip_id <- xml2::xml_attr(xml2::xml_find_first(body, "//a:blip"), "embed")
+  expect_identical(blip_id, "R5c1e9f0a2b3d4e6f")
+  image_target <- rel$target[rel$id == blip_id]
+  expect_length(image_target, 1L)
+  expect_true(file.exists(file.path(x$package_dir, "word", image_target)))
+})
