@@ -607,6 +607,8 @@ print.fp_border <- function(x, ...) {
 #' be added with [run_tab()] inside a call to [fpar()] or
 #' with `\t` within 'flextable' content.
 #'
+#' Decimal tabs follow a particular rule in table cells, see [fp_tabs()].
+#'
 #' @param pos Specifies the position of the tab stop (in inches).
 #' @param style style of the tab. Possible values are:
 #' "decimal", "left", "right" or "center".
@@ -656,6 +658,22 @@ as.character.fp_tab <- function(x, ...) {
 #' Once a set of tabulation marks settings is defined, tabulation marks can
 #' be added with [run_tab()] inside a call to [fpar()] or
 #' with `\t` within 'flextable' content.
+#'
+#' @section Decimal tabs in a table cell:
+#' 'Word' does not treat a decimal tab the same way in a table cell and in a
+#' paragraph of the body. To align numbers on their decimal mark in the cells
+#' of a table:
+#'
+#' - if the decimal tab is the only tab of the cell, do not add a tabulation
+#' mark: 'Word' aligns the number by itself. With a tabulation mark before it,
+#' the number is no longer aligned.
+#' - if the cell has several tabs, add one tabulation mark per tab, as in a
+#' paragraph: `"\t12.5\t(3.25)"` for two decimal tabs.
+#'
+#' In both cases the paragraph must be left aligned. This matters for a
+#' 'flextable', where numeric columns are right aligned by default.
+#'
+#' In a paragraph of the body, a tabulation mark is always needed.
 #' @param ... [fp_tab] objects
 #' @examples
 #' z <- fp_tabs(

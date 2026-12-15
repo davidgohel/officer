@@ -19,6 +19,8 @@ or RTF. Results can be used as arguments of \code{\link[=fp_tabs]{fp_tabs()}}.
 Once tabulation marks settings are defined, tabulation marks can
 be added with \code{\link[=run_tab]{run_tab()}} inside a call to \code{\link[=fpar]{fpar()}} or
 with \verb{\\t} within 'flextable' content.
+
+Decimal tabs follow a particular rule in table cells, see \code{\link[=fp_tabs]{fp_tabs()}}.
 }
 \examples{
 fp_tab(pos = 0.4, style = "decimal")
