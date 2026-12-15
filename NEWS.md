@@ -169,6 +169,10 @@ top and bottom paddings were concerned.
 - HTML: a paragraph made with `fp_par_lite()` (in `fpar()`, rendered in an
 R Markdown or Quarto HTML document) failed with "missing value where
 TRUE/FALSE needed": only the properties that are set are now written.
+- `update()` on a `fp_border()` keeps the decimals of `width`: it truncated
+them, so that `update(border, width = 0.75)` gave a border of width 0, which
+is not drawn. The thin line between the header rows of a 'flextable' made with
+`theme_booktabs()` was lost this way, it is now drawn.
 
 # officer 0.7.9
 

@@ -196,3 +196,11 @@ test_that("css fp_border", {
   rb <- regexp_border(1, "solid", "transparent", x)
   expect_true(rb)
 })
+
+test_that("update() keeps the decimals of the width of a border", {
+  x <- fp_border(width = 1.5, color = "#666666")
+  expect_equal(update(x, width = 0.75)$width, 0.75)
+  expect_equal(update(x, width = 2)$width, 2)
+  expect_equal(update(x, color = "red")$width, 1.5)
+  expect_error(update(x, width = -1), "width must be a positive numeric scalar")
+})

@@ -571,7 +571,7 @@ update.fp_border <- function(object, color, style, width, ...) {
   }
 
   if (!missing(width)) {
-    object <- check_set_integer(obj = object, width)
+    object <- check_set_numeric(obj = object, width)
   }
 
   if (!missing(style)) {
