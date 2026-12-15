@@ -401,3 +401,15 @@ test_that("a section added before any content defines the first section", {
   after <- rtf_text(rtf_add(rtf_add(rtf_add(rtf_doc(), fpar("a")), land), fpar("b")))
   expect_equal(count(after, "\\sect\\sectd"), 1)
 })
+
+test_that("a picture to convert for RTF needs package magick", {
+  gif <- tempfile(fileext = ".gif")
+  file.create(gif)
+  png <- tempfile(fileext = ".png")
+  writeBin(as.raw(1:3), png)
+
+  local_mocked_bindings(has_magick = function() FALSE)
+  expect_error(rtf_image_blip(gif), "package 'magick' is required.*\\.gif")
+  # a PNG is written as is, magick is not needed
+  expect_equal(rtf_image_blip(png)$hex, "010203")
+})

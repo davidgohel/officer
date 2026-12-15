@@ -122,6 +122,10 @@ to_rtf.external_img <- function(x, ...) {
   paste(rtf_str, blip$hex, "\n}", sep = "")
 }
 
+has_magick <- function() {
+  requireNamespace("magick", quietly = TRUE)
+}
+
 # The picture of an RTF document, as a control word and hexadecimal bytes.
 # RTF holds PNG and JPEG as they are (\pngblip, \jpegblip); other formats
 # are converted to PNG. A JPEG was converted too: a bigger file, for nothing.
@@ -131,6 +135,13 @@ rtf_image_blip <- function(path) {
   } else if (grepl("\\.(jpg|jpeg)$", path, ignore.case = TRUE)) {
     kind <- "\\jpegblip"
   } else {
+    if (!has_magick()) {
+      stop(
+        "package 'magick' is required to convert '", basename(path),
+        "' to PNG for an RTF document; PNG and JPEG files do not need it.",
+        call. = FALSE
+      )
+    }
     kind <- "\\pngblip"
     png_path <- tempfile(fileext = ".png")
     magick::image_write(magick::image_read(path), path = png_path, format = "png")

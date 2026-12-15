@@ -179,6 +179,8 @@ in the cells of a table, where 'Word' follows a particular rule.
 vertical merge (`\clvmgf`). 'Word' made the rows of tables with vertical
 merges slightly too high, they now have the same height as in a docx document;
 page breaks after such tables can move.
+- RTF: a picture that is neither PNG nor JPEG needs package 'magick' to be
+converted; the error now says so when the package is not installed.
 
 # officer 0.7.9
 
