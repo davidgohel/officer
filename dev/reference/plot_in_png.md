@@ -71,5 +71,5 @@ plot_in_png(
   res = 72,
   units = "in"
 )
-#> [1] "/tmp/RtmpT6eaoo/file176e64bf42aa.png"
+#> [1] "/tmp/Rtmpuzi1Xs/file179c7ed03d93.png"
 ```

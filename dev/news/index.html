@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.036</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.037</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,7 +108,7 @@
 <ul><li>new function <code><a href="../reference/image_dims.html">image_dims()</a></code> returns the size in pixels of an image file or of a raster object. The size of ‘png’, ‘jpeg’ and ‘gif’ files is read from their header, without decoding the image.</li>
 <li>
 <code>guess_size = TRUE</code> in <code><a href="../reference/external_img.html">external_img()</a></code> and <code><a href="../reference/floating_external_img.html">floating_external_img()</a></code> uses it: it is much faster and ‘magick’ is no longer required for these formats.</li>
-<li>Option <code>officer_datetime</code> sets the “created” and “modified” properties written in documents, so that the same code produces the same document.</li>
+<li>Option <code>officer_datetime</code> sets the “created” and “modified” properties written in documents and leaves “lastModifiedBy” empty, so that the same code produces the same document, whoever runs it.</li>
 <li>
 <code><a href="../reference/set_doc_properties.html">set_doc_properties()</a></code> now works with Excel workbooks (<code>rxlsx</code> objects), including custom properties.</li>
 </ul></div>
@@ -116,7 +116,7 @@
 <h3 id="changes-0-7-8">Changes<a class="anchor" aria-label="anchor" href="#changes-0-7-8"></a></h3>
 <ul><li>
 <code><a href="../reference/rtf_add.html">rtf_add()</a></code>, <code><a href="../reference/body_add.html">body_add()</a></code>, <code><a href="../reference/ph_with.html">ph_with()</a></code>, <code><a href="../reference/sheet_write_data.html">sheet_write_data()</a></code>, <code><a href="../reference/sheet_add_drawing.html">sheet_add_drawing()</a></code>, <code><a href="../reference/set_notes.html">set_notes()</a></code> and the <code>ph_location*()</code> and <code>notes_location_*()</code> functions now warn about arguments they do not use instead of ignoring them silently, e.g. <code>rtf_add(doc, "text", pos = "before")</code>.</li>
-<li>Files written by officer no longer depend on the time zone, the locale or the time of writing, except for the “created” and “modified” properties: with option <code>officer_datetime</code>, the same code produces the same file.</li>
+<li>Files written by officer no longer depend on the time zone, the locale or the time of writing, except for the “created”, “modified” and “lastModifiedBy” properties: with option <code>officer_datetime</code>, the same code produces the same file.</li>
 <li>The “lastModifiedBy” property now comes from <code><a href="https://rdrr.io/r/base/Sys.info.html" class="external-link">Sys.info()</a></code>, which works on all platforms, instead of the <code>USER</code> environment variable.</li>
 <li>Argument <code>rm_images</code> of <code><a href="../reference/remove_slide.html">remove_slide()</a></code> is deprecated: it has no effect and now gives a warning. Images no longer used are removed when the file is saved.</li>
 <li>Documentation: <code><a href="../reference/officer.html">?officer</a></code> now points to the main functions for each format; <code><a href="../reference/ph_with.html">?ph_with</a></code> explains that each call creates a new shape, whose appearance comes from the template (<code>ph_location_*()</code>) or from the arguments (<code><a href="../reference/ph_location.html">ph_location()</a></code>); <code><a href="../reference/body_add.html">?body_add</a></code> says that it always adds content at the end of the document, whatever the cursor.</li>
