@@ -71,5 +71,5 @@ doc <- body_add_par(doc,
 
 docx_file <- print(doc, target = tempfile(fileext = ".docx"))
 docx_file
-#> [1] "/tmp/RtmpMrgHwN/file169f7cfbcfaf.docx"
+#> [1] "/tmp/RtmpT6eaoo/file176e55150cd5.docx"
 ```

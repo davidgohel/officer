@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.035</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.036</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,6 +83,7 @@
 <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code> on a <code><a href="../reference/fp_border.html">fp_border()</a></code> keeps the decimals of <code>width</code>: it truncated them, so that <code>update(border, width = 0.75)</code> gave a border of width 0, which is not drawn. The thin line between the header rows of a ‘flextable’ made with <code>theme_booktabs()</code> was lost this way, it is now drawn.</li>
 <li>The help page of <code><a href="../reference/fp_tabs.html">fp_tabs()</a></code> explains how to align numbers with decimal tabs in the cells of a table, where ‘Word’ follows a particular rule.</li>
 <li>RTF: a table cell that is not merged is no longer marked as the start of a vertical merge (<code>\clvmgf</code>). ‘Word’ made the rows of tables with vertical merges slightly too high, they now have the same height as in a docx document; page breaks after such tables can move.</li>
+<li>RTF: a picture that is neither PNG nor JPEG needs package ‘magick’ to be converted; the error now says so when the package is not installed.</li>
 </ul></div>
 </div>
     <div class="section level2">
