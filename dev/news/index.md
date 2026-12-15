@@ -234,6 +234,10 @@
   `update(border, width = 0.75)` gave a border of width 0, which is not
   drawn. The thin line between the header rows of a ‘flextable’ made
   with `theme_booktabs()` was lost this way, it is now drawn.
+- The help page of
+  [`fp_tabs()`](https://davidgohel.github.io/officer/dev/reference/fp_tabs.md)
+  explains how to align numbers with decimal tabs in the cells of a
+  table, where ‘Word’ follows a particular rule.
 
 ## officer 0.7.9
 

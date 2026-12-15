@@ -11,6 +11,9 @@ inside a call to
 [`fpar()`](https://davidgohel.github.io/officer/dev/reference/fpar.md)
 or with `\t` within 'flextable' content.
 
+Decimal tabs follow a particular rule in table cells, see
+[`fp_tabs()`](https://davidgohel.github.io/officer/dev/reference/fp_tabs.md).
+
 ## Usage
 
 ``` r

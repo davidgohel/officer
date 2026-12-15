@@ -25,6 +25,24 @@ fp_tabs(...)
   [fp_tab](https://davidgohel.github.io/officer/dev/reference/fp_tab.md)
   objects
 
+## Decimal tabs in a table cell
+
+'Word' does not treat a decimal tab the same way in a table cell and in
+a paragraph of the body. To align numbers on their decimal mark in the
+cells of a table:
+
+- if the decimal tab is the only tab of the cell, do not add a
+  tabulation mark: 'Word' aligns the number by itself. With a tabulation
+  mark before it, the number is no longer aligned.
+
+- if the cell has several tabs, add one tabulation mark per tab, as in a
+  paragraph: `"\t12.5\t(3.25)"` for two decimal tabs.
+
+In both cases the paragraph must be left aligned. This matters for a
+'flextable', where numeric columns are right aligned by default.
+
+In a paragraph of the body, a tabulation mark is always needed.
+
 ## See also
 
 Other functions for defining formatting properties:

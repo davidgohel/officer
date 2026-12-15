@@ -17,7 +17,7 @@ with \t within 'flextable' content."><meta property="og:image" content="https://
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.033</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.034</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,21 @@ with <code>\t</code> within 'flextable' content.</p>
 <dd><p><a href="fp_tab.html">fp_tab</a> objects</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="decimal-tabs-in-a-table-cell">Decimal tabs in a table cell<a class="anchor" aria-label="anchor" href="#decimal-tabs-in-a-table-cell"></a></h2>
+
+
+<p>'Word' does not treat a decimal tab the same way in a table cell and in a
+paragraph of the body. To align numbers on their decimal mark in the cells
+of a table:</p><ul><li><p>if the decimal tab is the only tab of the cell, do not add a tabulation
+mark: 'Word' aligns the number by itself. With a tabulation mark before it,
+the number is no longer aligned.</p></li>
+<li><p>if the cell has several tabs, add one tabulation mark per tab, as in a
+paragraph: <code>"\t12.5\t(3.25)"</code> for two decimal tabs.</p></li>
+</ul><p>In both cases the paragraph must be left aligned. This matters for a
+'flextable', where numeric columns are right aligned by default.</p>
+<p>In a paragraph of the body, a tabulation mark is always needed.</p>
+    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other functions for defining formatting properties:
