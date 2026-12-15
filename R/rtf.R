@@ -922,7 +922,7 @@ tcpr_rtf <- function(x) {
   colspan <- ""
   if (x$colspan < 1) {
     colspan <- "\\clvmrg"
-  } else {
+  } else if (x$colspan > 1) {
     colspan <- "\\clvmgf"
   }
 

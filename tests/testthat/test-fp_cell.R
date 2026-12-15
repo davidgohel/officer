@@ -154,3 +154,11 @@ test_that("css fp_border", {
   x <- fp_cell(vertical.align = "bottom")
   expect_true(has_css_attr(x, "vertical-align", "bottom"))
 })
+
+test_that("RTF vertical merge marks are only written for merged cells", {
+  rtf <- function(...) format(fp_cell(...), type = "rtf")
+
+  expect_no_match(rtf(), "\\clvm", fixed = TRUE)
+  expect_match(rtf(colspan = 3), "\\clvmgf", fixed = TRUE)
+  expect_match(rtf(colspan = 0), "\\clvmrg", fixed = TRUE)
+})

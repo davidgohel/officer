@@ -175,6 +175,10 @@ is not drawn. The thin line between the header rows of a 'flextable' made with
 `theme_booktabs()` was lost this way, it is now drawn.
 - The help page of `fp_tabs()` explains how to align numbers with decimal tabs
 in the cells of a table, where 'Word' follows a particular rule.
+- RTF: a table cell that is not merged is no longer marked as the start of a
+vertical merge (`\clvmgf`). 'Word' made the rows of tables with vertical
+merges slightly too high, they now have the same height as in a docx document;
+page breaks after such tables can move.
 
 # officer 0.7.9
 
