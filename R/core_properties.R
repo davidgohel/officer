@@ -123,10 +123,15 @@ reset_template_properties <- function(x) {
 }
 
 # Update the properties that officer sets each time a document is saved: the
-# date of last modification and the user who saved it.
+# date of last modification and the user who saved it. With option
+# `officer_datetime` no user is written: the file would differ between machines.
 update_core_properties <- function(x) {
   x["modified", "value"] <- format_core_datetime(officer_now())
-  x["lastModifiedBy", "value"] <- Sys.info()[["user"]]
+  x["lastModifiedBy", "value"] <- if (is.null(getOption("officer_datetime"))) {
+    Sys.info()[["user"]]
+  } else {
+    ""
+  }
   x
 }
 

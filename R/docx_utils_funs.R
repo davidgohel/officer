@@ -94,8 +94,9 @@ doc_properties <- function(x) {
 #' To write a fixed date in "created" and "modified", set option
 #' `officer_datetime` to a date-time:
 #' `options(officer_datetime = as.POSIXct("2026-01-01", tz = "UTC"))`. The
-#' same code then produces the same file, byte for byte, whatever the time
-#' zone or the locale, which makes it possible to compare files with a checksum.
+#' "lastModifiedBy" property is then left empty. The same code then produces the
+#' same file, byte for byte, whatever the user, the time zone or the locale,
+#' which makes it possible to compare files with a checksum.
 #' @param x an rdocx, rpptx or rxlsx object
 #' @param title,subject,creator,description text fields
 #' @param created a date-time object, written in UTC

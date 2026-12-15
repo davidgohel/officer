@@ -248,6 +248,25 @@ test_that("lastModifiedBy is the name of the user", {
   )
 })
 
+test_that("option officer_datetime leaves lastModifiedBy empty", {
+  withr::local_options(
+    officer_datetime = as.POSIXct("2026-01-01", tz = "UTC")
+  )
+  docs <- new_docs()
+  for (ext in names(docs)) {
+    path <- tempfile(fileext = paste0(".", ext))
+    print(docs[[ext]], target = path)
+    expect_equal(core_props_of(path)["lastModifiedBy", "value"], "", label = ext)
+  }
+
+  # the name of an earlier user is not kept either
+  doc <- read_docx()
+  doc$doc_properties["lastModifiedBy", "value"] <- "someone"
+  path <- tempfile(fileext = ".docx")
+  print(doc, target = path)
+  expect_equal(core_props_of(path)["lastModifiedBy", "value"], "")
+})
+
 test_that("an invalid officer_datetime gives an error", {
   withr::local_options(officer_datetime = "2026-01-01")
   expect_error(read_docx(), "officer_datetime")

@@ -55,8 +55,9 @@ current time as "created" property and no "creator".
 To write a fixed date in "created" and "modified", set option
 \code{officer_datetime} to a date-time:
 \code{options(officer_datetime = as.POSIXct("2026-01-01", tz = "UTC"))}. The
-same code then produces the same file, byte for byte, whatever the time
-zone or the locale, which makes it possible to compare files with a checksum.
+"lastModifiedBy" property is then left empty. The same code then produces the
+same file, byte for byte, whatever the user, the time zone or the locale,
+which makes it possible to compare files with a checksum.
 }
 \examples{
 x <- read_docx()

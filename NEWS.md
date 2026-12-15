@@ -225,7 +225,8 @@ header, without decoding the image.
 - `guess_size = TRUE` in `external_img()` and `floating_external_img()` uses it:
 it is much faster and 'magick' is no longer required for these formats.
 - Option `officer_datetime` sets the "created" and "modified" properties written
-in documents, so that the same code produces the same document.
+in documents and leaves "lastModifiedBy" empty, so that the same code produces
+the same document, whoever runs it.
 - `set_doc_properties()` now works with Excel workbooks (`rxlsx` objects),
 including custom properties.
 
@@ -236,8 +237,8 @@ including custom properties.
 `notes_location_*()` functions now warn about arguments they do not use instead
 of ignoring them silently, e.g. `rtf_add(doc, "text", pos = "before")`.
 - Files written by officer no longer depend on the time zone, the locale or the
-time of writing, except for the "created" and "modified" properties: with option
-`officer_datetime`, the same code produces the same file.
+time of writing, except for the "created", "modified" and "lastModifiedBy"
+properties: with option `officer_datetime`, the same code produces the same file.
 - The "lastModifiedBy" property now comes from `Sys.info()`, which works on all
 platforms, instead of the `USER` environment variable.
 - Argument `rm_images` of `remove_slide()` is deprecated: it has no effect and
