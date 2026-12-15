@@ -228,6 +228,12 @@
   rendered in an R Markdown or Quarto HTML document) failed with
   “missing value where TRUE/FALSE needed”: only the properties that are
   set are now written.
+- [`update()`](https://rdrr.io/r/stats/update.html) on a
+  [`fp_border()`](https://davidgohel.github.io/officer/dev/reference/fp_border.md)
+  keeps the decimals of `width`: it truncated them, so that
+  `update(border, width = 0.75)` gave a border of width 0, which is not
+  drawn. The thin line between the header rows of a ‘flextable’ made
+  with `theme_booktabs()` was lost this way, it is now drawn.
 
 ## officer 0.7.9
 
