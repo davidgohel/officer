@@ -245,8 +245,9 @@ parse_cell_ref <- function(ref) {
   }
   m <- regmatches(ref, regexec("^([A-Za-z]+)([0-9]+)$", ref))[[1]]
   if (length(m) != 3L) {
+    # Lower case on purpose: the tests of mschart 0.5.1, on CRAN, match it.
     cli::cli_abort(c(
-      "Invalid cell reference {.val {ref}}.",
+      "invalid cell reference {.val {ref}}.",
       "x" = "A reference is letters then digits, as in {.val C4} or {.val AB12}."
     ))
   }
@@ -256,7 +257,7 @@ parse_cell_ref <- function(ref) {
     # Reachable with "A0": the pattern above accepts any digits, and row
     # numbering starts at 1.
     cli::cli_abort(c(
-      "Invalid cell reference {.val {ref}}.",
+      "invalid cell reference {.val {ref}}.",
       "x" = "Rows are numbered from 1, so row {row1} does not exist."
     ))
   }
