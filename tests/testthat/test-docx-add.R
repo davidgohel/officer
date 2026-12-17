@@ -458,4 +458,3 @@ test_that("body_add() uses the default paragraph style when style is NULL", {
   )
   expect_equal(tail(styles, 3), rep("Normal", 3))
 })
-

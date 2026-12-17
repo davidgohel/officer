@@ -79,7 +79,13 @@ doc_properties <- function(x) {
 # the value actually was: "The value for property 'title' is not a string."
 # left the reader to guess whether they had passed a number, a vector of three,
 # or a factor.
-warn_core_property <- function(name, value, wanted, outcome, call = parent.frame()) {
+warn_core_property <- function(
+  name,
+  value,
+  wanted,
+  outcome,
+  call = parent.frame()
+) {
   cli::cli_warn(
     c(
       "!" = "The value of {.arg {name}} is not {wanted}: {.obj_type_friendly {value}}.",
@@ -156,7 +162,9 @@ set_doc_properties <- function(
   if (!is.null(title)) {
     if (!is_string(title)) {
       warn_core_property(
-        "title", title, "a string",
+        "title",
+        title,
+        "a string",
         "It is set to {.val {''}} in the document properties."
       )
       title <- ""
@@ -167,7 +175,9 @@ set_doc_properties <- function(
   if (!is.null(subject)) {
     if (!is_string(subject)) {
       warn_core_property(
-        "subject", subject, "a string",
+        "subject",
+        subject,
+        "a string",
         "It is set to {.val {''}} in the document properties."
       )
       subject <- ""
@@ -178,7 +188,9 @@ set_doc_properties <- function(
   if (!is.null(creator)) {
     if (!is_string(creator)) {
       warn_core_property(
-        "creator", creator, "a string",
+        "creator",
+        creator,
+        "a string",
         "It is set to {.val {''}} in the document properties."
       )
       creator <- ""
@@ -189,7 +201,9 @@ set_doc_properties <- function(
   if (!is.null(description)) {
     if (!is_string(description)) {
       warn_core_property(
-        "description", description, "a string",
+        "description",
+        description,
+        "a string",
         "It is set to {.val {''}} in the document properties."
       )
       description <- ""
@@ -200,7 +214,9 @@ set_doc_properties <- function(
   if (!is.null(created)) {
     if (!is_scalar_datetime(created)) {
       warn_core_property(
-        "created", created, "a date-time",
+        "created",
+        created,
+        "a date-time",
         "It is left as it was in the document properties."
       )
     } else {
@@ -218,7 +234,9 @@ set_doc_properties <- function(
       )
     } else if (!is_string(hyperlink_base)) {
       warn_core_property(
-        "hyperlink_base", hyperlink_base, "a string",
+        "hyperlink_base",
+        hyperlink_base,
+        "a string",
         "It is left as it was in the document properties."
       )
     } else {
@@ -273,7 +291,9 @@ set_doc_properties <- function(
       } else if (length(values[[i]]) != 1) {
         .value. <- ""
         warn_core_property(
-          names(values)[i], values[[i]], "a single value",
+          names(values)[i],
+          values[[i]],
+          "a single value",
           "It is set to {.val {''}} in the document properties."
         )
       }
@@ -381,10 +401,12 @@ docx_dim <- function(x) {
   gutter <- sd$gutter
   sd$gutter <- NULL
   sd$body <- c(
-    width = unname(sd$page["width"] - sd$margins["left"] -
-      sd$margins["right"] - gutter),
-    height = unname(sd$page["height"] - sd$margins["top"] -
-      sd$margins["bottom"])
+    width = unname(
+      sd$page["width"] - sd$margins["left"] - sd$margins["right"] - gutter
+    ),
+    height = unname(
+      sd$page["height"] - sd$margins["top"] - sd$margins["bottom"]
+    )
   )
   sd
 }

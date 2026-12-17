@@ -413,12 +413,12 @@ ensure_slide_index_exists <- function(x, slide_idx) {
     )
   }
   if (n_vals != 1 && n_vals != n_slides) {
-      cli::cli_warn(
-        c(
-          "!" = "{.arg value} holds {n_vals} value{?s} for {n_slides} slide{?s}.",
-          "i" = "It is recycled; pass one value, or one per slide, to say exactly which are hidden."
-        )
+    cli::cli_warn(
+      c(
+        "!" = "{.arg value} holds {n_vals} value{?s} for {n_slides} slide{?s}.",
+        "i" = "It is recycled; pass one value, or one per slide, to say exactly which are hidden."
       )
+    )
   }
   value <- rep(value, length.out = n_slides)
   for (i in seq_along(value)) {

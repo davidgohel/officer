@@ -184,7 +184,11 @@ test_that("created and modified are written in UTC", {
     print(docs[[ext]], target = path)
     props <- core_props_of(path)
     expect_equal(props["created", "value"], "2026-03-01T09:00:00Z", label = ext)
-    expect_equal(props["modified", "value"], "2026-03-01T09:00:00Z", label = ext)
+    expect_equal(
+      props["modified", "value"],
+      "2026-03-01T09:00:00Z",
+      label = ext
+    )
   }
 })
 
@@ -214,7 +218,10 @@ test_that("documents created from the templates have no creator", {
 
 test_that("an existing document keeps its created property", {
   path <- tempfile(fileext = ".docx")
-  doc <- read_docx(system.file(package = "officer", "doc_examples/example.docx"))
+  doc <- read_docx(system.file(
+    package = "officer",
+    "doc_examples/example.docx"
+  ))
   print(doc, target = path)
   expect_equal(core_props_of(path)["created", "value"], "2017-04-26T13:10:00Z")
 })
@@ -234,7 +241,11 @@ test_that("option officer_datetime gives the same core properties", {
   core_xml <- function() {
     path <- tempfile(fileext = ".docx")
     print(read_docx(), target = path)
-    readLines(file.path(unpack_folder(path, tempfile()), "docProps", "core.xml"))
+    readLines(file.path(
+      unpack_folder(path, tempfile()),
+      "docProps",
+      "core.xml"
+    ))
   }
   expect_identical(core_xml(), core_xml())
 })
@@ -256,7 +267,11 @@ test_that("option officer_datetime leaves lastModifiedBy empty", {
   for (ext in names(docs)) {
     path <- tempfile(fileext = paste0(".", ext))
     print(docs[[ext]], target = path)
-    expect_equal(core_props_of(path)["lastModifiedBy", "value"], "", label = ext)
+    expect_equal(
+      core_props_of(path)["lastModifiedBy", "value"],
+      "",
+      label = ext
+    )
   }
 
   # the name of an earlier user is not kept either
@@ -289,9 +304,15 @@ test_that("set xlsx properties", {
   expect_equal(properties$value[properties$tag %in% "coco"], "coucou")
 
   unpacked <- unpack_folder(path, tempfile())
-  rels <- paste(readLines(file.path(unpacked, "_rels", ".rels"), warn = FALSE), collapse = "")
+  rels <- paste(
+    readLines(file.path(unpacked, "_rels", ".rels"), warn = FALSE),
+    collapse = ""
+  )
   expect_match(rels, "docProps/custom.xml", fixed = TRUE)
-  ct <- paste(readLines(file.path(unpacked, "[Content_Types].xml"), warn = FALSE), collapse = "")
+  ct <- paste(
+    readLines(file.path(unpacked, "[Content_Types].xml"), warn = FALSE),
+    collapse = ""
+  )
   expect_match(ct, "/docProps/custom.xml", fixed = TRUE)
 })
 
@@ -299,13 +320,19 @@ test_that("templates carry no company and no last author", {
   docs <- new_docs()
   for (ext in names(docs)) {
     expect_equal(
-      doc_properties(docs[[ext]])$value[doc_properties(docs[[ext]])$tag == "lastModifiedBy"],
+      doc_properties(docs[[ext]])$value[
+        doc_properties(docs[[ext]])$tag == "lastModifiedBy"
+      ],
       "",
       label = ext
     )
     path <- tempfile(fileext = paste0(".", ext))
     print(docs[[ext]], target = path)
-    app <- xml2::read_xml(file.path(unpack_folder(path, tempfile()), "docProps", "app.xml"))
+    app <- xml2::read_xml(file.path(
+      unpack_folder(path, tempfile()),
+      "docProps",
+      "app.xml"
+    ))
     company <- xml2::xml_find_first(app, "//d1:Company", ns = xml2::xml_ns(app))
     expect_equal(xml2::xml_text(company), "", label = ext)
   }
@@ -323,8 +350,11 @@ test_that("the same code produces the same file", {
     },
     pptx = function(path) {
       doc <- add_slide(read_pptx(), "Title and Content", "Office Theme")
-      doc <- ph_with(doc, external_img(img, width = 1, height = 1),
-                     location = ph_location(left = 1, top = 1))
+      doc <- ph_with(
+        doc,
+        external_img(img, width = 1, height = 1),
+        location = ph_location(left = 1, top = 1)
+      )
       print(doc, target = path)
     },
     xlsx = function(path) {
@@ -333,12 +363,16 @@ test_that("the same code produces the same file", {
     }
   )
   for (ext in names(writers)) {
-    md5 <- vapply(c("UTC", "Pacific/Auckland"), function(tz) {
-      withr::local_timezone(tz)
-      path <- tempfile(fileext = paste0(".", ext))
-      writers[[ext]](path)
-      unname(tools::md5sum(path))
-    }, character(1))
+    md5 <- vapply(
+      c("UTC", "Pacific/Auckland"),
+      function(tz) {
+        withr::local_timezone(tz)
+        path <- tempfile(fileext = paste0(".", ext))
+        writers[[ext]](path)
+        unname(tools::md5sum(path))
+      },
+      character(1)
+    )
     expect_equal(md5[[1]], md5[[2]], label = ext)
   }
 })
@@ -360,7 +394,12 @@ test_that("zip entries do not depend on the dates of the files", {
     system.file(package = "officer", "template/template.docx"),
     tempfile()
   )
-  files <- list.files(dir, recursive = TRUE, all.files = TRUE, full.names = TRUE)
+  files <- list.files(
+    dir,
+    recursive = TRUE,
+    all.files = TRUE,
+    full.names = TRUE
+  )
   zip_with_file_date <- function(date) {
     Sys.setFileTime(files, as.POSIXct(date, tz = "UTC"))
     path <- pack_folder(dir, tempfile(fileext = ".docx"))

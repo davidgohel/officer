@@ -113,7 +113,10 @@ test_that("fpar css", {
 
 test_that("fp_mark formats the paragraph mark in Word and RTF", {
   # by default, nothing is written for the paragraph mark, even with fp_t
-  for (x in list(fpar("text"), fpar("text", fp_t = fp_text_lite(bold = TRUE)))) {
+  for (x in list(
+    fpar("text"),
+    fpar("text", fp_t = fp_text_lite(bold = TRUE))
+  )) {
     expect_false(grepl("<w:pPr>.*<w:rPr>.*</w:pPr>", to_wml(x)))
   }
   # fp_t is not used for the paragraph mark (a shading without color is fine)
@@ -137,10 +140,19 @@ test_that("fp_mark formats the paragraph mark in Word and RTF", {
   expect_false(grepl("\\v", to_rtf(fpar("a")), fixed = TRUE))
 
   # a shading of the paragraph mark is not used
-  expect_no_error(to_wml(fpar("a", fp_mark = fp_text_lite(shading.color = "yellow"))))
+  expect_no_error(to_wml(fpar(
+    "a",
+    fp_mark = fp_text_lite(shading.color = "yellow")
+  )))
   # the mark of a paragraph with a Word style
-  styled <- to_wml(fpar("a", fp_mark = fp_text_lite(bold = TRUE)), style_id = "Heading1")
-  expect_match(styled, "<w:pStyle w:val=\"Heading1\"/><w:rPr>.*</w:rPr></w:pPr>")
+  styled <- to_wml(
+    fpar("a", fp_mark = fp_text_lite(bold = TRUE)),
+    style_id = "Heading1"
+  )
+  expect_match(
+    styled,
+    "<w:pStyle w:val=\"Heading1\"/><w:rPr>.*</w:rPr></w:pPr>"
+  )
   # update() and checks
   x <- update(fpar("a"), fp_mark = fp_text_lite(hidden = TRUE))
   expect_true(x$fp_mark$hidden)

@@ -173,7 +173,12 @@ test_that("remove_slide() removes the notes of the slide", {
       pattern = "\\.xml$",
       full.names = TRUE
     )
-    vapply(files, function(f) xml_text(read_xml(f)), character(1), USE.NAMES = FALSE)
+    vapply(
+      files,
+      function(f) xml_text(read_xml(f)),
+      character(1),
+      USE.NAMES = FALSE
+    )
   }
   # relationships of the package whose target does not exist
   broken_rels <- function(unpack_dir) {
@@ -236,4 +241,3 @@ test_that("remove_slide() removes the notes of the slide", {
   expect_length(broken_rels(again$dir), 0L)
   expect_length(read_pptx(again$path), 3L)
 })
-

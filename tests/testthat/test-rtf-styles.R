@@ -142,7 +142,10 @@ test_that("rtf_add(block_toc(style)) emits a style-keyed TOC field", {
   target <- tempfile(fileext = ".rtf")
   print(doc, target = target)
   rtf <- paste(readLines(target, warn = FALSE), collapse = "\n")
-  expect_match(rtf, "\\\\fldinst TOC \\\\\\\\h \\\\\\\\z \\\\\\\\t \"heading 1\"")
+  expect_match(
+    rtf,
+    "\\\\fldinst TOC \\\\\\\\h \\\\\\\\z \\\\\\\\t \"heading 1\""
+  )
 })
 
 test_that("walk_based_on_chain terminates on a cycle", {

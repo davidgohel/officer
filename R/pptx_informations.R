@@ -105,8 +105,11 @@ layout_properties <- function(x, layout = NULL, master = NULL) {
   if (length(master) && !any(master %in% connus$master_name)) {
     stop_no_such_layout(master, unique(connus$master_name), "master")
   }
-  if (length(layout) && length(master) &&
-      !any(connus$name %in% layout & connus$master_name %in% master)) {
+  if (
+    length(layout) &&
+      length(master) &&
+      !any(connus$name %in% layout & connus$master_name %in% master)
+  ) {
     cli::cli_abort(c(
       "Layout {.val {layout}} is not in master {.val {master}}.",
       "i" = "It is in {.val {unique(connus$master_name[connus$name %in% layout])}}.",

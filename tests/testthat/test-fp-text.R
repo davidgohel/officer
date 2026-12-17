@@ -86,7 +86,7 @@ test_that("wml - bold italic underlined", {
 
 
 test_that("wml - font name", {
-  fontname = "Arial"
+  fontname <- "Arial"
   fp_ <- fp_text(font.family = fontname)
 
   xml_ <- format(fp_, type = "wml")
@@ -200,7 +200,7 @@ test_that("pml - bold italic underlined", {
 
 
 test_that("pml - font name", {
-  fontname = "Arial"
+  fontname <- "Arial"
   fp_ <- fp_text(font.family = fontname)
 
   xml_ <- format(fp_, type = "pml")
@@ -258,7 +258,10 @@ test_that("css", {
 test_that("hidden text", {
   hidden <- fp_text(hidden = TRUE)
   doc <- read_xml(wml_str(format(hidden, type = "wml")))
-  expect_false(inherits(xml_find_first(doc, "/w:document/w:rPr/w:vanish"), "xml_missing"))
+  expect_false(inherits(
+    xml_find_first(doc, "/w:document/w:rPr/w:vanish"),
+    "xml_missing"
+  ))
   # nothing is written when the text is not hidden
   for (fp in list(fp_text(), fp_text_lite(), update(hidden, hidden = FALSE))) {
     expect_false(grepl("vanish", format(fp, type = "wml"), fixed = TRUE))
@@ -278,6 +281,12 @@ test_that("hidden text", {
   fp <- fp_text(bold = TRUE, color = "red", hidden = TRUE)
   doc <- read_xml(wml_str(format(fp, type = "wml")))
   expect_true(wml_is_bold(doc))
-  expect_false(inherits(xml_find_first(doc, "/w:document/w:rPr/w:color"), "xml_missing"))
-  expect_error(fp_text(hidden = "yes"), "Expected `TRUE` or `FALSE` but got a string")
+  expect_false(inherits(
+    xml_find_first(doc, "/w:document/w:rPr/w:color"),
+    "xml_missing"
+  ))
+  expect_error(
+    fp_text(hidden = "yes"),
+    "Expected `TRUE` or `FALSE` but got a string"
+  )
 })

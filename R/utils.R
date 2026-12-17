@@ -257,9 +257,9 @@ set_row_span <- function(row_details) {
 
 
 #' @importFrom grDevices col2rgb rgb
-is.color = function(x) {
+is.color <- function(x) {
   # http://stackoverflow.com/a/13290832/3315962
-  out = vapply(
+  out <- vapply(
     x,
     function(x) {
       tryCatch(is.matrix(col2rgb(x)), error = function(e) FALSE)
@@ -269,7 +269,7 @@ is.color = function(x) {
 
   nout <- names(out)
   if (!is.null(nout) && anyNA(nout)) {
-    out[is.na(nout)] = FALSE
+    out[is.na(nout)] <- FALSE
   }
 
   out
@@ -396,7 +396,8 @@ df_rename <- function(df, old, new) {
 # message that says what was expected and not how to get it leaves the reader
 # to search the reference index for it.
 class_faiseur <- function(class) {
-  switch(class,
+  switch(
+    class,
     rdocx = "officer::read_docx",
     rpptx = "officer::read_pptx",
     rxlsx = "officer::read_xlsx",
@@ -407,7 +408,8 @@ class_faiseur <- function(class) {
 }
 
 class_maker <- function(class) {
-  switch(class,
+  switch(
+    class,
     block_list = "{.fn officer::block_list} makes one, from paragraphs.",
     page_size = "{.fn officer::page_size} makes one.",
     page_mar = "{.fn officer::page_mar} makes one.",
@@ -553,7 +555,11 @@ stop_if_not_color <- function(x, arg = NULL, call = parent.frame()) {
   if (is.null(x) || is.color(x)) {
     return(invisible(NULL))
   }
-  msg_arg <- ifelse(is.null(arg), "Incorrect input.", "Incorrect input for {.arg {arg}}")
+  msg_arg <- ifelse(
+    is.null(arg),
+    "Incorrect input.",
+    "Incorrect input for {.arg {arg}}"
+  )
   cli::cli_abort(
     c(
       msg_arg,
@@ -645,7 +651,10 @@ bookmark_start_or_stop <- function(node, name, call = parent.frame()) {
     return(found)
   }
   available <- setdiff(
-    xml_attr(xml_find_all(node, "/descendant::w:bookmarkStart[@w:name]"), "name"),
+    xml_attr(
+      xml_find_all(node, "/descendant::w:bookmarkStart[@w:name]"),
+      "name"
+    ),
     "_GoBack"
   )
   what_there_is <- if (length(available)) {
@@ -723,7 +732,12 @@ stop_if_not_in_slide_range <- function(
 }
 
 
-check_unit <- function(unit, choices, several.ok = FALSE, call = parent.frame()) {
+check_unit <- function(
+  unit,
+  choices,
+  several.ok = FALSE,
+  call = parent.frame()
+) {
   if (!several.ok && length(unit) != 1) {
     cli::cli_abort(
       c(
@@ -1046,7 +1060,10 @@ stop_not_a_document <- function(x, classes, arg = "x", call = parent.frame()) {
 
 # The same message in two places of docx_replace.R, saying what was not found
 # rather than what is wrong with the bookmark that was.
-stop_bookmark_not_in_one_paragraph <- function(bookmark, call = parent.frame()) {
+stop_bookmark_not_in_one_paragraph <- function(
+  bookmark,
+  call = parent.frame()
+) {
   cli::cli_abort(
     c(
       "Cannot use bookmark {.val {bookmark}} here.",
@@ -1062,7 +1079,12 @@ stop_bookmark_not_in_one_paragraph <- function(bookmark, call = parent.frame()) 
 # A layout or a master the presentation does not know. Says what it holds, so
 # that a misspelling is visible, and bounds the list: a template may carry
 # dozens of layouts.
-stop_no_such_layout <- function(x, connus, quoi = "layout", call = parent.frame()) {
+stop_no_such_layout <- function(
+  x,
+  connus,
+  quoi = "layout",
+  call = parent.frame()
+) {
   trop <- length(connus) > 12
   montre <- if (trop) connus[seq_len(12)] else connus
   cli::cli_abort(
@@ -1085,7 +1107,10 @@ stop_no_such_layout <- function(x, connus, quoi = "layout", call = parent.frame(
 # --reference-doc for docx, pptx and odt only, and a LaTeX output takes its
 # styling from a template. Said in one place because two reach it: the branch
 # that detects the format, and an explicit format argument.
-stop_no_reference_for_latex <- function(format = "latex", call = parent.frame()) {
+stop_no_reference_for_latex <- function(
+  format = "latex",
+  call = parent.frame()
+) {
   cli::cli_abort(
     c(
       "No reference document for a {format} output.",

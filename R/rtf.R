@@ -33,7 +33,10 @@ to_rtf.fpar <- function(x, ...) {
   rtf_chunks <- do.call(paste0, rtf_chunks)
   # the paragraph mark takes the text properties in effect at \\par
   if (!is.null(x$fp_mark)) {
-    rtf_chunks <- paste0(rtf_chunks, rpr_rtf(paragraph_mark_properties(x$fp_mark)))
+    rtf_chunks <- paste0(
+      rtf_chunks,
+      rpr_rtf(paragraph_mark_properties(x$fp_mark))
+    )
   }
   style_index <- attr(x, "rtf_style_index")
   if (!is.null(style_index)) {
@@ -147,7 +150,11 @@ rtf_image_blip <- function(path) {
     )
     kind <- "\\pngblip"
     png_path <- tempfile(fileext = ".png")
-    magick::image_write(magick::image_read(path), path = png_path, format = "png")
+    magick::image_write(
+      magick::image_read(path),
+      path = png_path,
+      format = "png"
+    )
     path <- png_path
   }
   # https://stat.ethz.ch/pipermail/r-help/2017-September/449253.html

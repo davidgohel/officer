@@ -166,7 +166,7 @@ write_core_properties <- function(core_matrix, package_dir) {
     paste0(properties, collapse = ""),
     "</cp:coreProperties>"
   )
-  props_dir = file.path(package_dir, "docProps")
+  props_dir <- file.path(package_dir, "docProps")
   dir.create(props_dir, recursive = TRUE, showWarnings = FALSE)
   filename <- file.path(props_dir, "core.xml")
   writeLines(enc2utf8(xml_), filename, useBytes = TRUE)

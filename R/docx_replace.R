@@ -327,7 +327,11 @@ body_replace_all_text <- function(
 # docx_show_chunk() is documented as the way to see that -- "most useful when
 # trying to troubleshoot search-and-replace functionality" -- and the warning
 # never named it.
-warn_nothing_replaced <- function(old_value, only_at_cursor, call = parent.frame()) {
+warn_nothing_replaced <- function(
+  old_value,
+  only_at_cursor,
+  call = parent.frame()
+) {
   cli::cli_warn(
     c(
       "!" = "Found no instance of {.val {old_value}} {if (only_at_cursor) 'at the cursor' else 'in the document'}.",

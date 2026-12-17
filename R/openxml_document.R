@@ -5,7 +5,7 @@ openxml_document <- R6Class(
   "openxml_document",
   public = list(
     initialize = function(dir) {
-      private$reldir = dir
+      private$reldir <- dir
       private$rels_doc <- relationship$new()
     },
 

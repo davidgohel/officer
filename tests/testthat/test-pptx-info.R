@@ -210,7 +210,11 @@ test_that("plot layout properties (part 1)", {
   # issue #604: each text is drawn on its own placeholder
   x <- read_pptx(test_path("docs_dir/test-content-order.pptx"))
   props <- layout_properties(x, "Many Contents", "Office Theme")
-  drawn <- layout_plot_calls(x, layout = "Many Contents", master = "Office Theme")
+  drawn <- layout_plot_calls(
+    x,
+    layout = "Many Contents",
+    master = "Office Theme"
+  )
   expect_equal(drawn$labels[[1]]$labels, props$ph_label)
   expect_equal(drawn$labels[[1]]$x, props$offx + props$cx / 2)
   expect_equal(drawn$labels[[1]]$y, -(props$offy + props$cy / 2))

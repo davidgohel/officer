@@ -86,7 +86,7 @@ read_pptx <- function(path = NULL) {
   obj$rel <- relationship$new()
   obj$rel$feed_from_xml(file.path(package_dir, "_rels", ".rels"))
 
-  obj$cursor = obj$slide$length()
+  obj$cursor <- obj$slide$length()
   obj$layout_default <- list(layout = NA, master = NA)
 
   class(obj) <- "rpptx"

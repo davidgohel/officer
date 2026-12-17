@@ -142,12 +142,18 @@ test_that("Excel: equations are written in a text box", {
   sp <- xml2::xml_find_all(doc, "//xdr:oneCellAnchor/xdr:sp", xlsx_ns)
   expect_length(sp, 1)
   expect_identical(
-    xml2::xml_attr(xml2::xml_find_first(sp, ".//xdr:cNvSpPr", xlsx_ns), "txBox"),
+    xml2::xml_attr(
+      xml2::xml_find_first(sp, ".//xdr:cNvSpPr", xlsx_ns),
+      "txBox"
+    ),
     "1"
   )
   # paragraphs with their properties: Excel empties a paragraph without them
   expect_length(xml2::xml_find_all(sp, ".//a:p/a:pPr", xlsx_ns), 2)
-  expect_length(xml2::xml_find_all(sp, ".//a14:m/m:oMathPara/m:oMath", xlsx_ns), 1)
+  expect_length(
+    xml2::xml_find_all(sp, ".//a14:m/m:oMathPara/m:oMath", xlsx_ns),
+    1
+  )
   expect_length(xml2::xml_find_all(sp, ".//a14:m/m:oMath", xlsx_ns), 1)
   ext <- xml2::xml_find_first(doc, "//xdr:oneCellAnchor/xdr:ext", xlsx_ns)
   expect_identical(xml2::xml_attr(ext, "cx"), "2743200")
@@ -175,7 +181,11 @@ test_that("Excel: the text box of an equation gets the size of the equation", {
 test_that("Excel: text boxes only contain paragraphs, cells no equations", {
   x <- read_xlsx()
   expect_error(
-    sheet_add_drawing(x, value = block_list(fpar("a"), block_toc()), sheet = "Feuil1"),
+    sheet_add_drawing(
+      x,
+      value = block_list(fpar("a"), block_toc()),
+      sheet = "Feuil1"
+    ),
     "paragraphs made with"
   )
   expect_error(
@@ -187,10 +197,17 @@ test_that("Excel: text boxes only contain paragraphs, cells no equations", {
 test_that("HTML: equations are written by KaTeX", {
   html <- to_html(fpar("Euler: ", run_equation("x^2")))
   # the size of the text: KaTeX draws at 1.21 em without this style
-  expect_match(html, "<span class=\"katex\" style=\"font-size:1em;\">", fixed = TRUE)
+  expect_match(
+    html,
+    "<span class=\"katex\" style=\"font-size:1em;\">",
+    fixed = TRUE
+  )
   expect_no_match(html, "katex-display", fixed = TRUE)
   # alone in its paragraph: display style, with the alignment of the paragraph
-  html <- to_html(fpar(run_equation("x^2"), fp_p = fp_par(text.align = "right")))
+  html <- to_html(fpar(
+    run_equation("x^2"),
+    fp_p = fp_par(text.align = "right")
+  ))
   expect_match(html, "text-align:right", fixed = TRUE)
   expect_match(
     html,
@@ -210,7 +227,10 @@ test_that("HTML: equations are written by KaTeX", {
 test_that("RTF: equations are images on the baseline of the text", {
   skip_if_not(officer:::can_draw_equations())
   tex <- "\\frac{a}{b}"
-  rtf <- to_rtf(fpar("eq: ", run_equation(tex, prop = fp_text_lite(font.size = 12))))
+  rtf <- to_rtf(fpar(
+    "eq: ",
+    run_equation(tex, prop = fp_text_lite(font.size = 12))
+  ))
   s <- equatags::equation_size(tex, size = 12)
   pict <- sprintf(
     "{\\dn%.0f {\\pict\\pngblip\\picwgoal%.0f\\pichgoal%.0f ",
@@ -227,7 +247,10 @@ test_that("RTF: equations are images on the baseline of the text", {
 
 test_that("RTF: equations are LaTeX text when they can not be drawn", {
   local_mocked_bindings(can_draw_equations = function() FALSE)
-  expect_warning(rtf <- to_rtf(fpar(run_equation("\\frac{a}{b}"))), "LaTeX text")
+  expect_warning(
+    rtf <- to_rtf(fpar(run_equation("\\frac{a}{b}"))),
+    "LaTeX text"
+  )
   # written as text, so escaped as text: the backslashes and braces of LaTeX
   # are the syntax of RTF too. Unescaped, `\frac` is read as an unknown
   # control word and the braces as groups, and the formula renders as "ab".

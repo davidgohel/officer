@@ -74,7 +74,10 @@ check_spread_border <- function(obj, value, dest, call = parent.frame()) {
 
 check_set_integer <- function(obj, value, call = parent.frame()) {
   varname <- as.character(substitute(value))
-  if (is_na_scalar(value) || (is.numeric(value) && length(value) == 1 && value >= 0)) {
+  if (
+    is_na_scalar(value) ||
+      (is.numeric(value) && length(value) == 1 && value >= 0)
+  ) {
     obj[[varname]] <- as.integer(value)
   } else {
     stop_not_positive_scalar(varname, value, "integer", call = call)
@@ -84,7 +87,10 @@ check_set_integer <- function(obj, value, call = parent.frame()) {
 
 check_set_numeric <- function(obj, value, call = parent.frame()) {
   varname <- as.character(substitute(value))
-  if (is_na_scalar(value) || (is.numeric(value) && length(value) == 1 && value >= 0)) {
+  if (
+    is_na_scalar(value) ||
+      (is.numeric(value) && length(value) == 1 && value >= 0)
+  ) {
     obj[[varname]] <- as.double(value)
   } else {
     stop_not_positive_scalar(varname, value, "numeric", call = call)
@@ -160,7 +166,8 @@ check_set_class <- function(obj, value, cl, call = parent.frame()) {
 # sp_lineend() for a line end. A class with no maker of its own falls back to
 # naming nothing, which is still better than the bare sentence.
 stop_not_this_class <- function(varname, value, cl, call = parent.frame()) {
-  maker <- switch(cl,
+  maker <- switch(
+    cl,
     fp_border = "{.fn officer::fp_border} makes one.",
     fp_tabs = "{.fn officer::fp_tabs} makes one, from {.fn officer::fp_tab} values.",
     sp_lineend = "{.fn officer::sp_lineend} makes one.",
@@ -219,7 +226,12 @@ stop_not_a_string <- function(varname, value, call = parent.frame()) {
   )
 }
 
-stop_not_positive_scalar <- function(varname, value, kind, call = parent.frame()) {
+stop_not_positive_scalar <- function(
+  varname,
+  value,
+  kind,
+  call = parent.frame()
+) {
   reason <- if (is.numeric(value) && length(value) == 1) {
     "{.arg {varname}} is {.val {value}}, and it must be 0 or more."
   } else if (is.numeric(value)) {

@@ -275,19 +275,24 @@ equation_textbox_size <- function(value) {
   }
   sizes <- mapply(
     function(chunks, fp_p) {
-      s <- do.call(rbind, lapply(chunks, function(chk) {
-        font_size <- if (is.null(chk$pr) || is.na(chk$pr$font.size)) {
-          11
-        } else {
-          chk$pr$font.size
-        }
-        equatags::equation_size(chk$value, size = font_size, display = TRUE)
-      }))
+      s <- do.call(
+        rbind,
+        lapply(chunks, function(chk) {
+          font_size <- if (is.null(chk$pr) || is.na(chk$pr$font.size)) {
+            11
+          } else {
+            chk$pr$font.size
+          }
+          equatags::equation_size(chk$value, size = font_size, display = TRUE)
+        })
+      )
       pad <- function(p) if (is.na(p)) 0 else p / 72
       c(
         width = sum(s$width) + pad(fp_p$padding.left) + pad(fp_p$padding.right),
-        height = max(s$height + s$depth) * 1.2 +
-          pad(fp_p$padding.top) + pad(fp_p$padding.bottom)
+        height = max(s$height + s$depth) *
+          1.2 +
+          pad(fp_p$padding.top) +
+          pad(fp_p$padding.bottom)
       )
     },
     pars,

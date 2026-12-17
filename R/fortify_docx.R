@@ -538,7 +538,7 @@ docx_runs_information <- function(run_nodes) {
   sz <- xml_attr(xml_child(run_nodes, "w:rPr/w:sz"), "val")
   sz <- as.integer(sz)
 
-  sz_cs = xml_attr(xml_child(run_nodes, "w:rPr/w:szCs"), "val")
+  sz_cs <- xml_attr(xml_child(run_nodes, "w:rPr/w:szCs"), "val")
   sz_cs <- as.integer(sz_cs)
 
   color <- xml_attr(xml_child(run_nodes, "w:rPr/w:color"), "val")

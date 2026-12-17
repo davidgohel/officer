@@ -8,13 +8,19 @@ rich_docx <- function() {
   img <- file.path(R.home("doc"), "html", "logo.jpg")
   doc <- read_docx()
   doc <- body_add_img(doc, img, width = 1, height = 1)
-  doc <- body_add_fpar(doc, fpar(
-    hyperlink_ftext(href = "https://example.org", text = "a link"),
-    run_bookmark("bkm", ftext("bookmarked")),
-    run_comment(cmt = block_list(fpar("comment")), run = ftext("commented"))
-  ))
+  doc <- body_add_fpar(
+    doc,
+    fpar(
+      hyperlink_ftext(href = "https://example.org", text = "a link"),
+      run_bookmark("bkm", ftext("bookmarked")),
+      run_comment(cmt = block_list(fpar("comment")), run = ftext("commented"))
+    )
+  )
   doc <- body_add_par(doc, "titre", style = "heading 1")
-  doc <- body_add_docx(doc, system.file("doc_examples", "example.docx", package = "officer"))
+  doc <- body_add_docx(
+    doc,
+    system.file("doc_examples", "example.docx", package = "officer")
+  )
   doc
 }
 
@@ -35,8 +41,18 @@ test_that("/descendant:: queries select the nodes of // queries", {
   )
   same_nodes(body, "//w:altChunk[@r:id]", "/descendant::w:altChunk[@r:id]", ns)
   same_nodes(body, "//a:blip[@r:embed]", "/descendant::a:blip[@r:embed]", ns)
-  same_nodes(body, "//w:hyperlink[@r:id]", "/descendant::w:hyperlink[@r:id]", ns)
-  same_nodes(body, "//w:bookmarkStart[@w:name]", "/descendant::w:bookmarkStart[@w:name]", ns)
+  same_nodes(
+    body,
+    "//w:hyperlink[@r:id]",
+    "/descendant::w:hyperlink[@r:id]",
+    ns
+  )
+  same_nodes(
+    body,
+    "//w:bookmarkStart[@w:name]",
+    "/descendant::w:bookmarkStart[@w:name]",
+    ns
+  )
   same_nodes(
     body,
     "//w:bookmarkStart[@w:name='bkm']/following-sibling::w:r",
@@ -76,7 +92,10 @@ test_that("documents with images, links, bookmarks and imported content are writ
   chunk <- xml2::xml_find_all(body, "/descendant::w:altChunk[@r:id]", ns)
   expect_length(chunk, 1)
   expect_match(xml2::xml_attr(chunk, "id"), "^rId[0-9]+$")
-  expect_gt(length(xml2::xml_find_all(body, "/descendant::w:hyperlink[@r:id]")), 0)
+  expect_gt(
+    length(xml2::xml_find_all(body, "/descendant::w:hyperlink[@r:id]")),
+    0
+  )
   expect_identical(nrow(docx_comments(x)), 1L)
   expect_true("bkm" %in% docx_bookmarks(x))
 })

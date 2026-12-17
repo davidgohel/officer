@@ -52,7 +52,10 @@ body_add_img <- function(
   file_type <- gsub("(.*)(\\.[a-zA-Z0-9]+)$", "\\2", src)
 
   if (file_type %in% ".svg") {
-    rlang::check_installed("rsvg", reason = "to turn an SVG file into a raster.")
+    rlang::check_installed(
+      "rsvg",
+      reason = "to turn an SVG file into a raster."
+    )
 
     file <- tempfile(fileext = ".png")
     rsvg::rsvg_png(src, file = file)
@@ -1189,7 +1192,10 @@ body_add.external_img <- function(x, value, style = "Normal", ...) {
   file_type <- gsub("(.*)(\\.[a-zA-Z0-9]+)$", "\\2", value)
 
   if (file_type %in% ".svg") {
-    rlang::check_installed("rsvg", reason = "to turn an SVG file into a raster.")
+    rlang::check_installed(
+      "rsvg",
+      reason = "to turn an SVG file into a raster."
+    )
 
     file <- tempfile(fileext = ".png")
     rsvg::rsvg_png(src, file = file)

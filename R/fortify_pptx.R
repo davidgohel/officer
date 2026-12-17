@@ -155,7 +155,7 @@ media_extract <- function(x, path, target) {
 #' @export
 pptx_summary <- function(x, preserve = FALSE) {
   if (is.character(x)) {
-    x = read_pptx(x)
+    x <- read_pptx(x)
   }
   # Seeded with the same empty frame the loop posts for a slide without
   # content, so that a presentation with no slide at all answers with those
@@ -171,7 +171,7 @@ pptx_summary <- function(x, preserve = FALSE) {
   )
   for (i in seq_len(length(x))) {
     slide <- x$slide$get_slide(i)
-    str = as_xpath_content_sel("p:cSld/p:spTree/")
+    str <- as_xpath_content_sel("p:cSld/p:spTree/")
     nodes <- xml_find_all(slide$get(), str)
 
     if (length(nodes) < 1) {

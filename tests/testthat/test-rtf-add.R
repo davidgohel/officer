@@ -160,4 +160,3 @@ test_that("rtf_add() warns about arguments it does not use", {
   # the argument is ignored, the paragraph is still added at the end
   expect_length(doc$content, 1)
 })
-

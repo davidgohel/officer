@@ -38,7 +38,10 @@ image_dims_from_header <- function(path) {
       v <- uint(rev(bytes))
       if (v >= 2^31) v - 2^32 else v
     }
-    return(c(width = abs(int32(header[19:22])), height = abs(int32(header[23:26]))))
+    return(c(
+      width = abs(int32(header[19:22])),
+      height = abs(int32(header[23:26]))
+    ))
   }
   NULL
 }

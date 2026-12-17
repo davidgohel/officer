@@ -289,7 +289,7 @@ sp_line <- function(
 #' @param ... further arguments - not used
 #' @rdname sp_line
 #' @export
-print.sp_line = function(x, ...) {
+print.sp_line <- function(x, ...) {
   out <- data.frame(
     color = x$color,
     lwd = x$lwd,
@@ -432,7 +432,7 @@ sp_lineend <- function(type = "none", width = "med", length = "med") {
 #' @param ... further arguments - not used
 #' @rdname sp_lineend
 #' @export
-print.sp_lineend = function(x, ...) {
+print.sp_lineend <- function(x, ...) {
   out <- data.frame(
     type = x$type,
     width = x$width,

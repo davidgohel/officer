@@ -58,7 +58,13 @@ stop_no_shape <- function(quoi, cherche, dispo, call = parent.frame()) {
   )
 }
 
-stop_no_shape_at_id <- function(quoi, cherche, id, combien, call = parent.frame()) {
+stop_no_shape_at_id <- function(
+  quoi,
+  cherche,
+  id,
+  combien,
+  call = parent.frame()
+) {
   cli::cli_abort(
     c(
       "Cannot find a shape with this {quoi} and this {.arg id}.",

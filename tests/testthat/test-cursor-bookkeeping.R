@@ -34,11 +34,19 @@ test_that("the names of the cursor follow a block inserted in the middle", {
   doc <- body_add_par(doc, "C")
 
   doc <- cursor_begin(doc)
-  doc <- expect_cursor_in_order(body_add_par(doc, "after the first", pos = "after"))
+  doc <- expect_cursor_in_order(body_add_par(
+    doc,
+    "after the first",
+    pos = "after"
+  ))
   expect_identical(body_names(doc)[1:3], c("p", "p", "tbl"))
 
   doc <- cursor_end(doc)
-  doc <- expect_cursor_in_order(body_add_table(doc, head(iris, 1), pos = "before"))
+  doc <- expect_cursor_in_order(body_add_table(
+    doc,
+    head(iris, 1),
+    pos = "before"
+  ))
 })
 
 test_that("a block inserted before the first one is first", {
@@ -46,7 +54,11 @@ test_that("a block inserted before the first one is first", {
   doc <- body_add_par(doc, "A")
   doc <- body_add_table(doc, head(iris, 2))
   doc <- cursor_begin(doc)
-  doc <- expect_cursor_in_order(body_add_table(doc, head(iris, 1), pos = "before"))
+  doc <- expect_cursor_in_order(body_add_table(
+    doc,
+    head(iris, 1),
+    pos = "before"
+  ))
   expect_identical(body_names(doc), c("tbl", "p", "tbl", "sectPr"))
   # the cursor names the block inserted
   expect_identical(

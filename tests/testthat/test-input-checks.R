@@ -15,7 +15,10 @@ test_that("a wrong class names the argument, both classes and the function", {
   doc <- read_docx()
 
   expect_error(body_add_blocks(doc, 3), "Incorrect input for `blocks`")
-  expect_error(body_add_blocks(doc, 3), "Expected <block_list> but got <numeric>")
+  expect_error(
+    body_add_blocks(doc, 3),
+    "Expected <block_list> but got <numeric>"
+  )
 
   err <- expect_error(body_add_blocks(doc, 3))
   expect_match(deparse(err$call)[1], "body_add_blocks", fixed = TRUE)
@@ -111,7 +114,11 @@ test_that("a missing package is reported once, not three times", {
   # moment a bare requireNamespace() is added.
   skip_if_not(dir.exists(test_path("../../R")), "sources not available")
 
-  sources <- list.files(test_path("../../R"), pattern = "[.]R$", full.names = TRUE)
+  sources <- list.files(
+    test_path("../../R"),
+    pattern = "[.]R$",
+    full.names = TRUE
+  )
   lines <- unlist(lapply(sources, readLines, warn = FALSE))
   lines <- lines[!grepl("^\\s*#", lines)]
   loud <- grep("requireNamespace\\(", lines, value = TRUE)
@@ -244,10 +251,15 @@ test_that("a single overlap between hide and show is refused", {
   # show = 1 gave TRUE. The function's own message says the indexes must be
   # mutually exclusive, so the check contradicted it.
   x <- read_pptx()
-  for (i in 1:3) x <- add_slide(x, "Title and Content", "Office Theme")
+  for (i in 1:3) {
+    x <- add_slide(x, "Title and Content", "Office Theme")
+  }
 
   expect_error(slide_visible(x, hide = 1, show = 1), "Overlap between indexes")
-  expect_error(slide_visible(x, hide = c(1, 2), show = 2), "Overlap between indexes")
+  expect_error(
+    slide_visible(x, hide = c(1, 2), show = 2),
+    "Overlap between indexes"
+  )
 
   # Disjoint indexes still pass, which is what the check is there to allow.
   expect_equal(
@@ -335,7 +347,11 @@ test_that("both check families answer the same way for the same mistake", {
 
 test_that("a refused value is shown, and the function called is named", {
   e <- expect_error(fp_text(color = "bleu ciel"), class = "rlang_error")
-  expect_match(cli::ansi_strip(conditionMessage(e)), '"bleu ciel"', fixed = TRUE)
+  expect_match(
+    cli::ansi_strip(conditionMessage(e)),
+    '"bleu ciel"',
+    fixed = TRUE
+  )
   # `call. = FALSE` used to drop this, so the reader saw "color must be a
   # valid color." with no way of knowing which call had raised it.
   expect_equal(deparse(e$call)[1], 'fp_text(color = "bleu ciel")')
@@ -420,7 +436,9 @@ test_that("no warning is raised with bare warning()", {
   # can name the call. The 7 bare warning() calls that were left said the
   # least of any message in the package: no value, no way out, no caller.
   fichiers <- list.files(
-    test_path("..", "..", "R"), pattern = "[.]R$", full.names = TRUE
+    test_path("..", "..", "R"),
+    pattern = "[.]R$",
+    full.names = TRUE
   )
   skip_if_not(length(fichiers) > 0, "sources not beside the tests")
   nus <- unlist(lapply(fichiers, function(f) {
@@ -496,7 +514,11 @@ test_that("fp_par() checks keep_with_next and tabs, as update() does", {
   # WITHOUT <w:keepNext/> -- the opposite of what was asked, silently.
   expect_error(fp_par(keep_with_next = "oui"), "Expected `TRUE` or `FALSE`")
   expect_error(fp_par(keep_with_next = 1), "Expected `TRUE` or `FALSE`")
-  expect_match(to_wml(fp_par(keep_with_next = TRUE)), "<w:keepNext/>", fixed = TRUE)
+  expect_match(
+    to_wml(fp_par(keep_with_next = TRUE)),
+    "<w:keepNext/>",
+    fixed = TRUE
+  )
 
   # tabs was not checked either, and the error only came at writing time:
   # "no applicable method for 'to_wml' applied to an object of class
@@ -582,7 +604,8 @@ test_that("prop_section() names the function that makes each of its parts", {
     section_columns = "officer::section_columns"
   )
   for (arg in names(attendus)) {
-    e <- tryCatch(do.call(prop_section, setNames(list("du texte"), arg)),
+    e <- tryCatch(
+      do.call(prop_section, setNames(list("du texte"), arg)),
       error = function(e) e
     )
     expect_match(conditionMessage(e), attendus[[arg]], fixed = TRUE)
@@ -608,7 +631,10 @@ test_that("external_img() says which file is missing, whatever it was given", {
   # own file.exists(), which had the same flaw when it was first written.
   for (v in list(42, NULL, list("a"), NA)) {
     expect_error(external_img(v), "Expected a file name, or a relationship id")
-    expect_error(floating_external_img(v), "Expected a file name, or a relationship id")
+    expect_error(
+      floating_external_img(v),
+      "Expected a file name, or a relationship id"
+    )
   }
   expect_error(external_img("pas-la.png"), "No such file")
   expect_error(external_img(c("a.png", "b.png")), "'a.png' and 'b.png'")
@@ -667,7 +693,10 @@ test_that("the Word hint is not given where it cannot apply", {
   # A folder that does not exist has nothing to do with an open document, and
   # a hint that cannot apply makes the reader doubt the rest.
   e <- tryCatch(
-    print(read_docx(), target = file.path(tempdir(), "pas-la-du-tout", "x.docx")),
+    print(
+      read_docx(),
+      target = file.path(tempdir(), "pas-la-du-tout", "x.docx")
+    ),
     error = function(e) e
   )
   expect_match(conditionMessage(e), "does not exist")
@@ -682,7 +711,9 @@ test_that("a bookmark the cursor cannot be set on explains why", {
   # moving the bookmarkEnd into the next paragraph, which is what Word writes
   # for a selection spanning two.
   doc <- read_docx()
-  for (i in 1:3) doc <- body_add_par(doc, paste("P", i), style = "Normal")
+  for (i in 1:3) {
+    doc <- body_add_par(doc, paste("P", i), style = "Normal")
+  }
   doc <- cursor_reach_index(doc, 1)
   doc <- body_bookmark(doc, "sur_deux")
 
@@ -692,7 +723,10 @@ test_that("a bookmark the cursor cannot be set on explains why", {
   xml2::xml_remove(fin)
 
   e <- tryCatch(cursor_bookmark(doc, "sur_deux"), error = function(e) e)
-  expect_match(conditionMessage(e), "starts in one paragraph and ends in another")
+  expect_match(
+    conditionMessage(e),
+    "starts in one paragraph and ends in another"
+  )
   expect_match(conditionMessage(e), "body_replace_text_at_bkm", fixed = TRUE)
 
   # A bookmark that is simply absent is answered elsewhere, and already names
@@ -704,7 +738,9 @@ test_that("a bookmark the cursor cannot be set on explains why", {
 
 test_that("an index out of range shows the range", {
   doc <- read_docx()
-  for (i in 1:3) doc <- body_add_par(doc, paste("P", i), style = "Normal")
+  for (i in 1:3) {
+    doc <- body_add_par(doc, paste("P", i), style = "Normal")
+  }
 
   expect_error(cursor_reach_index(doc, 99), "An index runs from 1 to 3")
   expect_error(cursor_reach_index(doc, 0), "the document holds 3 elements")
@@ -724,15 +760,24 @@ test_that("an unknown RTF style lists the styles the document holds", {
   # holding the list itself, in x$styles$style_id. rtf_set_paragraph_style(),
   # a few hundred lines below in the same file, did list them: same problem,
   # two answers.
-  doc <- rtf_set_paragraph_style(rtf_doc(), style_id = "titre", style_name = "Titre")
+  doc <- rtf_set_paragraph_style(
+    rtf_doc(),
+    style_id = "titre",
+    style_name = "Titre"
+  )
 
-  e <- tryCatch(rtf_add(doc, fpar("x"), style = "pas_la"), error = function(e) e)
+  e <- tryCatch(rtf_add(doc, fpar("x"), style = "pas_la"), error = function(e) {
+    e
+  })
   expect_match(conditionMessage(e), "Cannot find style")
   expect_match(conditionMessage(e), "titre")
   expect_match(conditionMessage(e), "Normal")
 
   expect_error(rtf_add(doc, fpar("x"), style = 42), "but got a number")
-  expect_error(rtf_add(doc, fpar("x"), style = c("titre", "Normal")), "holds 2 values")
+  expect_error(
+    rtf_add(doc, fpar("x"), style = c("titre", "Normal")),
+    "holds 2 values"
+  )
   expect_error(rtf_add(doc, fpar("x"), style = "titre"), NA)
 })
 
@@ -829,7 +874,10 @@ test_that("the round trip holds for the empty string", {
   expect_equal(as_base64(""), "")
   expect_equal(from_base64(""), "")
   expect_equal(from_base64(as_base64("")), "")
-  expect_equal(from_base64(as_base64(c("hello", NA, "world"))), c("hello", NA, "world"))
+  expect_equal(
+    from_base64(as_base64(c("hello", NA, "world"))),
+    c("hello", NA, "world")
+  )
   expect_equal(from_base64(as_base64(c("", "a", NA))), c("", "a", NA))
 })
 
@@ -875,10 +923,13 @@ test_that("an id that names no shape says the range, and NULL says so", {
   expect_error(ph_remove(x, type = "title", id = NULL), "is `NULL`")
   expect_error(ph_remove(x, ph_label = "Title 1", id = 5), "and this `id`")
   # The space that was missing: "label 'Title 1'and with id 5".
-  expect_false(grepl("'and", tryCatch(
-    ph_remove(x, ph_label = "Title 1", id = 5),
-    error = function(e) conditionMessage(e)
-  )))
+  expect_false(grepl(
+    "'and",
+    tryCatch(
+      ph_remove(x, ph_label = "Title 1", id = 5),
+      error = function(e) conditionMessage(e)
+    )
+  ))
 })
 
 test_that("a ph_location passed as a type names the function that takes one", {
@@ -904,8 +955,14 @@ test_that("an unknown style lists what the document holds, and bounds the list",
   # gave neither. A corporate template can hold hundreds of styles, so the
   # list is bounded, as the base64 message taught.
   d <- read_docx()
-  expect_error(change_styles(d, mapstyles = list("Normal" = "PasLa")), 'Unknown style: "PasLa"')
-  expect_error(change_styles(d, mapstyles = list("Normal" = "PasLa")), "styles_info")
+  expect_error(
+    change_styles(d, mapstyles = list("Normal" = "PasLa")),
+    'Unknown style: "PasLa"'
+  )
+  expect_error(
+    change_styles(d, mapstyles = list("Normal" = "PasLa")),
+    "styles_info"
+  )
   expect_error(
     change_styles(d, mapstyles = list("Normal" = c("PasLa", "NonPlus"))),
     "Unknown styles:"
@@ -915,7 +972,10 @@ test_that("an unknown style lists what the document holds, and bounds the list",
     "Unknown style:"
   )
   # get_style_id() names the type it looked in.
-  expect_error(body_add_fpar(d, fpar("x"), style = "PasLa"), "Unknown paragraph style:")
+  expect_error(
+    body_add_fpar(d, fpar("x"), style = "PasLa"),
+    "Unknown paragraph style:"
+  )
 
   # The message says how many there are rather than naming them all.
   e <- tryCatch(
@@ -963,7 +1023,10 @@ test_that("a format with no reference document says so, latex included", {
   # included. Measured 2026-12-16.
   skip_if_not_installed("rmarkdown")
   expect_error(get_reference_value("latex"), "No reference document")
-  expect_error(get_reference_value("latex"), "takes its styling from a template")
+  expect_error(
+    get_reference_value("latex"),
+    "takes its styling from a template"
+  )
   expect_error(get_reference_value(c("a", "b")), "holds 2 values")
 })
 
@@ -1042,7 +1105,10 @@ test_that("get_reference_value() refuses a LaTeX output where it detects it", {
   # whereas removing the branch would answer "Cannot tell which format is being
   # rendered", which is false.
   knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")
-  expect_error(get_reference_value(), "No reference document for a latex output")
+  expect_error(
+    get_reference_value(),
+    "No reference document for a latex output"
+  )
   expect_error(get_reference_value(), "template")
 
   knitr::opts_knit$set(rmarkdown.pandoc.to = "beamer")
@@ -1052,9 +1118,16 @@ test_that("get_reference_value() refuses a LaTeX output where it detects it", {
   # LaTeX nor a reference-doc format gets the generic one -- it used to be told
   # about LaTeX templates, which say nothing about an .odt.
   knitr::opts_knit$set(rmarkdown.pandoc.to = NULL)
-  expect_error(get_reference_value("pdf"), "No reference document for a pdf output")
-  expect_error(get_reference_value("odt"), "No reference document for this format")
-  expect_false(grepl("LaTeX|template",
+  expect_error(
+    get_reference_value("pdf"),
+    "No reference document for a pdf output"
+  )
+  expect_error(
+    get_reference_value("odt"),
+    "No reference document for this format"
+  )
+  expect_false(grepl(
+    "LaTeX|template",
     cli::ansi_strip(conditionMessage(
       expect_error(get_reference_value("odt"))
     ))
@@ -1102,7 +1175,8 @@ test_that("pptx_summary() always answers with a data.frame", {
   # And content still comes through.
   avec <- ph_with(
     add_slide(read_pptx(), "Title and Content", "Office Theme"),
-    "du texte", ph_location_type("body")
+    "du texte",
+    ph_location_type("body")
   )
   expect_gt(nrow(pptx_summary(avec)), 0)
 })
@@ -1121,7 +1195,8 @@ test_that("as.matrix.rpptx() reaches its own message", {
   # A presentation that holds a table still yields its matrix.
   avec_tbl <- ph_with(
     add_slide(read_pptx(), "Title and Content", "Office Theme"),
-    data.frame(a = 1:2, b = c("x", "y")), ph_location_type("body")
+    data.frame(a = 1:2, b = c("x", "y")),
+    ph_location_type("body")
   )
   m <- as.matrix(avec_tbl)
   expect_true(is.matrix(m))
@@ -1153,12 +1228,73 @@ test_that("rbind_match_columns() keeps the columns when nothing has rows", {
 # nothing is left broken for the tests that follow.
 un_png_minuscule <- function() {
   octets <- as.raw(c(
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
-    0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-    0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4, 0x89, 0x00, 0x00, 0x00,
-    0x0a, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00,
-    0x05, 0x00, 0x01, 0x0d, 0x0a, 0x2d, 0xb4, 0x00, 0x00, 0x00, 0x00, 0x49,
-    0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82
+    0x89,
+    0x50,
+    0x4e,
+    0x47,
+    0x0d,
+    0x0a,
+    0x1a,
+    0x0a,
+    0x00,
+    0x00,
+    0x00,
+    0x0d,
+    0x49,
+    0x48,
+    0x44,
+    0x52,
+    0x00,
+    0x00,
+    0x00,
+    0x01,
+    0x00,
+    0x00,
+    0x00,
+    0x01,
+    0x08,
+    0x06,
+    0x00,
+    0x00,
+    0x00,
+    0x1f,
+    0x15,
+    0xc4,
+    0x89,
+    0x00,
+    0x00,
+    0x00,
+    0x0a,
+    0x49,
+    0x44,
+    0x41,
+    0x54,
+    0x78,
+    0x9c,
+    0x63,
+    0x00,
+    0x01,
+    0x00,
+    0x00,
+    0x05,
+    0x00,
+    0x01,
+    0x0d,
+    0x0a,
+    0x2d,
+    0xb4,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x49,
+    0x45,
+    0x4e,
+    0x44,
+    0xae,
+    0x42,
+    0x60,
+    0x82
   ))
   f <- tempfile(fileext = ".png")
   writeBin(octets, f)
@@ -1174,16 +1310,24 @@ test_that("functions taking one path refuse a vector, saying what they expect", 
 
   # body_add_img(): the `if (file_type %in% ".svg")` below used to run on a
   # file_type of length 2 or 0.
-  expect_error(body_add_img(d, src = c(img, img), width = 1, height = 1),
-               "Incorrect input for")
-  expect_error(body_add_img(d, src = character(0), width = 1, height = 1),
-               "Incorrect input for")
-  expect_error(body_add_img(d, src = 42, width = 1, height = 1),
-               "Expected a single string")
+  expect_error(
+    body_add_img(d, src = c(img, img), width = 1, height = 1),
+    "Incorrect input for"
+  )
+  expect_error(
+    body_add_img(d, src = character(0), width = 1, height = 1),
+    "Incorrect input for"
+  )
+  expect_error(
+    body_add_img(d, src = 42, width = 1, height = 1),
+    "Expected a single string"
+  )
 
   # body_add_docx(): same shape, on a grepl() inside an if.
-  expect_error(body_add_docx(d, src = c("a.docx", "b.docx")),
-               "Incorrect input for")
+  expect_error(
+    body_add_docx(d, src = c("a.docx", "b.docx")),
+    "Incorrect input for"
+  )
 
   # unpack_folder(): checked before anything is read or written, as
   # pack_folder() already did.
@@ -1231,7 +1375,8 @@ test_that("an external_img holding several files says it cannot be placed", {
   expect_error(
     ph_with(
       add_slide(read_pptx(), "Title and Content", "Office Theme"),
-      deux, ph_location_type("body")
+      deux,
+      ph_location_type("body")
     ),
     "holds 2 files"
   )
@@ -1243,7 +1388,8 @@ test_that("an external_img holding several files says it cannot be placed", {
   # One file still goes in, both ways.
   expect_no_error(ph_with(
     add_slide(read_pptx(), "Title and Content", "Office Theme"),
-    external_img(img), ph_location_type("body")
+    external_img(img),
+    ph_location_type("body")
   ))
   expect_no_error(body_add_fpar(read_docx(), fpar(external_img(img))))
 })

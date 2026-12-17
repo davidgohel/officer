@@ -185,7 +185,9 @@ test_that("copy header and footer references to every section", {
     # one reference per type, at the top of the section properties
     child_names <- xml_name(xml_children(sect))
     expect_equal(child_names[1:2], c("headerReference", "footerReference"))
-    expect_false(any(child_names[-(1:2)] %in% c("headerReference", "footerReference")))
+    expect_false(any(
+      child_names[-(1:2)] %in% c("headerReference", "footerReference")
+    ))
     expect_equal(
       xml_attr(xml_find_first(sect, "w:footerReference"), "id"),
       default_footer_id
@@ -225,5 +227,8 @@ test_that("a document with section headers can be read and written again", {
     xml_name(xml_children(sect))[1:2],
     c("headerReference", "footerReference")
   )
-  expect_true(any(grepl("header_odd", unlist(lapply(x$headers, function(h) xml_text(h$get()))))))
+  expect_true(any(grepl(
+    "header_odd",
+    unlist(lapply(x$headers, function(h) xml_text(h$get())))
+  )))
 })

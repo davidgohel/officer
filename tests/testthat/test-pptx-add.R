@@ -89,7 +89,12 @@ test_that("logical values are not padded in placeholder", {
 
   # format_fun can still be chosen
   doc <- add_slide(doc, "Title and Content")
-  doc <- ph_with(doc, c(TRUE, FALSE), location = ph_location_type(), format_fun = format)
+  doc <- ph_with(
+    doc,
+    c(TRUE, FALSE),
+    location = ph_location_type(),
+    format_fun = format
+  )
   expect_equal(slide_paragraphs(doc, slide_idx = 2)$text, c(" TRUE", "FALSE"))
 })
 

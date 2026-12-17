@@ -37,7 +37,8 @@ test_that("alt text is written to wp:docPr in docx", {
   x <- body_add_img(
     x,
     src = file.path(R.home("doc"), "html", "logo.jpg"),
-    width = 1.39, height = 1.06,
+    width = 1.39,
+    height = 1.06,
     alt = "R logo"
   )
   x <- read_docx(path = print(x, target = tempfile(fileext = ".docx")))
@@ -1010,7 +1011,10 @@ test_that("VML v:imagedata media is preserved on save (#730)", {
 
   expect_true(file.exists(file.path(out_dir, "word", "media", "vmltest.jpg")))
   out_rels <- paste(
-    readLines(file.path(out_dir, "word", "_rels", "document.xml.rels"), warn = FALSE),
+    readLines(
+      file.path(out_dir, "word", "_rels", "document.xml.rels"),
+      warn = FALSE
+    ),
     collapse = ""
   )
   expect_match(out_rels, "media/vmltest.jpg")
@@ -1095,7 +1099,10 @@ test_that("an image path in a:blip is registered whatever precedes r:embed", {
   xml_str <- c(
     sprintf("<a:blip r:embed=\"%s\"/>", img),
     sprintf("<a:blip xmlns:r=\"%s\" r:embed=\"%s\"/>", ns_r, img),
-    sprintf("<a:blip cstate=\"print\" r:embed=\"%s\"><a:extLst/></a:blip>", img),
+    sprintf(
+      "<a:blip cstate=\"print\" r:embed=\"%s\"><a:extLst/></a:blip>",
+      img
+    ),
     "<a:blip r:embed=\"rId5\"/>"
   )
   out <- officer:::fix_blip_embeds(

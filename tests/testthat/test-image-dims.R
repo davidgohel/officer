@@ -63,7 +63,9 @@ test_that("a progressive JPEG has its own frame header", {
   )
   magick::image_write(image, path = path)
   bytes <- readBin(path, "raw", n = file.size(path))
-  sof2 <- which(bytes[-length(bytes)] == as.raw(0xff) & bytes[-1] == as.raw(0xc2))
+  sof2 <- which(
+    bytes[-length(bytes)] == as.raw(0xff) & bytes[-1] == as.raw(0xc2)
+  )
   expect_gt(length(sof2), 0L)
   expect_equal(image_dims_from_header(path), c(width = 64, height = 48))
 })

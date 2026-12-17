@@ -251,7 +251,10 @@ test_that("docx_summary() does not change the document", {
   # The file written after a summary must be the one written without it.
   make_doc <- function() {
     doc <- read_docx()
-    doc <- body_add_fpar(doc, fpar(ftext("Page "), run_word_field(field = "PAGE")))
+    doc <- body_add_fpar(
+      doc,
+      fpar(ftext("Page "), run_word_field(field = "PAGE"))
+    )
     body_add_table(doc, data.frame(a = 1:2))
   }
   body_xml <- function(doc) {
@@ -272,11 +275,17 @@ test_that("docx_summary() reports the links of the document", {
   doc <- read_docx()
   doc <- body_add_fpar(
     doc,
-    fpar("See ", hyperlink_ftext(href = "https://www.r-project.org", text = "R"))
+    fpar(
+      "See ",
+      hyperlink_ftext(href = "https://www.r-project.org", text = "R")
+    )
   )
   path <- print(doc, target = tempfile(fileext = ".docx"))
   s <- docx_summary(read_docx(path), detailed = TRUE)
-  expect_identical(s$link[s$run_content_text %in% "R"], "https://www.r-project.org")
+  expect_identical(
+    s$link[s$run_content_text %in% "R"],
+    "https://www.r-project.org"
+  )
 })
 
 test_that("docx_summary() keeps the order of the document", {
@@ -315,7 +324,10 @@ test_that("docx_summary() keeps table cells without runs, not empty paragraphs",
   doc <- body_add_par(doc, "after")
   s <- docx_summary(doc)
   expect_identical(s$text, c("before", "A", "", "after"))
-  expect_identical(s$content_type, c("paragraph", "table cell", "table cell", "paragraph"))
+  expect_identical(
+    s$content_type,
+    c("paragraph", "table cell", "table cell", "paragraph")
+  )
   s <- docx_summary(doc, detailed = TRUE)
   expect_identical(nrow(s), 4L)
   expect_true(is.na(s$run_index[3]))

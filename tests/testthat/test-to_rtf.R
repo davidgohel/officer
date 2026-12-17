@@ -262,7 +262,11 @@ test_that("jpeg images are written as jpeg, other formats as png", {
   # JPEG as it is (\\jpegblip), a smaller file without a conversion
   img <- file.path(R.home("doc"), "html", "logo.jpg")
   blip <- function(rtf) {
-    sub("^.*\\\\(png|jpeg)blip\\\\picwgoal[0-9]+\\\\pichgoal[0-9]+ ([0-9a-f]{6}).*$", "\\1 \\2", rtf)
+    sub(
+      "^.*\\\\(png|jpeg)blip\\\\picwgoal[0-9]+\\\\pichgoal[0-9]+ ([0-9a-f]{6}).*$",
+      "\\1 \\2",
+      rtf
+    )
   }
   inline <- to_rtf(external_img(img, width = 1, height = 1))
   expect_equal(blip(inline), "jpeg ffd8ff")
@@ -272,7 +276,10 @@ test_that("jpeg images are written as jpeg, other formats as png", {
   skip_if_not_installed("magick")
   gif <- tempfile(fileext = ".gif")
   magick::image_write(magick::image_read(img), path = gif, format = "gif")
-  expect_equal(blip(to_rtf(external_img(gif, width = 1, height = 1))), "png 89504e")
+  expect_equal(
+    blip(to_rtf(external_img(gif, width = 1, height = 1))),
+    "png 89504e"
+  )
 })
 
 test_that("rtf paragraph spacing: space before is padding.top", {
@@ -295,7 +302,9 @@ test_that("rtf bookmarks and their references share a name Word reads", {
     name_bkm
   }
   ids <- c(
-    "tab:ventes", "tab_ventes", "tbl-ventes",
+    "tab:ventes",
+    "tab_ventes",
+    "tbl-ventes",
     "tbl-ventes-par-region-et-trimestre",
     "tbl-ventes-par-region-et-trimestre-2025"
   )
@@ -374,7 +383,15 @@ test_that("rtf default header goes to the odd pages, even header to the even", {
 test_that("rtf breaks end their control word before a digit", {
   # '\line12' is read as '\line' with the parameter 12: the digits were
   # lost from the text
-  out <- to_rtf(fpar("A", run_linebreak(), "12 rue", run_pagebreak(), "2026", run_columnbreak(), "3"))
+  out <- to_rtf(fpar(
+    "A",
+    run_linebreak(),
+    "12 rue",
+    run_pagebreak(),
+    "2026",
+    run_columnbreak(),
+    "3"
+  ))
   expect_match(out, "\\line 12 rue", fixed = TRUE)
   expect_match(out, "\\page 2026", fixed = TRUE)
   expect_false(grepl("\\\\(line|page|column|tab)[0-9]", out))
@@ -386,19 +403,31 @@ test_that("a section added before any content defines the first section", {
     path <- print(doc, target = tempfile(fileext = ".rtf"))
     paste(readLines(path, warn = FALSE), collapse = "")
   }
-  land <- block_section(prop_section(page_size = page_size(orient = "landscape")))
-  port <- block_section(prop_section(page_size = page_size(orient = "portrait")))
-  count <- function(txt, x) lengths(regmatches(txt, gregexpr(x, txt, fixed = TRUE)))
+  land <- block_section(prop_section(
+    page_size = page_size(orient = "landscape")
+  ))
+  port <- block_section(prop_section(
+    page_size = page_size(orient = "portrait")
+  ))
+  count <- function(txt, x) {
+    lengths(regmatches(txt, gregexpr(x, txt, fixed = TRUE)))
+  }
 
   one <- rtf_text(rtf_add(rtf_add(rtf_doc(), land), fpar("a")))
   expect_equal(count(one, "\\sect\\sectd"), 0)
   expect_match(one, "\\lndscpsxn", fixed = TRUE)
 
-  two <- rtf_text(rtf_add(rtf_add(rtf_add(rtf_add(rtf_doc(), land), fpar("a")), port), fpar("b")))
+  two <- rtf_text(rtf_add(
+    rtf_add(rtf_add(rtf_add(rtf_doc(), land), fpar("a")), port),
+    fpar("b")
+  ))
   expect_equal(count(two, "\\sect\\sectd"), 1)
 
   # content first: the section still opens a second section
-  after <- rtf_text(rtf_add(rtf_add(rtf_add(rtf_doc(), fpar("a")), land), fpar("b")))
+  after <- rtf_text(rtf_add(
+    rtf_add(rtf_add(rtf_doc(), fpar("a")), land),
+    fpar("b")
+  ))
   expect_equal(count(after, "\\sect\\sectd"), 1)
 })
 
@@ -431,7 +460,11 @@ test_that("fp_par(shading.color) shades the paragraph", {
   ppr <- function(...) officer:::ppr_rtf(fp_par(...))
 
   expect_match(ppr(shading.color = "orange"), "%ftparbg:orange%", fixed = TRUE)
-  expect_match(ppr(shading.color = "#ADD8E6"), "%ftparbg:#ADD8E6%", fixed = TRUE)
+  expect_match(
+    ppr(shading.color = "#ADD8E6"),
+    "%ftparbg:#ADD8E6%",
+    fixed = TRUE
+  )
 
   # transparent and NA leave the paragraph alone.
   expect_false(grepl("ftparbg", ppr(shading.color = "transparent")))
@@ -442,9 +475,13 @@ test_that("fp_par(shading.color) shades the paragraph", {
   f <- tempfile(fileext = ".rtf")
   d <- rtf_doc(normal_par = fp_par(), normal_chunk = fp_text_lite())
   d <- rtf_add(d, fpar(ftext("plain")))
-  d <- rtf_add(d, fpar(
-    ftext("shaded"), fp_p = fp_par(shading.color = "orange")
-  ))
+  d <- rtf_add(
+    d,
+    fpar(
+      ftext("shaded"),
+      fp_p = fp_par(shading.color = "orange")
+    )
+  )
   print(d, target = f)
   txt <- paste(readLines(f, warn = FALSE), collapse = "\n")
 
@@ -457,7 +494,8 @@ test_that("fp_par(shading.color) shades the paragraph", {
   # same as a paragraph's.
   expect_match(
     officer:::tcpr_rtf(fp_cell(background.color = "orange")),
-    "%ftbgcolor:orange%", fixed = TRUE
+    "%ftbgcolor:orange%",
+    fixed = TRUE
   )
 })
 
@@ -471,14 +509,18 @@ test_that("a highlighted run does not eat the next run's leading space", {
 
   # The delimiter is there, and the run's own space survives it.
   expect_match(
-    to_rtf(ftext("mot", jaune)), "\\\\highlight0 $"
+    to_rtf(ftext("mot", jaune)),
+    "\\\\highlight0 $"
   )
   p <- fpar(ftext("mot", jaune), ftext(" apres"))
   expect_match(to_rtf(p), "\\highlight0  apres", fixed = TRUE)
 
   # Two highlighted runs in a row keep both spaces.
   p2 <- fpar(
-    ftext("un", jaune), ftext(" et "), ftext("deux", jaune), ftext(" fin")
+    ftext("un", jaune),
+    ftext(" et "),
+    ftext("deux", jaune),
+    ftext(" fin")
   )
   rtf <- to_rtf(p2)
   expect_match(rtf, "\\highlight0  et ", fixed = TRUE)

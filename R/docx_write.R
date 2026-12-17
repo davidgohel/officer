@@ -312,7 +312,10 @@ renumber_bookmark_ids <- function(x) {
     part_ids <- xml_attr(part_nodes, "id")
     which_ones <- which(part_ids %in% to_renumber)
     for (k in which_ones) {
-      xml_attr(part_nodes[[k]], "w:id") <- new_ids[match(part_ids[k], to_renumber)]
+      xml_attr(part_nodes[[k]], "w:id") <- new_ids[match(
+        part_ids[k],
+        to_renumber
+      )]
     }
   }
   invisible(x)

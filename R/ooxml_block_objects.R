@@ -916,7 +916,7 @@ to_pml.block_table <- function(
     rot = rot
   )
   if (is.null(ph) || is.na(ph)) {
-    ph = "<p:ph/>"
+    ph <- "<p:ph/>"
   }
   value <- characterise_df(x$x)
   value_str <- table_pptx(

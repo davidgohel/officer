@@ -66,7 +66,9 @@ stop_not_an_image_source <- function(src, call = parent.frame()) {
         "Expected a file name, or a relationship id, but got {.obj_type_friendly {src}}."
       },
       "i" = "An image already in the document is named by its id, {.val rId3} for example.",
-      "i" = if (is.character(src) && length(absents) && !all(startsWith(absents, "/"))) {
+      "i" = if (
+        is.character(src) && length(absents) && !all(startsWith(absents, "/"))
+      ) {
         "A relative path is read from {.path {getwd()}}."
       }
     ),
@@ -993,22 +995,52 @@ prop_section <- function(
     page_margins <- page_mar()
   }
 
-  stop_if_not_class(header_default, "block_list", arg = "header_default", null_ok = TRUE)
+  stop_if_not_class(
+    header_default,
+    "block_list",
+    arg = "header_default",
+    null_ok = TRUE
+  )
   z$header_default <- header_default
 
-  stop_if_not_class(header_even, "block_list", arg = "header_even", null_ok = TRUE)
+  stop_if_not_class(
+    header_even,
+    "block_list",
+    arg = "header_even",
+    null_ok = TRUE
+  )
   z$header_even <- header_even
 
-  stop_if_not_class(header_first, "block_list", arg = "header_first", null_ok = TRUE)
+  stop_if_not_class(
+    header_first,
+    "block_list",
+    arg = "header_first",
+    null_ok = TRUE
+  )
   z$header_first <- header_first
 
-  stop_if_not_class(footer_default, "block_list", arg = "footer_default", null_ok = TRUE)
+  stop_if_not_class(
+    footer_default,
+    "block_list",
+    arg = "footer_default",
+    null_ok = TRUE
+  )
   z$footer_default <- footer_default
 
-  stop_if_not_class(footer_even, "block_list", arg = "footer_even", null_ok = TRUE)
+  stop_if_not_class(
+    footer_even,
+    "block_list",
+    arg = "footer_even",
+    null_ok = TRUE
+  )
   z$footer_even <- footer_even
 
-  stop_if_not_class(footer_first, "block_list", arg = "footer_first", null_ok = TRUE)
+  stop_if_not_class(
+    footer_first,
+    "block_list",
+    arg = "footer_first",
+    null_ok = TRUE
+  )
   z$footer_first <- footer_first
 
   if (!is.null(type) && !isTRUE(type %in% docx_section_type)) {
@@ -1019,7 +1051,12 @@ prop_section <- function(
   stop_if_not_class(page_size, "page_size", arg = "page_size", null_ok = TRUE)
   z$page_size <- page_size
 
-  stop_if_not_class(page_margins, "page_mar", arg = "page_margins", null_ok = TRUE)
+  stop_if_not_class(
+    page_margins,
+    "page_mar",
+    arg = "page_margins",
+    null_ok = TRUE
+  )
   z$page_margins <- page_margins
 
   stop_if_not_class(
@@ -1236,7 +1273,10 @@ temp_blipfill <- function(value, ns = "p") {
 
   svg_src <- NULL
   if (grepl("\\.svg", value)) {
-    rlang::check_installed("rsvg", reason = "to turn an SVG file into a raster.")
+    rlang::check_installed(
+      "rsvg",
+      reason = "to turn an SVG file into a raster."
+    )
 
     svg_src <- tempfile(fileext = ".svg")
     file.copy(as.character(value), to = svg_src)

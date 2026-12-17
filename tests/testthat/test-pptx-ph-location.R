@@ -782,4 +782,3 @@ test_that("ph_with() warns about arguments it does not use", {
   )
   expect_warning(ph_location_type("title", foo = 1), "foo")
 })
-

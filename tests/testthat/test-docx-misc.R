@@ -281,8 +281,12 @@ test_that("docx_dim() gives the body of the page", {
   expect_equal(
     dims$body,
     c(
-      width = unname(dims$page["width"] - dims$margins["left"] - dims$margins["right"]),
-      height = unname(dims$page["height"] - dims$margins["top"] - dims$margins["bottom"])
+      width = unname(
+        dims$page["width"] - dims$margins["left"] - dims$margins["right"]
+      ),
+      height = unname(
+        dims$page["height"] - dims$margins["top"] - dims$margins["bottom"]
+      )
     )
   )
 
@@ -315,7 +319,10 @@ test_that("relationship ids that are not rIdN are kept", {
     doc,
     fpar(hyperlink_ftext(href = "https://www.r-project.org/", text = "R"))
   )
-  doc <- body_add_fpar(doc, fpar(external_img(src = img, width = .5, height = .5)))
+  doc <- body_add_fpar(
+    doc,
+    fpar(external_img(src = img, width = .5, height = .5))
+  )
   path <- print(doc, target = tempfile(fileext = ".docx"))
 
   # give the two relationships ids as Word may write them
@@ -324,21 +331,38 @@ test_that("relationship ids that are not rIdN are kept", {
   rels_file <- file.path(folder, "word", "_rels", "document.xml.rels")
   body_file <- file.path(folder, "word", "document.xml")
   rels <- xml2::read_xml(rels_file)
-  body <- paste(readLines(body_file, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  body <- paste(
+    readLines(body_file, warn = FALSE, encoding = "UTF-8"),
+    collapse = "\n"
+  )
   for (node in xml2::xml_children(rels)) {
     kind <- basename(xml2::xml_attr(node, "Type"))
-    if (!kind %in% c("hyperlink", "image")) next
+    if (!kind %in% c("hyperlink", "image")) {
+      next
+    }
     old_id <- xml2::xml_attr(node, "Id")
-    new_id <- if (kind == "hyperlink") "Ra88d5b3b687d4616" else "R5c1e9f0a2b3d4e6f"
+    new_id <- if (kind == "hyperlink") {
+      "Ra88d5b3b687d4616"
+    } else {
+      "R5c1e9f0a2b3d4e6f"
+    }
     xml2::xml_attr(node, "Id") <- new_id
-    body <- gsub(sprintf("=\"%s\"", old_id), sprintf("=\"%s\"", new_id), body, fixed = TRUE)
+    body <- gsub(
+      sprintf("=\"%s\"", old_id),
+      sprintf("=\"%s\"", new_id),
+      body,
+      fixed = TRUE
+    )
   }
   xml2::write_xml(rels, rels_file)
   writeLines(body, body_file, useBytes = TRUE)
   word_like <- pack_folder(folder, tempfile(fileext = ".docx"))
 
   expect_no_warning(
-    rewritten <- print(read_docx(word_like), target = tempfile(fileext = ".docx"))
+    rewritten <- print(
+      read_docx(word_like),
+      target = tempfile(fileext = ".docx")
+    )
   )
   x <- read_docx(rewritten)
   rel <- x$doc_obj$rel_df()
@@ -360,7 +384,11 @@ test_that("bookmark ids are numbers, the same each time the document is written"
     doc <- read_docx()
     doc <- body_add_fpar(
       doc,
-      fpar(run_bookmark("a", ftext("A")), " ", run_autonum(seq_id = "tab", bkm = "b"))
+      fpar(
+        run_bookmark("a", ftext("A")),
+        " ",
+        run_autonum(seq_id = "tab", bkm = "b")
+      )
     )
     doc <- body_add_par(doc, "c")
     body_bookmark(doc, "c")
