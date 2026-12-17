@@ -554,6 +554,11 @@ test_that("block_pour_docx() says which character of the path it refuses", {
 
   # Three characters as harmful as `&` were not checked at all, and reached
   # xml2: "attributes construct error [65]", naming neither file nor cause.
+  #
+  # Not on Windows, which forbids " < > in a file name: file.create() fails
+  # there, so block_pour_docx() rejects the path for not existing rather than
+  # for the character, and the case the check guards against cannot be built.
+  skip_on_os("windows")
   for (ch in c('guillemet".docx', "chevron<.docx", "chevron>.docx")) {
     p <- file.path(tempdir(), ch)
     file.create(p)
