@@ -47,7 +47,7 @@ failures to find text.'><meta property="og:image" content="https://davidgohel.gi
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.037</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.040</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -194,6 +194,10 @@ cursor; if <code>FALSE</code> (default), search-and-replace in the entire docume
 <span class="r-in"><span>  only_at_cursor <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  fixed <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> Found no instance of <span style="color: #0000BB;">"Placeholder"</span> at the cursor.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Word may split the text across several runs; `officer::docx_show_chunk()`</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   shows how it is held.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `warn = FALSE` to silence this.</span>
 <span class="r-in"><span><span class="fu"><a href="docx_show_chunk.html">docx_show_chunk</a></span><span class="op">(</span><span class="va">doc</span><span class="op">)</span> <span class="co"># Output is 'new two'</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 1 text nodes found at this cursor. </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   &lt;w:t&gt;: 'new two'</span>
@@ -206,6 +210,10 @@ cursor; if <code>FALSE</code> (default), search-and-replace in the entire docume
 <span class="r-in"><span>  only_at_cursor <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
 <span class="r-in"><span>  ignore.case <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> Found no instance of <span style="color: #0000BB;">"placeholder"</span> in the document.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Word may split the text across several runs; `officer::docx_show_chunk()`</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   shows how it is held.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `warn = FALSE` to silence this.</span>
 <span class="r-in"><span><span class="va">doc</span> <span class="op">&lt;-</span> <span class="fu"><a href="cursor.html">cursor_backward</a></span><span class="op">(</span><span class="va">doc</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="docx_show_chunk.html">docx_show_chunk</a></span><span class="op">(</span><span class="va">doc</span><span class="op">)</span> <span class="co"># Output is 'new one'</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 1 text nodes found at this cursor. </span>
@@ -213,6 +221,10 @@ cursor; if <code>FALSE</code> (default), search-and-replace in the entire docume
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Use regex : replace all words starting with "n" with the word "example"</span></span></span>
 <span class="r-in"><span><span class="va">doc</span> <span class="op">&lt;-</span> <span class="fu">body_replace_all_text</span><span class="op">(</span><span class="va">doc</span>, <span class="st">"\\bn.*?\\b"</span>, <span class="st">"example"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> Found no instance of <span style="color: #0000BB;">"\\bn.*?\\b"</span> in the document.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Word may split the text across several runs; `officer::docx_show_chunk()`</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   shows how it is held.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `warn = FALSE` to silence this.</span>
 <span class="r-in"><span><span class="fu"><a href="docx_show_chunk.html">docx_show_chunk</a></span><span class="op">(</span><span class="va">doc</span><span class="op">)</span> <span class="co"># Output is 'example one'</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 1 text nodes found at this cursor. </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   &lt;w:t&gt;: 'example one'</span>

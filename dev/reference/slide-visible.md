@@ -46,7 +46,9 @@ x <- slide_visible(x, show = 1:2, hide = 3)
 slide_visible(x) <- FALSE # hide all slides
 slide_visible(x) <- c(TRUE, FALSE, TRUE) # set each slide separately
 slide_visible(x) <- c(TRUE, FALSE) # warns that rhs values are recycled
-#> Warning: Value is not length 1 or same length as number of slides (3). Recycling values.
+#> Warning: ! `value` holds 2 values for 3 slides.
+#> ℹ It is recycled; pass one value, or one per slide, to say exactly which are
+#>   hidden.
 
 slide_visible(x)[2] <- TRUE # set 2nd slide to visible
 slide_visible(x)[c(1, 3)] <- FALSE # 1st and 3rd slide

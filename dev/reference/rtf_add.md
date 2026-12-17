@@ -213,7 +213,7 @@ anyplot <- plot_instr(code = {
 doc <- rtf_add(doc, anyplot, width = 5, height = 4, ppr = center_par)
 
 print(doc, target = tempfile(fileext = ".rtf"))
-#> [1] "/tmp/Rtmpuzi1Xs/file179c2a38ecbc.rtf"
+#> [1] "/tmp/RtmpUl9wHq/file175e1788ecac.rtf"
 
 
 ## RTF example with sections ----
@@ -323,5 +323,5 @@ doc <- rtf_add(
 doc <- rtf_add(doc, "Back to portrait", style = "heading 2")
 doc <- quick_hello_world(doc)
 print(doc, target = tempfile(fileext = ".rtf"))
-#> [1] "/tmp/Rtmpuzi1Xs/file179c5e86955f.rtf"
+#> [1] "/tmp/RtmpUl9wHq/file175e7f50b3e2.rtf"
 ```

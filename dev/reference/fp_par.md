@@ -76,6 +76,8 @@ update(
   hanging,
   word_style,
   page_break_before,
+  line_spacing,
+  tabs,
   ...
 )
 ```
