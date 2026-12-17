@@ -281,9 +281,9 @@ officer_url_decode <- function(x) {
   x
 }
 
-# The element was pasted whole into the message, and a Base64 string is as long
-# as the file it holds: a 400x400 png gave a message of 6416 characters, and a
-# 2 MB image would give one of nearly three million. Measured 2026-12-16.
+# A Base64 string is as long as the file it holds, so the element is shown cut:
+# pasted whole, a 2 MB image would give a message of nearly three million
+# characters.
 stop_cannot_decode <- function(elem, call = parent.frame()) {
   long <- nchar(elem) > 40
   apercu <- if (long) paste0(substr(elem, 1, 40), "...") else elem

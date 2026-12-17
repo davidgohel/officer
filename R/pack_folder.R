@@ -1,6 +1,4 @@
-# Five bare stop() calls said "I cannot write there" five ways, and none named
-# the commonest cause: the document is open in Word or PowerPoint. The reason
-# varies, the file and the way out do not.
+# The reason varies, the file and the way out do not.
 stop_cannot_write <- function(
   target,
   reason,
@@ -81,13 +79,8 @@ pack_folder <- function(folder, target) {
   target
 }
 
-# Write the same date in all entries of a zip file, the one Office writes:
-# 1980-01-01 00:00. The date that zip stores is the date of the file converted
-# to local time by the C library, which does not follow the time zone of R on
-# Windows, so files written at another time or in another time zone differ.
-# The date and time fields are rewritten in the central directory and in the
-# local header of each entry. Zip64 archives (more than 4 GB or 65535 entries)
-# are left as they are.
+# Every entry of the zip gets the same date, in the central directory and in
+# the local header. Zip64 archives are left as they are.
 fix_zip_dates <- function(path) {
   size <- file.size(path)
   bytes <- readBin(path, what = "raw", n = size)
@@ -150,11 +143,8 @@ fix_zip_dates <- function(path) {
 #' @param folder folder to create
 #' @keywords internal
 unpack_folder <- function(file, folder) {
-  # Checked before anything is read or written, which is what pack_folder()
-  # does and this one did not: the `if` below used to run on a vector of two
-  # ("the condition has length > 1") or of none ("argument is of length
-  # zero"), and `folder` was left to zip::unzip(), which answers the opaque
-  # "is_string(exdir) is not TRUE".
+  # Checked before anything is read or written, as pack_folder() does: the
+  # `if` below needs one string, and zip::unzip() answers for itself otherwise.
   stop_if_not_scalar_character(file, "file")
   stop_if_not_scalar_character(folder, "folder")
 
@@ -211,9 +201,7 @@ absolute_path <- function(x, arg = "target", call = parent.frame()) {
         call = call
       )
     }
-    # cat() was called unguarded here, so a folder that cannot be written
-    # answered "cannot open the connection", naming neither the file nor the
-    # folder. Measured 2026-12-16: that is what a read-only folder gave.
+    # A folder that cannot be written is caught here and named.
     ok <- tryCatch(
       {
         cat("", file = epath)

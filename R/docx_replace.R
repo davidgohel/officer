@@ -320,13 +320,9 @@ body_replace_all_text <- function(
   x
 }
 
-# The same seven lines stood in body_, headers_ and footers_replace_all_text,
-# `search_zone_text` included. What none of them said is the thing that makes
-# this warning hard to act on: Word may hold one word across several runs, so
-# no single run holds the text whole and no replacement can match it.
-# docx_show_chunk() is documented as the way to see that -- "most useful when
-# trying to troubleshoot search-and-replace functionality" -- and the warning
-# never named it.
+# Word may hold one word across several runs, so no single run holds the text
+# whole and no replacement can match it. docx_show_chunk() shows how it is
+# held, and the warning names it.
 warn_nothing_replaced <- function(
   old_value,
   only_at_cursor,

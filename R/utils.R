@@ -387,14 +387,13 @@ df_rename <- function(df, old, new) {
 #
 # `call` names the function to blame, as in stop_if_not_in_slide_range(): these
 # helpers are called from the function the user called, so the default has to
-# be its frame and not theirs. With `call = NULL`, which is what these two did,
-# the console reads "Error : Incorrect input for `blocks`" instead of "Error in
-# body_add_blocks(x, 3) : ...", and the name of the function is the most useful
-# part of that line. A helper that calls another passes its own `call` along,
-# or the blame stops at the helper.
-# The way out of a class error: the function that makes such an object. A
+# be its frame and not theirs -- `call = NULL` would put "Error :" where the
+# name of that function belongs. A helper that calls another passes its own
+# `call` along, or the blame stops at the helper.
+#
+# The way out of a class error is the function that makes such an object: a
 # message that says what was expected and not how to get it leaves the reader
-# to search the reference index for it.
+# to search the reference index.
 class_faiseur <- function(class) {
   switch(
     class,
@@ -461,9 +460,7 @@ stop_if_not_class <- function(
   }
 }
 
-# "must be one of a, b, c" was written three ways in this package: here, in
-# check_unit() and in check_set_choice(), none of them showing what was
-# received next to what is allowed.
+# The value received next to the values allowed.
 stop_not_a_choice <- function(value, choices, arg, call = parent.frame()) {
   cli::cli_abort(
     c(
@@ -526,9 +523,8 @@ stop_if_not_scalar_logical <- function(x, arg = NULL, call = parent.frame()) {
 }
 
 
-# "could not find file 'x'" was written in read_docx() and read_pptx(), and
-# neither said what the extension was expected to be -- the commonest mistake
-# being to hand one function the other's file.
+# The extension expected is named: the commonest mistake is to hand one
+# function the other's file.
 stop_if_file_missing <- function(path, what, call = parent.frame()) {
   # Shape before value: with two paths the `||` below sees two logicals and R
   # raises "'length = 2' in coercion to 'logical(1)'", which says nothing about
@@ -549,8 +545,7 @@ stop_if_file_missing <- function(path, what, call = parent.frame()) {
   )
 }
 
-# is_color() in formatting_properties.R does this with substitute(); these two
-# sites wrote the sentence out instead, and said nothing of the value refused.
+# is_color() in formatting_properties.R does this with substitute().
 stop_if_not_color <- function(x, arg = NULL, call = parent.frame()) {
   if (is.null(x) || is.color(x)) {
     return(invisible(NULL))
@@ -570,9 +565,8 @@ stop_if_not_color <- function(x, arg = NULL, call = parent.frame()) {
   )
 }
 
-# "`style_id` should only contain '-', numbers and ascii characters." was
-# written at both sites that check it, and "ascii characters" is wider than
-# what the pattern accepts -- a space is ascii and is refused.
+# "ascii characters" would be wider than what the pattern accepts: a space is
+# ascii and is refused.
 check_style_id <- function(style_id, call = parent.frame()) {
   bad <- unlist(regmatches(style_id, gregexpr("[^a-zA-Z0-9-]", style_id)))
   if (!length(bad)) {
@@ -589,9 +583,8 @@ check_style_id <- function(style_id, call = parent.frame()) {
 }
 
 
-# Two conditions, two messages. Both said "`additional_ns` must be a named
-# character vector." and the caller could not tell which half it had got wrong:
-# a vector of the wrong type, or the right type without names.
+# Two conditions, two messages: a vector of the wrong type, and the right type
+# without names, are not the same mistake.
 check_additional_ns <- function(x, call = parent.frame()) {
   if (!is.character(x)) {
     cli::cli_abort(
@@ -617,8 +610,7 @@ check_additional_ns <- function(x, call = parent.frame()) {
 }
 
 
-# Four functions tested `length(x) < 1` and said "Presentation contains no
-# slide." with no way out named. add_slide() is the way out.
+# add_slide() is the way out.
 stop_if_no_slide <- function(x, call = parent.frame()) {
   if (length(x) > 0) {
     return(invisible(NULL))
@@ -635,11 +627,9 @@ stop_if_no_slide <- function(x, call = parent.frame()) {
 
 # Find a bookmark or say which ones there are.
 #
-# Written once rather than twice: "cannot find bookmark 'x'" was the message at
-# both sites that raise, and neither said how to see the bookmarks a document
-# holds. xml_replace_text_at_bkm() keeps its own search, since a missing
-# bookmark is ordinary there -- it returns FALSE for headers and footers that
-# do not carry one.
+# xml_replace_text_at_bkm() keeps its own search, since a missing bookmark is
+# ordinary there -- it returns FALSE for headers and footers that do not carry
+# one.
 #
 # Returns the node, so that the caller does not search twice.
 bookmark_start_or_stop <- function(node, name, call = parent.frame()) {
@@ -1039,9 +1029,7 @@ stop_no_such_style <- function(
   )
 }
 
-# "x should be a rpptx or a rdocx or a rxlsx object" said neither what x was
-# nor which function makes one. stop_if_not_class() covers a single class;
-# these accept three.
+# stop_if_not_class() covers a single class; these accept three.
 stop_not_a_document <- function(x, classes, arg = "x", call = parent.frame()) {
   cli::cli_abort(
     c(
@@ -1058,8 +1046,8 @@ stop_not_a_document <- function(x, classes, arg = "x", call = parent.frame()) {
   )
 }
 
-# The same message in two places of docx_replace.R, saying what was not found
-# rather than what is wrong with the bookmark that was.
+# Says what was not found, rather than what is wrong with the bookmark that
+# was.
 stop_bookmark_not_in_one_paragraph <- function(
   bookmark,
   call = parent.frame()

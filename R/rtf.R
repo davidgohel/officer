@@ -85,11 +85,8 @@ to_rtf.ftext <- function(x, ...) {
   if (!is.null(x$pr)) {
     rtf_fp_strings <- rpr_rtf(x$pr)
     if (!is.na(x$pr$shading.color) && !is_transparent(x$pr$shading.color)) {
-      # The trailing space delimits \\highlight0. Without it RTF consumes the
-      # next run's own leading space as that delimiter, and two words come out
-      # joined -- measured in Word, which rendered "jaunea l'interieur". It
-      # only shows when the run carries no other property, since a group's
-      # closing brace delimits on its own.
+      # The trailing space delimits \\highlight0: without it the next run's own
+      # leading space is taken as that delimiter and two words come out joined.
       value <- paste0(
         "%ftshading:",
         x$pr$shading.color,
@@ -132,7 +129,7 @@ to_rtf.external_img <- function(x, ...) {
 
 # The picture of an RTF document, as a control word and hexadecimal bytes.
 # RTF holds PNG and JPEG as they are (\pngblip, \jpegblip); other formats
-# are converted to PNG. A JPEG was converted too: a bigger file, for nothing.
+# are converted to PNG.
 rtf_image_blip <- function(path) {
   if (grepl("\\.png$", path, ignore.case = TRUE)) {
     kind <- "\\pngblip"
@@ -251,26 +248,6 @@ to_rtf.floating_external_img <- function(x, ...) {
     "\\shpbymargin" # Default
   )
 
-  # posrelh property: 0=margin, 1=page, 2=column
-  posrelh <- switch(
-    pos_h_from,
-    "margin" = 0,
-    "page" = 1,
-    "column" = 2,
-    "character" = 2,
-    0 # Default to margin
-  )
-
-  # posrelv property: 0=margin, 1=page, 2=paragraph
-  posrelv <- switch(
-    pos_v_from,
-    "margin" = 0,
-    "page" = 1,
-    "paragraph" = 2,
-    "line" = 2,
-    0 # Default to margin
-  )
-
   # Build the RTF shape structure following Word's format:
   # {\shp \shpleft... \shptop... \shpright... \shpbottom... \shpfhdr0
   #       \shpbx... \shpbxignore \shpby... \shpbyignore
@@ -343,16 +320,6 @@ to_rtf.floating_external_img <- function(x, ...) {
     )
   }
 
-  # Add positioning properties (posrelh, posrelv are not in the Word example,
-  # but keeping them won't hurt for compatibility with newer readers)
-  # Note: These are commented out since the Word example doesn't include them
-  # rtf_str <- paste0(rtf_str, sprintf("{\\sp{\\sn posrelh}{\\sv %d}}", posrelh))
-  # rtf_str <- paste0(rtf_str, sprintf("{\\sp{\\sn posrelv}{\\sv %d}}", posrelv))
-
-  # fBehindDocument: 0 = in front of text, 1 = behind text
-  # Note: This is redundant with \shpfblwtxt0 above, but Word includes it
-  # rtf_str <- paste0(rtf_str, "{\\sp{\\sn fBehindDocument}{\\sv 0}}")
-
   # Close the shape structure: \par}}} closes {\*\shpinst and {\shp
   paste0(rtf_str, "\\par}}}")
 }
@@ -421,16 +388,10 @@ to_rtf.hyperlink_ftext <- function(x, ...) {
     str_encode_to_rtf(x$value)
   )
 }
-# Word only reads letters, digits and '_' in the name of a bookmark of an
-# RTF document, and only its first 40 characters: with another character
-# ('tab:x' of bookdown, 'tbl-x' of Quarto) the bookmark is not created and
-# every reference to it is empty. A name Word reads is kept. Another name
-# is written with '_' in place of these characters, cut to 31 characters,
-# and followed by '_' and 8 characters of a hash of the whole name: two
-# different names do not give the same one, and the result has at most 40
-# characters. The bookmark and its references go through this function so
-# that they keep the same name. A docx accepts these names, they are kept
-# there.
+# A name of letters, digits and '_', of at most 40 characters. Another name
+# keeps its first 31, '_' in place of the rest, then '_' and 8 characters of
+# a hash, so that two names cannot collide. The bookmark and its references
+# go through this function to keep the same name.
 rtf_bookmark_name <- function(id) {
   valid <- grepl("^[0-9A-Za-z_]{1,40}$", id)
   if (all(valid)) {
@@ -600,8 +561,7 @@ to_rtf.prop_section <- function(x, ...) {
     )
   } else {
     extra_rtf <- "\\titlepg"
-    # without \facingp, \headerl and \footerl are ignored: the pages after
-    # the first one take \header and \footer
+    # \headerl and \footerl need \facingp
     if (!is.null(x$header_default)) {
       str_h <- paste0("{\\header ", to_rtf(x$header_default), "}")
     }
@@ -813,10 +773,8 @@ ppr_rtf <- function(x, include_pard = TRUE) {
     line_spacing <- sprintf("\\sl%.0f\\slmult1", 240 * x$line_spacing)
   }
 
-  # shading.color used to be read nowhere, so fp_par(shading.color = ) was
-  # accepted and dropped without a word. The marker is resolved into
-  # \cbpatN once the colour table is built, the way a cell's background is
-  # resolved into \clcbpatN.
+  # The marker is resolved into \cbpatN once the colour table is built, the
+  # way a cell's background is resolved into \clcbpatN.
   shading <- ""
   if (!is.na(x$shading.color) && !is_transparent(x$shading.color)) {
     shading <- paste0("%ftparbg:", x$shading.color, "%")
@@ -1577,13 +1535,6 @@ rtf_fontsize <- function(x) {
   z[is.na(x)] <- ""
   z
 }
-rtf_color <- function(x, color_table, mark = "cf") {
-  index <- color_table$index[match(x, color_table$color)]
-  z <- sprintf("\\%s%.0f", mark, index)
-  z[is.na(index)] <- ""
-  z
-}
-
 rtfize_font_table <- function(x) {
   z <- sprintf("{\\f%.0f %s;}", x$index, x$family)
   z <- paste0(z, collapse = "")
@@ -1611,8 +1562,7 @@ rtf_fp_tab <- function(x) {
   }
 
   # the kind of a tab stop comes before its position (RTF specification):
-  # written after it, Word applies it to the next tab stop, the one of the
-  # next paragraph, and the first decimal tab is a left one
+  # not to be swapped
   sprintf(
     "%s\\tx%.0f",
     tab_style,

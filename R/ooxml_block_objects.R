@@ -247,10 +247,7 @@ block_pour_docx <- function(file) {
     )
   }
   # The whole path is written into the r:id attribute of <w:altChunk>, so any
-  # character XML forbids there breaks the document. `&` was the only one
-  # checked; `"`, `<` and `>` reached xml2 and failed with "attributes
-  # construct error [65]", naming neither the file nor the cause. Measured
-  # 2026-12-16.
+  # character XML forbids there breaks the document: `&`, `"`, `<` and `>`.
   fautifs <- c("&", "\"", "<", ">")
   fautifs <- fautifs[vapply(fautifs, grepl, logical(1), x = file, fixed = TRUE)]
   if (length(fautifs)) {
@@ -264,7 +261,7 @@ block_pour_docx <- function(file) {
   }
   # Only the file name becomes the name of a part inside the package and the
   # target of its relationship, where a space is not valid. A folder of the
-  # path may hold one: measured on 2026-12-16, judged in Word.
+  # path may hold one.
   if (grepl(" ", basename(file), fixed = TRUE)) {
     cli::cli_abort(
       c(

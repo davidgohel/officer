@@ -80,15 +80,13 @@ layout_summary <- function(x) {
 layout_properties <- function(x, layout = NULL, master = NULL) {
   # Without this, the next line fails on x$slideLayouts and the message blames
   # an internal field -- "$ operator is invalid for atomic vectors" for a
-  # number, "attempt to apply non-function" for NULL. Its own siblings, like
-  # plot_layout_properties(), already check theirs.
+  # number, "attempt to apply non-function" for NULL.
   stop_if_not_rpptx(x, "x")
 
   data <- x$slideLayouts$get_xfrm_data()
 
-  # The filter below is a subset, so an unknown name used to yield zero rows
-  # without a word, and the caller read it as "this layout holds no
-  # placeholder" rather than as a misspelling.
+  # The filter below is a subset, so an unknown name would yield zero rows and
+  # read as "this layout holds no placeholder" rather than as a misspelling.
   #
   # Checked against the layouts the presentation declares, and not against the
   # rows of `data`: `get_xfrm_data()` holds only the layouts that have

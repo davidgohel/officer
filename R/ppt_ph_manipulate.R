@@ -29,10 +29,9 @@ get_shape_id <- function(
   slsmry$id[sel]
 }
 
-# The four messages here named neither what the slide holds nor, for one of
-# them, an id that was NULL: "no shape with label 'Title 1'and with id  has
-# been found", the missing space included. slide_summary() is already at hand,
-# two lines above, and knows what is there. Measured 2026-12-16.
+# What the slide holds comes from slide_summary(), already at hand two lines
+# above. A search value that is NULL or not a string is named as such rather
+# than pasted into the sentence, where it would leave a hole.
 stop_no_shape <- function(quoi, cherche, dispo, call = parent.frame()) {
   cli::cli_abort(
     c(

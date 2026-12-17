@@ -3,23 +3,14 @@
 # These ten both check a value and store it: `obj[[varname]] <- value` uses the
 # name of the variable the caller passed, which is why substitute() is here and
 # why they are not the stop_if_not_* family of utils.R, which stores nothing.
-# Verified over all 106 call sites: each passes a bare name, so substitute()
-# yields one. An expression such as `x$color` would give c("$", "x", "color")
-# and break the storage, not only the message; no call site does that.
-#
-# What they used to say was "color must be a valid color." -- the argument, the
-# rule, and nothing else. The value refused was never shown, and `call. = FALSE`
-# dropped the name of the function the user had called. Six of the ten texts
-# were also written twice, because the prefix is pasted at run time and the
-# rest is a constant.
+# Each call site must pass a bare name: an expression such as `x$color` gives
+# c("$", "x", "color") and breaks the storage, not only the message.
 
 # `is.na()` answers once per element, and `||` has wanted a length of 1 since
 # R 4.3. So `is.na(x) || (... && length(x) == 1)` raises R's own error on a
 # vector -- "'length = 2' in coercion to 'logical(1)'" -- before reaching the
-# length test that is written right there. Measured 2026-12-16 on seven
-# arguments of fp_text(), fp_par(), fp_cell() and fp_border(). The refusal was
-# always right; only the reason shown was not, and it named neither the
-# argument nor the function. Asking for the length first costs one call.
+# length test that is written right there. Asking for the length first costs
+# one call, and keeps the refusal naming the argument and the function.
 is_na_scalar <- function(x) {
   length(x) == 1 && is.na(x)
 }
@@ -160,8 +151,6 @@ check_set_class <- function(obj, value, cl, call = parent.frame()) {
   obj
 }
 
-# The two texts each written twice, said once.
-#
 # `what` is the maker to name as the way out: fp_border() for a border,
 # sp_lineend() for a line end. A class with no maker of its own falls back to
 # naming nothing, which is still better than the bare sentence.
@@ -272,9 +261,8 @@ default_rpr <- data.frame(
 
 # The second family of this file: these four check without storing, and fp_text()
 # alone uses them, through `if (is_bool(bold)) { ... }`. They are kept because
-# that is what the twelve call sites expect, but their messages are now the same
-# as the storing family's -- six of the ten duplicated texts of the package were
-# the same sentence written once here and once there.
+# that is what the twelve call sites expect, and they say the same thing as the
+# storing family.
 is_positive_numeric <- function(x, call = parent.frame()) {
   varname <- as.character(substitute(x))
   test <- is_na_scalar(x) || (is.numeric(x) && length(x) == 1 && x >= 0)

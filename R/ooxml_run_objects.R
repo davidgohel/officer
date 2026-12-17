@@ -39,9 +39,7 @@ to_html <- function(x, ...) {
 }
 
 
-# The same two texts stood in run_bookmark() and run_comment(), and in
-# external_img() and floating_external_img(). None said what it had been given,
-# and the first named ftext alone where four functions make a run.
+# What was given is named, and four functions make a run, not ftext alone.
 stop_not_a_run <- function(run, call = parent.frame()) {
   cli::cli_abort(
     c(
@@ -322,9 +320,7 @@ run_autonum <- function(
 ) {
   bkm <- check_bookmark_id(bkm)
 
-  # One check per argument, so that the message names the one at fault. The
-  # block this replaces tested seven conditions at once and reported whichever
-  # failed first as its own source code.
+  # One check per argument, so that the message names the one at fault.
   if (!is.numeric(tnd) || length(tnd) != 1L || tnd < 0) {
     cli::cli_abort(c(
       "Incorrect input for {.arg tnd}",
@@ -1257,9 +1253,7 @@ as.data.frame.external_img <- function(x, ...) {
 temp_blipfill <- function(value, ns = "p") {
   # external_img() accepts several paths, but nothing can place them: neither
   # this helper nor either of its callers, to_wml.external_img() and
-  # to_pml.external_img(), loops. Without this the `if` below ran on a vector
-  # and R raised "the condition has length > 1", from inside a call the user
-  # never made.
+  # to_pml.external_img(), loops. Without this the `if` below runs on a vector.
   if (length(value) != 1) {
     cli::cli_abort(
       c(

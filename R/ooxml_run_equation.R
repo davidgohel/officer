@@ -121,8 +121,8 @@ check_equatags <- function() {
   )
 }
 
-# Run properties of the math runs: only the size and the color, the font of
-# an equation is the math font of the document.
+# Run properties of the math runs: the size and the colour only, the font of
+# an equation being the math font of the document.
 equation_rpr_wml <- function(pr) {
   if (is.null(pr)) {
     return(NULL)
@@ -171,8 +171,8 @@ math_jc <- function(text.align) {
   if (length(out) != 1L || is.na(out)) "centerGroup" else out
 }
 
-# A paragraph that only contains equations, as Word writes it: a math
-# paragraph (m:oMathPara), equations in display style.
+# A paragraph that only contains equations: a math paragraph (m:oMathPara),
+# equations in display style.
 equation_par_wml <- function(chunks, fp_p) {
   eqs <- vapply(
     chunks,
@@ -216,10 +216,9 @@ equation_rpr_pml <- function(pr) {
   paste0("<a:rPr", size, ">", fill, "</a:rPr>")
 }
 
-# The equations of PowerPoint (and of the text boxes of Excel) are in an
-# a14:m element, read by Office 2010 and later, inside mc:AlternateContent.
-# As PowerPoint writes them: an inline equation is an m:oMath, the equations
-# of a paragraph that only contains equations are in an m:oMathPara.
+# An inline equation is an m:oMath; the equations of a paragraph that holds
+# nothing else are in an m:oMathPara. For PowerPoint and the text boxes of
+# Excel, inside an a14:m within mc:AlternateContent.
 a14_math_pml <- function(x) {
   paste0(
     "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\">",
@@ -261,13 +260,10 @@ equation_par_pml <- function(chunks, fp_p) {
 
 # Excel ----
 
-# Size (inches) of a text box that only contains paragraphs of equations,
-# from the size computed by equatags::equation_size() (font 'STIX Two Math',
-# a little larger than 'Cambria Math'), the paddings of the paragraphs and
-# the insets of the text box (0.1 inch left and right, 0.05 inch top and
-# bottom); NULL when a paragraph contains something else. Without `prop`,
-# the size of the equations is the default size of a text box in Excel, 11
-# points.
+# Size (inches) of a text box that only contains paragraphs of equations:
+# equatags::equation_size(), the paddings of the paragraphs and the insets of
+# the text box (0.1 inch left and right, 0.05 inch top and bottom). NULL when a
+# paragraph contains something else; without `prop`, 11 points.
 equation_textbox_size <- function(value) {
   pars <- lapply(value, fortify_fpar)
   if (!length(pars) || !all(vapply(pars, is_equation_par, NA))) {
@@ -306,13 +302,10 @@ equation_textbox_size <- function(value) {
 
 # HTML ----
 
-# The style of KaTeX draws equations at 1.21 em (`.katex {font-size:
-# 1.21em}`). The font size is set on the element `.katex` itself, so that
-# equations have the size of the text around them, as in 'flextable'
-# (`.katex{font-size:1em}`), 'Word' and `equatags::equation_size()`: 1 em,
-# or the font size of `prop`. An equation alone in its paragraph follows the
-# alignment and the spacing of the paragraph (KaTeX centers them, with
-# margins).
+# The font size is set on the element `.katex` itself, so that equations have
+# the size of the text around them: 1 em, or the font size of `prop`. An
+# equation alone in its paragraph follows the alignment and the spacing of the
+# paragraph.
 #' @export
 to_html.run_equation <- function(x, display = FALSE, ...) {
   out <- equatags::transform_mathjax(x$value, to = "html", display = display)
@@ -355,10 +348,9 @@ can_draw_equations <- function() {
     "equation_grob" %in% getNamespaceExports("equatags")
 }
 
-# RTF has no equations readable by every reader: an equation is a PNG image
-# drawn by equatags::equation_grob() (R >= 4.3), lowered by its depth
-# (`\dn`, in half points) so that its baseline is the baseline of the text.
-# Without the size of `prop`, 11 points.
+# An equation is a PNG image drawn by equatags::equation_grob() (R >= 4.3),
+# lowered by its depth (`\dn`, in half points) so that its baseline is the
+# baseline of the text. Without the size of `prop`, 11 points.
 #' @export
 to_rtf.run_equation <- function(x, display = FALSE, ...) {
   if (!can_draw_equations()) {

@@ -159,8 +159,7 @@ print.rpptx <- function(x, target = NULL, preview = FALSE, ...) {
 
   if (!grepl(x = target, pattern = "\\.(pptx)$", ignore.case = TRUE)) {
     # Said the way print.rdocx() says it: the path as a file, what the format
-    # expects, and the way out. {.val } on a path gives straight quotes, and the
-    # extension used to be written in hand-typed apostrophes.
+    # expects, and the way out.
     cli::cli_abort(c(
       "Cannot write {.file {target}}",
       "x" = "A PowerPoint presentation ends in {.val .pptx}.",
@@ -170,8 +169,7 @@ print.rpptx <- function(x, target = NULL, preview = FALSE, ...) {
 
   if (is_windows() && is_doc_open(target)) {
     # Said the way print.rdocx() says it: the path as a file rather than a
-    # quoted value, what locks it, and the way out. The two messages answer the
-    # same situation and used to read nothing alike.
+    # quoted value, what locks it, and the way out.
     cli::cli_abort(c(
       "Cannot write {.file {target}}",
       "x" = "The presentation is open in PowerPoint, which locks the file.",

@@ -74,11 +74,8 @@ doc_properties <- function(x) {
   out
 }
 
-# Four of these blocks were identical but for the name of the property, so the
-# sentence was written four times and the name pasted into it. None said what
-# the value actually was: "The value for property 'title' is not a string."
-# left the reader to guess whether they had passed a number, a vector of three,
-# or a factor.
+# Said once for the four properties, and the value is shown: a number, a vector
+# of three and a factor are not the same mistake.
 warn_core_property <- function(
   name,
   value,

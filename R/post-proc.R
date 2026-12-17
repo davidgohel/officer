@@ -40,8 +40,7 @@ process_images <- function(
       "r" = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     )
   )
-  # an id that is already the id of a relationship is kept, whatever its
-  # form: Word and PowerPoint also write ids such as "R5c1e9f0a2b3d4e6f"
+  # an id that is already the id of a relationship is kept, whatever its form
   embeds <- xml_attr(hl_nodes, "embed")
   which_to_add <- hl_nodes[
     !grepl("^rId[0-9]+$", embeds) & !embeds %in% relationships$get_ids()
@@ -142,8 +141,7 @@ process_links <- function(doc_obj, type = "wml") {
   } else {
     hl_nodes <- xml_find_all(doc_obj$get(), "/descendant::a:hlinkClick[@r:id]")
   }
-  # an id that is already the id of a relationship is kept, whatever its
-  # form: Word and PowerPoint also write ids such as "Ra88d5b3b687d4616"
+  # an id that is already the id of a relationship is kept, whatever its form
   ids <- xml_attr(hl_nodes, "id")
   which_to_add <- hl_nodes[!grepl("^rId[0-9]+$", ids) & !ids %in% rel$get_ids()]
   hl_ref <- unique(xml_attr(which_to_add, "id"))
@@ -389,10 +387,9 @@ sanitize_images <- function(x, warn_user = TRUE) {
             "r" = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
           )
         )
-        # VML images (e.g. OLE object previews) reference their media through <v:imagedata>, not <a:blip>.
-        # Every reference counts, whatever the form of its id: Word also
-        # writes ids such as "R5c1e9f0a2b3d4e6f", and an image referenced so
-        # was deleted as unused
+        # VML images (e.g. OLE object previews) reference their media through
+        # <v:imagedata>, not <a:blip>. Every reference counts, whatever the form of
+        # its id.
         imagedata_nodes <- xml_find_all(
           doc_part$get(),
           "/descendant::v:imagedata[@r:id]",

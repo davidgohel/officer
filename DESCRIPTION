@@ -128,6 +128,5 @@ Collate:
     'shorcuts.R'
     'docx_append_context.R'
     'utils-xml.R'
-    'deprecated.R'
     'zzz.R'
 Config/roxygen2/version: 8.1.2

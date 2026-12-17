@@ -37,7 +37,7 @@ replace_xml_body_from_chr <- function(x, xml_str) {
 #' @noRd
 fix_empty_ids_in_wml <- function(xml_str) {
   # only the lines holding an empty id are rewritten
-  idx <- which(grepl(" id=\"\"", xml_str, fixed = TRUE))
+  idx <- grep(" id=\"\"", xml_str, fixed = TRUE)
   if (length(idx) < 1) {
     return(xml_str)
   }
@@ -127,9 +127,7 @@ fix_img_refs_in_wml <- function(
 }
 
 # The start tag of an <a:blip> whose r:embed is a file path, whatever comes
-# before r:embed: another producer than officer (a Python library, a
-# post-processing tool) can write a namespace declaration or attributes
-# there, and pandoc copies the raw XML as it is.
+# before r:embed.
 blip_embed_pattern <- "<a:blip\\b[^>]*?\\sr:embed=\"([^\"]+)\""
 
 # Register the files referenced by <a:blip r:embed="path"> and replace each
@@ -141,9 +139,8 @@ fix_blip_embeds <- function(
   media_dir = "word/media",
   media_rel_dir = "media"
 ) {
-  # only the lines holding an <a:blip> are searched and rewritten: the
-  # whole document is otherwise copied by each regular expression
-  idx <- which(grepl("<a:blip", xml_str, fixed = TRUE))
+  # only the lines holding an <a:blip> are searched and rewritten
+  idx <- grep("<a:blip", xml_str, fixed = TRUE)
   if (length(idx) < 1) {
     return(xml_str)
   }
@@ -151,8 +148,7 @@ fix_blip_embeds <- function(
   m <- gregexpr(blip_embed_pattern, lines, perl = TRUE)
   tags <- regmatches(lines, m)
   paths <- sub(blip_embed_pattern, "\\1", unlist(tags), perl = TRUE)
-  # an id that is already the id of a relationship is kept, whatever its
-  # form: Word also writes ids such as "R5c1e9f0a2b3d4e6f"
+  # an id that is already the id of a relationship is kept, whatever its form
   paths <- unique(paths[!grepl("^rId[0-9]+$", paths)])
   paths <- setdiff(paths, relationships$get_ids())
   if (length(paths) < 1) {
@@ -318,8 +314,7 @@ fix_hyperlink_refs_in_wml <- function(xml_str, doc_obj) {
     "\\1",
     hyperlink_nodes_chr
   )
-  # an id that is already the id of a relationship is kept, whatever its
-  # form: Word also writes ids such as "Ra88d5b3b687d4616"
+  # an id that is already the id of a relationship is kept, whatever its form
   hyperlink_values <- setdiff(unique(hyperlink_values), rel$get_ids())
   if (length(hyperlink_values) < 1) {
     return(xml_str)
@@ -363,9 +358,8 @@ fix_hyperlink_refs_in_wml <- function(xml_str, doc_obj) {
 #' @return A character string (WML) with all custom style tags replaced by standard OOXML style references.
 #' @noRd
 convert_custom_styles_in_wml <- function(xml_str, styles) {
-  # only the lines naming a style are searched and rewritten: each regular
-  # expression otherwise copies the whole document, once per style
-  idx <- which(grepl("stlname=", xml_str, fixed = TRUE))
+  # only the lines naming a style are searched and rewritten
+  idx <- grep("stlname=", xml_str, fixed = TRUE)
   if (length(idx) < 1) {
     return(xml_str)
   }
@@ -522,7 +516,7 @@ process_comments_content <- function(x, comments, xml_str) {
   comments_summary$fake_id <- gsub(
     "<w:commentReference w:officer=\"true\" w:id=\"([^\"]+)\">",
     "\\1",
-    xml_str[comments_summary$reference_position],
+    xml_str[comments_summary$reference_position]
   )
   comments_summary$new_id <- seq(
     from = index,
@@ -576,7 +570,7 @@ extract_comments <- function(x, xml_str, index) {
   stops <- grep("</w:comment>", xml_str, fixed = TRUE)
 
   # the regular expressions are run on the lines marked by officer only
-  marked <- which(grepl("w:officer=\"true\"", xml_str, fixed = TRUE))
+  marked <- grep("w:officer=\"true\"", xml_str, fixed = TRUE)
   reference_positions <- marked[grep(
     "<w:commentReference w:officer=\"true\"",
     xml_str[marked],
