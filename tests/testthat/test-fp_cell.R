@@ -1,16 +1,17 @@
 source("utils.R")
 
 test_that("fp_cell", {
-  expect_error(fp_cell(text.direction = "sdqsd"), "must be one of")
-  expect_error(fp_cell(margin = -2), "must be a positive integer scalar")
-  expect_error(fp_cell(border = fp_text()), "border must be a fp_border object")
+  expect_error(fp_cell(text.direction = "sdqsd"), '"sdqsd" is not one of')
+  expect_error(fp_cell(margin = -2), "`margin` is -2")
+  # fp_border() is named as the way out, which the bare sentence never was.
+  expect_error(fp_cell(border = fp_text()), "officer::fp_border")
   expect_error(
     fp_cell(border.bottom = fp_text()),
-    "border.bottom must be a fp_border object"
+    "Incorrect input for `border.bottom`"
   )
   expect_error(
     fp_cell(background.color = "#340F2A78d"),
-    " must be a valid color"
+    "is not a colour"
   )
   x <- fp_cell()
   x <- update(

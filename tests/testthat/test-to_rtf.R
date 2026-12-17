@@ -8,7 +8,7 @@ test_that("to_rtf works with default strings and ftext", {
   ft <- ftext("Some text", properties2)
   expect_equal(
     to_rtf(ft),
-    "{%font:Arial%\\b\\fs20%ftcolor:black% %ftshading:yellow%Some text\\highlight0}"
+    "{%font:Arial%\\b\\fs20%ftcolor:black% %ftshading:yellow%Some text\\highlight0 }"
   )
 })
 
@@ -408,8 +408,92 @@ test_that("a picture to convert for RTF needs package magick", {
   png <- tempfile(fileext = ".png")
   writeBin(as.raw(1:3), png)
 
-  local_mocked_bindings(has_magick = function() FALSE)
-  expect_error(rtf_image_blip(gif), "package 'magick' is required.*\\.gif")
+  # rlang::check_installed() replaced has_magick() here, so the absence of the
+  # package is simulated on it rather than on a predicate of ours. The point of
+  # the test is unchanged: the message names the file that needs converting.
+  local_mocked_bindings(
+    check_installed = function(pkg, reason = NULL, ...) {
+      cli::cli_abort("The package {.pkg {pkg}} is required {reason}")
+    },
+    .package = "rlang"
+  )
+  expect_error(rtf_image_blip(gif), "magick")
+  expect_error(rtf_image_blip(gif), "\\.gif")
   # a PNG is written as is, magick is not needed
   expect_equal(rtf_image_blip(png)$hex, "010203")
+})
+
+test_that("fp_par(shading.color) shades the paragraph", {
+  # It was read nowhere: ppr_rtf() never looked at shading.color, so the value
+  # was accepted and dropped without a word. Checked in Word, not only in the
+  # bytes: the PDF it produces holds one full-width rectangle per line of the
+  # paragraph, in the asked colour.
+  ppr <- function(...) officer:::ppr_rtf(fp_par(...))
+
+  expect_match(ppr(shading.color = "orange"), "%ftparbg:orange%", fixed = TRUE)
+  expect_match(ppr(shading.color = "#ADD8E6"), "%ftparbg:#ADD8E6%", fixed = TRUE)
+
+  # transparent and NA leave the paragraph alone.
+  expect_false(grepl("ftparbg", ppr(shading.color = "transparent")))
+  expect_false(grepl("ftparbg", ppr()))
+
+  # The marker becomes \cbpatN in the written file, numbered from the colour
+  # table, and nothing is left unresolved.
+  f <- tempfile(fileext = ".rtf")
+  d <- rtf_doc(normal_par = fp_par(), normal_chunk = fp_text_lite())
+  d <- rtf_add(d, fpar(ftext("plain")))
+  d <- rtf_add(d, fpar(
+    ftext("shaded"), fp_p = fp_par(shading.color = "orange")
+  ))
+  print(d, target = f)
+  txt <- paste(readLines(f, warn = FALSE), collapse = "\n")
+
+  expect_match(txt, "\\\\cbpat[0-9]+")
+  expect_false(grepl("%ftparbg", txt, fixed = TRUE))
+  # The colour reached the table: orange is 255, 165, 0.
+  expect_match(txt, "red255\\\\green165\\\\blue0")
+
+  # A cell's background keeps its own control word, \clcbpat, which is not the
+  # same as a paragraph's.
+  expect_match(
+    officer:::tcpr_rtf(fp_cell(background.color = "orange")),
+    "%ftbgcolor:orange%", fixed = TRUE
+  )
+})
+
+test_that("a highlighted run does not eat the next run's leading space", {
+  # RTF consumes the space that follows a control word as its delimiter, so
+  # \highlight0 used to take the next run's own leading space with it and Word
+  # rendered two words joined -- measured as "jaunea l'interieur". It only
+  # showed when the run carried no other property, a group's closing brace
+  # being a delimiter of its own.
+  jaune <- fp_text_lite(shading.color = "yellow")
+
+  # The delimiter is there, and the run's own space survives it.
+  expect_match(
+    to_rtf(ftext("mot", jaune)), "\\\\highlight0 $"
+  )
+  p <- fpar(ftext("mot", jaune), ftext(" apres"))
+  expect_match(to_rtf(p), "\\highlight0  apres", fixed = TRUE)
+
+  # Two highlighted runs in a row keep both spaces.
+  p2 <- fpar(
+    ftext("un", jaune), ftext(" et "), ftext("deux", jaune), ftext(" fin")
+  )
+  rtf <- to_rtf(p2)
+  expect_match(rtf, "\\highlight0  et ", fixed = TRUE)
+  expect_match(rtf, "\\highlight0  fin", fixed = TRUE)
+
+  # Nothing is added where the caller did not ask for a space: Word rendered
+  # "surlignecolle" as one word, as written.
+  p3 <- fpar(ftext("mot", jaune), ftext("colle"))
+  expect_match(to_rtf(p3), "\\highlight0 colle", fixed = TRUE)
+
+  # A run that carries another property is wrapped in a group, and that path
+  # is unchanged apart from the delimiter.
+  p4 <- fpar(
+    ftext("mot", fp_text_lite(shading.color = "yellow", bold = TRUE)),
+    ftext(" apres")
+  )
+  expect_match(to_rtf(p4), "\\highlight0 } apres", fixed = TRUE)
 })

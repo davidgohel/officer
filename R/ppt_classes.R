@@ -288,16 +288,19 @@ slide <- R6Class(
           if (index <= length(type_matches)) {
             id <- type_matches[index]
           } else {
-            stop(
-              type,
-              " can only have ",
-              length(type_matches),
-              " element(s) but index is set to ",
-              index
-            )
+            cli::cli_abort(c(
+              "Incorrect input for {.arg index}",
+              "x" = "{.val {type}} names {length(type_matches)} element{?s} of this layout, and {.arg index} is {.val {index}}.",
+              "i" = "An {.arg index} runs from 1 to {length(type_matches)}."
+            ))
           }
         } else {
-          stop("type ", type, " is not available in the slide layout")
+          cli::cli_abort(c(
+            "Cannot find a placeholder of this type.",
+            "x" = "The slide layout has no {.val {type}}.",
+            "i" = "It holds: {.val {unique(out$type)}}.",
+            "i" = "{.fn officer::layout_properties} lists them."
+          ))
         }
         out <- out[id, ]
       }

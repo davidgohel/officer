@@ -24,12 +24,7 @@ cursor_begin <- function(x) {
 #' Set the cursor at a bookmark that has previously been set.
 #' @export
 cursor_bookmark <- function(x, id) {
-  xpath_ <- sprintf("/descendant::w:bookmarkStart[@w:name='%s']", id)
-  bm_start <- xml_find_first(x$doc_obj$get(), xpath_)
-
-  if (inherits(bm_start, "xml_missing")) {
-    stop("cannot find bookmark ", shQuote(id), call. = FALSE)
-  }
+  bm_start <- bookmark_start_or_stop(x$doc_obj$get(), id)
 
   bm_id <- xml_attr(bm_start, "id")
 
@@ -43,11 +38,12 @@ cursor_bookmark <- function(x, id) {
     !inherits(match_node, "xml_missing")
   })
   if (!any(test_start)) {
-    stop(
-      "bookmark ",
-      shQuote(id),
-      " has not been found in the document",
-      call. = FALSE
+    cli::cli_abort(
+      c(
+        "The cursor cannot reach bookmark {.val {id}}.",
+        "x" = "It exists, but not in a paragraph or a table of the body, a header or a footer.",
+        "i" = "{.fn officer::body_replace_text_at_bkm} works on a bookmark wherever it is."
+      )
     )
   }
 
@@ -59,11 +55,12 @@ cursor_bookmark <- function(x, id) {
 
   on_same_par <- test_start == test_end
   if (!all(on_same_par)) {
-    stop(
-      "bookmark ",
-      shQuote(id),
-      " does not end in the same paragraph (or is on the whole paragraph)",
-      call. = FALSE
+    cli::cli_abort(
+      c(
+        "The cursor cannot be set on bookmark {.val {id}}.",
+        "x" = "It starts in one paragraph and ends in another, and the cursor is set on a single element.",
+        "i" = "Select the text inside one paragraph in Word and bookmark that, or use {.fn officer::body_replace_text_at_bkm}, which does not move the cursor."
+      )
     )
   }
 
@@ -90,10 +87,29 @@ cursor_end <- function(x) {
 cursor_reach_index <- function(x, index) {
   l_ <- length(x$officer_cursor$nodes_names)
   if (l_ < 1) {
-    stop("document contains no element", call. = FALSE)
+    cli::cli_abort(
+      c(
+        "The document holds no element, so the cursor has nowhere to go.",
+        "i" = "Add content first, with {.fn officer::body_add_par} for example."
+      )
+    )
+  }
+  if (!is.numeric(index) || length(index) != 1) {
+    cli::cli_abort(
+      c(
+        "Incorrect input for {.arg index}",
+        "x" = "Expected a single number but got {.obj_type_friendly {index}}."
+      )
+    )
   }
   if (!between(index, 1, l_)) {
-    stop("invalid index ", index, " (", l_, " element(s))", call. = FALSE)
+    cli::cli_abort(
+      c(
+        "Incorrect input for {.arg index}",
+        "x" = "{.arg index} is {.val {index}}, and the document holds {l_} element{?s}.",
+        "i" = "An index runs from 1 to {l_}; {.fn officer::docx_summary} lists what is there."
+      )
+    )
   }
   x$officer_cursor$which <- index
   x
@@ -114,13 +130,16 @@ cursor_reach <- function(x, keyword, fixed = FALSE) {
   )
 
   if (length(nodes_with_text) < 1) {
-    stop("no text found in the document", call. = FALSE)
+    cli::cli_abort(c(
+      "This document has no text to search.",
+      "i" = "{.fn officer::body_add_par} adds a paragraph."
+    ))
   }
 
   text_ <- xml_text(nodes_with_text)
   test_ <- grepl(pattern = keyword, x = text_, fixed = fixed)
   if (!any(test_)) {
-    stop(keyword, " has not been found in the document", call. = FALSE)
+    cli::cli_abort("Cannot find {.val {keyword}} in this document.")
   }
   x$officer_cursor$which <- which(test_)[1]
   x
@@ -140,7 +159,10 @@ cursor_reach_test <- function(x, keyword) {
   )
 
   if (length(nodes_with_text) < 1) {
-    stop("no text found in the document", call. = FALSE)
+    cli::cli_abort(c(
+      "This document has no text to search.",
+      "i" = "{.fn officer::body_add_par} adds a paragraph."
+    ))
   }
 
   text_ <- xml_text(nodes_with_text)
@@ -212,7 +234,13 @@ ooxml_on_cursor <- function(x, node) {
   }
   node <- xml_find_first(node, as.character(x), ns = ns_wml_main)
   if (inherits(node, "xml_missing")) {
-    stop("cursor does not correspond to any node", call. = FALSE)
+    cli::cli_abort(
+      c(
+        "The cursor points at no element of the document.",
+        "x" = "Its position is {.val {as.character(x)}}, which matches nothing.",
+        "i" = "{.fn officer::cursor_begin} and {.fn officer::cursor_end} set it again."
+      )
+    )
   }
   node
 }
@@ -244,7 +272,18 @@ cursor_replace_nodename <- function(x, what) {
   x
 }
 cursor_delete <- function(x, what) {
-  stopifnot(x$nodes_names[x$which] == what)
+  # An invariant, not an argument check: the caller can do nothing about it.
+  # It stays worth a message because it is reachable from `body_remove()` when
+  # the cursor's list of names falls out of the order of the body, which is
+  # what test-cursor-bookkeeping.R guards. "x$nodes_names[x$which] == what is
+  # not TRUE" told whoever hit it nothing it could report.
+  if (!identical(x$nodes_names[x$which], what)) {
+    cli::cli_abort(c(
+      "Internal error: the cursor does not point at the block being removed.",
+      "x" = "The cursor says {.val {x$nodes_names[x$which]}} at position {x$which}, the document says {.val {what}}.",
+      "i" = "This is a bug in officer; please report it with the document at {.url https://github.com/davidgohel/officer/issues}."
+    ))
+  }
   x$nodes_names <- x$nodes_names[-x$which]
   if (x$which > length(x$nodes_names)) {
     x$which <- x$which - 1L

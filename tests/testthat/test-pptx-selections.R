@@ -23,9 +23,11 @@ test_that("check slide selection", {
 
 test_that("check errors", {
   x <- read_pptx()
-  expect_error(slide_summary(x), "Presentation contains no slide")
-  expect_error(remove_slide(x), "Presentation contains no slide to delete")
-  expect_error(on_slide(x, index = 1), "Presentation contains no slide")
+  # The four sites share stop_if_no_slide() now, which names add_slide() as the
+  # way out; "no slide to delete" said the same thing a fourth way.
+  expect_error(slide_summary(x), "This presentation has no slide")
+  expect_error(remove_slide(x), "officer::add_slide")
+  expect_error(on_slide(x, index = 1), "This presentation has no slide")
 
   x <- add_slide(x, "Title and Content", "Office Theme")
   x <- ph_with(x, "Hello world", location = ph_location_type(type = "body"))

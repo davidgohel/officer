@@ -37,6 +37,12 @@ body_add_img <- function(
   unit = "in",
   alt = ""
 ) {
+  # src is one filename, as documented. Without this the first `if` below runs
+  # on a file_type of length 2 or 0 -- "the condition has length > 1", or
+  # "argument is of length zero" -- and neither says what was expected. Note
+  # that external_img() *is* vectorised on purpose and keeps accepting several.
+  stop_if_not_scalar_character(src, "src")
+
   if (is.null(style)) {
     style <- x$default_styles$paragraph
   }
@@ -46,9 +52,7 @@ body_add_img <- function(
   file_type <- gsub("(.*)(\\.[a-zA-Z0-9]+)$", "\\2", src)
 
   if (file_type %in% ".svg") {
-    if (!requireNamespace("rsvg")) {
-      stop("package 'rsvg' is required to convert svg file to rasters.")
-    }
+    rlang::check_installed("rsvg", reason = "to turn an SVG file into a raster.")
 
     file <- tempfile(fileext = ".png")
     rsvg::rsvg_png(src, file = file)
@@ -111,8 +115,17 @@ body_add_img <- function(
 #' @export
 #' @family functions for adding content
 body_add_docx <- function(x, src, pos = "after") {
+  # One document, as documented. Two used to reach a `grepl()` inside an `if`
+  # with two logicals: "the condition has length > 1".
+  stop_if_not_scalar_character(src, "src")
+
   if (grepl(" ", basename(src))) {
-    stop("The basename of the file to be inserted cannot contain spaces.")
+    cli::cli_abort(c(
+      "Cannot insert {.file {src}}",
+      "x" = "A space in the file name cannot be written in the document.",
+      "i" = "Only the file name counts here, not the folders above it.",
+      "i" = "Rename the file, or copy it under a name without spaces."
+    ))
   }
 
   xml_elt <- to_wml(block_pour_docx(file = src), add_ns = TRUE)
@@ -284,11 +297,9 @@ body_add_gg <- function(
   unit = "in",
   ...
 ) {
-  if (!requireNamespace("ggplot2")) {
-    stop("package ggplot2 is required to use this function")
-  }
+  rlang::check_installed("ggplot2", reason = "to draw a plot.")
 
-  stopifnot(inherits(value, "gg"))
+  stop_if_not_class(value, "gg", arg = "value")
 
   args <- sys.call()
   if ("units" %in% names(args[-1])) {
@@ -358,7 +369,7 @@ body_add_gg <- function(
 #' print(doc_1, target = tempfile(fileext = ".docx"))
 #' @family functions for adding content
 body_add_blocks <- function(x, blocks, pos = "after") {
-  stopifnot(inherits(blocks, "block_list"))
+  stop_if_not_class(blocks, "block_list", arg = "blocks")
 
   if (length(blocks) > 0) {
     pos_vector <- rep("after", length(blocks))
@@ -397,7 +408,7 @@ body_add_blocks <- function(x, blocks, pos = "after") {
 #' print(doc, target = tempfile(fileext = ".docx"))
 #' @family functions for adding content
 body_add_list <- function(x, items, pos = "after") {
-  stopifnot(inherits(items, "block_list_items"))
+  stop_if_not_class(items, "block_list_items", arg = "items")
 
   wml_items <- to_wml(items, add_ns = TRUE)
   pars <- strsplit(wml_items, "(?<=</w:p>)", perl = TRUE)[[1L]]
@@ -717,13 +728,9 @@ body_add_plot <- function(
 #' doc <- body_add_caption(doc, caption)
 #' print(doc, target = tempfile(fileext = ".docx"))
 body_add_caption <- function(x, value, pos = "after") {
-  stopifnot(inherits(value, "block_caption"))
+  stop_if_not_class(value, "block_caption", arg = "value")
   if (!value$style %in% x$styles$style_name) {
-    stop(
-      "caption is using style ",
-      shQuote(value$style),
-      " that does not exist in the Word document."
-    )
+    stop_no_such_style(value$style, x$styles$style_name)
   }
   out <- to_wml(value, add_ns = TRUE, base_document = x)
   body_add_xml(x = x, str = out, pos = pos)
@@ -857,7 +864,12 @@ body_remove <- function(x) {
   cursor_elt <- docx_current_block_xml(x)
 
   if (is.null(cursor_elt)) {
-    warning("There is nothing left to remove in the document")
+    cli::cli_warn(
+      c(
+        "!" = "Nothing left to remove at the cursor.",
+        "i" = "{.fn officer::cursor_begin} and the other {.code cursor_*} functions move it."
+      )
+    )
     return(x)
   }
   x$officer_cursor <- cursor_delete(x$officer_cursor, xml_name(cursor_elt))
@@ -1096,11 +1108,7 @@ body_add.data.frame <- function(
 body_add.block_caption <- function(x, value, ...) {
   chkDots(...)
   if (!value$style %in% x$styles$style_name) {
-    stop(
-      "caption is using style ",
-      shQuote(value$style),
-      " that does not exist in the Word document."
-    )
+    stop_no_such_style(value$style, x$styles$style_name)
   }
 
   xml_elt <- to_wml(value, add_ns = TRUE, base_document = x)
@@ -1181,9 +1189,7 @@ body_add.external_img <- function(x, value, style = "Normal", ...) {
   file_type <- gsub("(.*)(\\.[a-zA-Z0-9]+)$", "\\2", value)
 
   if (file_type %in% ".svg") {
-    if (!requireNamespace("rsvg")) {
-      stop("package 'rsvg' is required to convert svg file to rasters.")
-    }
+    rlang::check_installed("rsvg", reason = "to turn an SVG file into a raster.")
 
     file <- tempfile(fileext = ".png")
     rsvg::rsvg_png(src, file = file)
@@ -1277,9 +1283,7 @@ body_add.gg <- function(
   unit = "in",
   ...
 ) {
-  if (!requireNamespace("ggplot2")) {
-    cli::cli_abort("package ggplot2 is required to use this function")
-  }
+  rlang::check_installed("ggplot2", reason = "to draw a plot.")
 
   args <- sys.call()
   if ("units" %in% names(args[-1])) {

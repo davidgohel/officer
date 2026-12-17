@@ -67,11 +67,19 @@ print.rdocx <- function(
   }
 
   if (!grepl(x = target, pattern = "\\.(docx)$", ignore.case = TRUE)) {
-    stop(target, " should have '.docx' extension.")
+    cli::cli_abort(c(
+      "Cannot write {.file {target}}",
+      "x" = "A Word document ends in {.val .docx}.",
+      "i" = "{.fn officer::print.rdocx} writes the format it was read as."
+    ))
   }
 
   if (is_windows() && is_doc_open(target)) {
-    stop(target, " is open. To write to this document, please, close it.")
+    cli::cli_abort(c(
+      "Cannot write {.file {target}}",
+      "x" = "The document is open in Word, which locks the file.",
+      "i" = "Close it, or write to another name."
+    ))
   }
 
   # write the xml to a tempfile in a formatted way so that grepl is easy

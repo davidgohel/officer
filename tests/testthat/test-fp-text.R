@@ -279,5 +279,5 @@ test_that("hidden text", {
   doc <- read_xml(wml_str(format(fp, type = "wml")))
   expect_true(wml_is_bold(doc))
   expect_false(inherits(xml_find_first(doc, "/w:document/w:rPr/w:color"), "xml_missing"))
-  expect_error(fp_text(hidden = "yes"), "hidden must be a boolean")
+  expect_error(fp_text(hidden = "yes"), "Expected `TRUE` or `FALSE` but got a string")
 })

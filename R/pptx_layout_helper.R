@@ -12,6 +12,17 @@
 #' @return The `rpptx` object.
 layout_default <- function(x, layout = NULL, master = NULL, as_list = FALSE) {
   stop_if_not_rpptx(x)
+  # One layout and one master. NULL reads the current default and a single NA
+  # clears it, both documented, so only those two pass; two values used to
+  # reach an `||` further down and raise "'length = 2' in coercion to
+  # 'logical(1)'".
+  effacement <- function(v) length(v) == 1 && is.na(v)
+  if (!is.null(layout) && !effacement(layout)) {
+    stop_if_not_scalar_character(layout, "layout")
+  }
+  if (!is.null(master) && !effacement(master)) {
+    stop_if_not_scalar_character(master, "master")
+  }
 
   if (as_list) {
     return(x$layout_default)

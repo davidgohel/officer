@@ -834,8 +834,8 @@ test_that("as_base64 with NA values", {
 })
 
 test_that("as_base64 with invalid input", {
-  expect_error(as_base64(123), "'x' must be a character vector")
-  expect_error(as_base64(list("a", "b")), "'x' must be a character vector")
+  expect_error(as_base64(123), "Expected a character vector")
+  expect_error(as_base64(list("a", "b")), "Expected a character vector")
 })
 
 test_that("from_base64 with multiple values", {
@@ -857,13 +857,13 @@ test_that("from_base64 with NA values", {
 })
 
 test_that("from_base64 with invalid input type", {
-  expect_error(from_base64(123), "'x' must be a character vector")
+  expect_error(from_base64(123), "Expected a character vector")
 })
 
 test_that("from_base64 with invalid base64 string", {
   expect_error(
     from_base64("not_valid_base64!!!"),
-    "Failed to decode Base64 element"
+    "Cannot decode a Base64 element"
   )
 })
 
@@ -928,6 +928,41 @@ test_that("image_to_base64 with multiple non-existent files", {
     image_to_base64(c(fake1, fake2)),
     "File\\(s\\) not found"
   )
+})
+
+# A file name holding a brace used to break the error rather than raise it: the
+# name was pasted into the message with paste0(), and cli_abort() reads its
+# message as a glue template, so `{plot}` was evaluated as the base function and
+# "cannot coerce type 'closure'" came out in place of the real message -- with
+# the rlang_error class lost along with it. Measured on 2026-12-15. The names
+# are interpolated now, which is what makes them data rather than template.
+
+test_that("a brace in a file name does not break the unknown-format error", {
+  braced <- file.path(tempdir(), "logo{plot}.xyz")
+  writeLines("test", braced)
+  on.exit(unlink(braced), add = TRUE)
+
+  # `{plot}` is the trap: it names a function that exists, so a template would
+  # evaluate it and fail at converting a closure. `{style}` names nothing and
+  # would fail differently, which is why the test says which one it uses.
+  expect_error(
+    image_to_base64(braced),
+    "Unknown image\\(s\\) format",
+    class = "rlang_error"
+  )
+  expect_error(image_to_base64(braced), "logo\\{plot\\}\\.xyz")
+})
+
+test_that("a brace in a file name does not break the missing-file error", {
+  braced <- file.path(tempdir(), "absent{plot}.png")
+  expect_false(file.exists(braced))
+
+  expect_error(
+    image_to_base64(braced),
+    "File\\(s\\) not found",
+    class = "rlang_error"
+  )
+  expect_error(image_to_base64(braced), "absent\\{plot\\}\\.png")
 })
 
 test_that("VML v:imagedata media is preserved on save (#730)", {

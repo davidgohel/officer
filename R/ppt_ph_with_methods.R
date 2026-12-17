@@ -441,15 +441,13 @@ ph_with.gg <- function(
 ) {
   location_ <- fortify_location(location, doc = x)
   slide <- x$slide$get_slide(x$cursor)
-  if (!requireNamespace("ggplot2")) {
-    stop("package ggplot2 is required to use this function")
-  }
+  rlang::check_installed("ggplot2", reason = "to draw a plot.")
 
   slide <- x$slide$get_slide(x$cursor)
   width <- location_$width
   height <- location_$height
 
-  stopifnot(inherits(value, "gg"))
+  stop_if_not_class(value, "gg", arg = "value")
   file <- tempfile(fileext = ".png")
   agg_png(
     filename = file,
@@ -513,10 +511,11 @@ ph_with.plot_instr <- function(x, value, location, res = 300, ...) {
   on.exit(unlink(dirname, recursive = TRUE, force = TRUE))
 
   if (length(file) > 1) {
-    stop(
-      length(file),
-      " files have been produced. Multiple plot are not supported"
-    )
+    cli::cli_abort(c(
+      "A placeholder holds one plot.",
+      "x" = "The code drew {length(file)} plots.",
+      "i" = "Draw one per call, or arrange them into a single plot first."
+    ))
   }
 
   ext_img <- external_img(file, width = width, height = height)

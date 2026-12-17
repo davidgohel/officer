@@ -142,7 +142,10 @@ dir_slide <- R6Class(
     get_slide = function(id) {
       l_ <- self$length()
       if (is.null(id) || !between(id, 1, l_)) {
-        stop("unvalid id ", id, " (", l_, " slide(s))", call. = FALSE)
+        cli::cli_abort(c(
+          "No slide at index {.val {id}}.",
+          "x" = "This presentation has {l_} slide{?s}, so the index is between 1 and {l_}."
+        ))
       }
       index <- which(names(private$collection) == private$slides_list[id])
       private$collection[[index]]
@@ -312,7 +315,10 @@ dir_notesSlide <- R6Class(
     get_slide = function(id) {
       l_ <- self$length()
       if (is.null(id) || !between(id, 1, l_)) {
-        stop("unvalid id ", id, " (", l_, " slide(s))", call. = FALSE)
+        cli::cli_abort(c(
+          "No slide at index {.val {id}}.",
+          "x" = "This presentation has {l_} slide{?s}, so the index is between 1 and {l_}."
+        ))
       }
       private$collection[[id]]
     },

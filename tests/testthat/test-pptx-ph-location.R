@@ -306,7 +306,7 @@ test_that("pptx ph labels", {
     {
       x |> add_slide("layout_without_placeholders", xxx = "abc")
     },
-    regex = "The layout has no placeholders!"
+    regex = "no placeholder at all"
   )
 
   expect_error(
@@ -314,7 +314,7 @@ test_that("pptx ph labels", {
       x <- x |> add_slide("layout_without_placeholders")
       x |> phs_with(xxx = "abc")
     },
-    regex = "The layout has no placeholders!"
+    regex = "no placeholder at all"
   )
 
   # edge case: duplicate labels
@@ -355,7 +355,8 @@ test_that("as_ph_location", {
     {
       as_ph_location(df[, -(1:2)])
     },
-    regexp = "missing column values:width,height",
+    # The old message pasted the names with no separator: "values:width,height".
+    regexp = "missing columns",
     fixed = TRUE
   )
 

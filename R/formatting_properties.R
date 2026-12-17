@@ -1,6 +1,30 @@
 # check properties helpers ----
+#
+# These ten both check a value and store it: `obj[[varname]] <- value` uses the
+# name of the variable the caller passed, which is why substitute() is here and
+# why they are not the stop_if_not_* family of utils.R, which stores nothing.
+# Verified over all 106 call sites: each passes a bare name, so substitute()
+# yields one. An expression such as `x$color` would give c("$", "x", "color")
+# and break the storage, not only the message; no call site does that.
+#
+# What they used to say was "color must be a valid color." -- the argument, the
+# rule, and nothing else. The value refused was never shown, and `call. = FALSE`
+# dropped the name of the function the user had called. Six of the ten texts
+# were also written twice, because the prefix is pasted at run time and the
+# rest is a constant.
 
-check_spread_integer <- function(obj, value, dest) {
+# `is.na()` answers once per element, and `||` has wanted a length of 1 since
+# R 4.3. So `is.na(x) || (... && length(x) == 1)` raises R's own error on a
+# vector -- "'length = 2' in coercion to 'logical(1)'" -- before reaching the
+# length test that is written right there. Measured 2026-12-16 on seven
+# arguments of fp_text(), fp_par(), fp_cell() and fp_border(). The refusal was
+# always right; only the reason shown was not, and it named neither the
+# argument nor the function. Asking for the length first costs one call.
+is_na_scalar <- function(x) {
+  length(x) == 1 && is.na(x)
+}
+
+check_spread_integer <- function(obj, value, dest, call = parent.frame()) {
   varname <- as.character(substitute(value))
   if (is.numeric(value) && length(value) == 1 && value >= 0) {
     for (i in dest) {
@@ -11,15 +35,15 @@ check_spread_integer <- function(obj, value, dest) {
       obj[[varname]] <- value
     }
   } else {
-    stop(varname, " must be a positive integer scalar.", call. = FALSE)
+    stop_not_positive_scalar(varname, value, "integer", call = call)
   }
   obj
 }
 
-check_set_color <- function(obj, value) {
+check_set_color <- function(obj, value, call = parent.frame()) {
   varname <- as.character(substitute(value))
-  if (!is.color(value) && !is.na(value)) {
-    stop(varname, " must be a valid color.", call. = FALSE)
+  if (length(value) != 1 || (!is.color(value) && !is.na(value))) {
+    stop_not_a_colour(varname, value, call = call)
   } else {
     obj[[varname]] <- value
   }
@@ -27,20 +51,20 @@ check_set_color <- function(obj, value) {
 }
 
 
-check_set_border <- function(obj, value) {
+check_set_border <- function(obj, value, call = parent.frame()) {
   varname <- as.character(substitute(value))
   if (!inherits(value, "fp_border")) {
-    stop(varname, " must be a fp_border object.", call. = FALSE)
+    stop_not_this_class(varname, value, "fp_border", call = call)
   } else {
     obj[[varname]] <- value
   }
   obj
 }
 
-check_spread_border <- function(obj, value, dest) {
+check_spread_border <- function(obj, value, dest, call = parent.frame()) {
   varname <- as.character(substitute(value))
   if (!inherits(value, "fp_border")) {
-    stop(varname, " must be a fp_border object.", call. = FALSE)
+    stop_not_this_class(varname, value, "fp_border", call = call)
   }
   for (i in dest) {
     obj[[i]] <- value
@@ -48,79 +72,168 @@ check_spread_border <- function(obj, value, dest) {
   obj
 }
 
-check_set_integer <- function(obj, value) {
+check_set_integer <- function(obj, value, call = parent.frame()) {
   varname <- as.character(substitute(value))
-  if (is.na(value) || (is.numeric(value) && length(value) == 1 && value >= 0)) {
+  if (is_na_scalar(value) || (is.numeric(value) && length(value) == 1 && value >= 0)) {
     obj[[varname]] <- as.integer(value)
   } else {
-    stop(varname, " must be a positive integer scalar.", call. = FALSE)
+    stop_not_positive_scalar(varname, value, "integer", call = call)
   }
   obj
 }
 
-check_set_numeric <- function(obj, value) {
+check_set_numeric <- function(obj, value, call = parent.frame()) {
   varname <- as.character(substitute(value))
-  if (is.na(value) || (is.numeric(value) && length(value) == 1 && value >= 0)) {
+  if (is_na_scalar(value) || (is.numeric(value) && length(value) == 1 && value >= 0)) {
     obj[[varname]] <- as.double(value)
   } else {
-    stop(varname, " must be a positive numeric scalar.", call. = FALSE)
+    stop_not_positive_scalar(varname, value, "numeric", call = call)
   }
   obj
 }
 
 
-check_set_bool <- function(obj, value) {
+check_set_bool <- function(obj, value, call = parent.frame()) {
   varname <- as.character(substitute(value))
-  if (is.na(value) || (is.logical(value) && length(value) == 1)) {
+  if (is_na_scalar(value) || (is.logical(value) && length(value) == 1)) {
     obj[[varname]] <- value
   } else {
-    stop(varname, " must be a boolean", call. = FALSE)
+    stop_not_a_bool(varname, value, call = call)
   }
   obj
 }
-check_set_chr <- function(obj, value) {
+check_set_chr <- function(obj, value, call = parent.frame()) {
   varname <- as.character(substitute(value))
-  if (is.na(value) || (is.character(value) && length(value) == 1)) {
+  if (is_na_scalar(value) || (is.character(value) && length(value) == 1)) {
     obj[[varname]] <- value
   } else {
-    stop(varname, " must be a string", call. = FALSE)
+    stop_not_a_string(varname, value, call = call)
   }
   obj
 }
 
-check_set_choice <- function(obj, value, choices) {
+check_set_choice <- function(obj, value, choices, call = parent.frame()) {
   varname <- as.character(substitute(value))
 
-  if (is.na(value)) {
+  if (is_na_scalar(value)) {
     obj[[varname]] <- value
   } else {
     if (is.character(value) && length(value) == 1) {
       if (!value %in% choices) {
-        stop(
-          varname,
-          " must be one of ",
-          paste(shQuote(choices), collapse = ", "),
-          call. = FALSE
+        cli::cli_abort(
+          c(
+            "Incorrect input for {.arg {varname}}",
+            "x" = "{.val {value}} is not one of {.or {.val {choices}}}."
+          ),
+          call = call
         )
       }
       obj[[varname]] <- value
     } else {
-      stop(varname, " must be a character scalar.", call. = FALSE)
+      cli::cli_abort(
+        c(
+          "Incorrect input for {.arg {varname}}",
+          "x" = "Expected a single string but got {.obj_type_friendly {value}}.",
+          "i" = "One of {.or {.val {choices}}}."
+        ),
+        call = call
+      )
     }
   }
 
   obj
 }
 
-check_set_class <- function(obj, value, cl) {
+check_set_class <- function(obj, value, cl, call = parent.frame()) {
   varname <- as.character(substitute(value))
-  cl_str <- sprintf(" must be a %s object.", cl)
   if (!inherits(value, cl)) {
-    stop(varname, cl_str, call. = FALSE)
+    stop_not_this_class(varname, value, cl, call = call)
   } else {
     obj[[varname]] <- value
   }
   obj
+}
+
+# The two texts each written twice, said once.
+#
+# `what` is the maker to name as the way out: fp_border() for a border,
+# sp_lineend() for a line end. A class with no maker of its own falls back to
+# naming nothing, which is still better than the bare sentence.
+stop_not_this_class <- function(varname, value, cl, call = parent.frame()) {
+  maker <- switch(cl,
+    fp_border = "{.fn officer::fp_border} makes one.",
+    fp_tabs = "{.fn officer::fp_tabs} makes one, from {.fn officer::fp_tab} values.",
+    sp_lineend = "{.fn officer::sp_lineend} makes one.",
+    NULL
+  )
+  cli::cli_abort(
+    c(
+      "Incorrect input for {.arg {varname}}",
+      "x" = "Expected {.cls {cl}} but got {.cls {class(value)[1]}}.",
+      "i" = maker
+    ),
+    call = call
+  )
+}
+
+stop_not_a_colour <- function(varname, value, call = parent.frame()) {
+  cli::cli_abort(
+    c(
+      "Incorrect input for {.arg {varname}}",
+      "x" = if (length(value) != 1) {
+        "{.arg {varname}} holds {length(value)} values, and one is expected."
+      } else {
+        "{.val {value}} is not a colour."
+      },
+      "i" = "A name from {.fn grDevices::colors}, or {.val #RRGGBB}, or {.code NA} for none."
+    ),
+    call = call
+  )
+}
+
+stop_not_a_bool <- function(varname, value, call = parent.frame()) {
+  cli::cli_abort(
+    c(
+      "Incorrect input for {.arg {varname}}",
+      "x" = if (length(value) != 1) {
+        "{.arg {varname}} holds {length(value)} values, and one is expected."
+      } else {
+        "Expected {.code TRUE} or {.code FALSE} but got {.obj_type_friendly {value}}."
+      }
+    ),
+    call = call
+  )
+}
+
+stop_not_a_string <- function(varname, value, call = parent.frame()) {
+  cli::cli_abort(
+    c(
+      "Incorrect input for {.arg {varname}}",
+      "x" = if (length(value) != 1) {
+        "{.arg {varname}} holds {length(value)} values, and one is expected."
+      } else {
+        "Expected a single string but got {.obj_type_friendly {value}}."
+      }
+    ),
+    call = call
+  )
+}
+
+stop_not_positive_scalar <- function(varname, value, kind, call = parent.frame()) {
+  reason <- if (is.numeric(value) && length(value) == 1) {
+    "{.arg {varname}} is {.val {value}}, and it must be 0 or more."
+  } else if (is.numeric(value)) {
+    "{.arg {varname}} holds {length(value)} values, and one is expected."
+  } else {
+    "Expected a single {kind} of 0 or more but got {.obj_type_friendly {value}}."
+  }
+  cli::cli_abort(
+    c(
+      "Incorrect input for {.arg {varname}}",
+      "x" = reason
+    ),
+    call = call
+  )
 }
 
 default_rpr <- data.frame(
@@ -145,35 +258,40 @@ default_rpr <- data.frame(
   lang.bidi = NA_character_
 )
 
-is_positive_numeric <- function(x) {
+# The second family of this file: these four check without storing, and fp_text()
+# alone uses them, through `if (is_bool(bold)) { ... }`. They are kept because
+# that is what the twelve call sites expect, but their messages are now the same
+# as the storing family's -- six of the ten duplicated texts of the package were
+# the same sentence written once here and once there.
+is_positive_numeric <- function(x, call = parent.frame()) {
   varname <- as.character(substitute(x))
-  test <- is.na(x) || (is.numeric(x) && length(x) == 1 && x >= 0)
+  test <- is_na_scalar(x) || (is.numeric(x) && length(x) == 1 && x >= 0)
   if (!test) {
-    stop(varname, " must be a positive numeric scalar.", call. = FALSE)
+    stop_not_positive_scalar(varname, x, "numeric", call = call)
   }
   test
 }
-is_bool <- function(x) {
+is_bool <- function(x, call = parent.frame()) {
   varname <- as.character(substitute(x))
-  test <- is.na(x) || (is.logical(x) && length(x) == 1)
+  test <- is_na_scalar(x) || (is.logical(x) && length(x) == 1)
   if (!test) {
-    stop(varname, " must be a boolean.", call. = FALSE)
+    stop_not_a_bool(varname, x, call = call)
   }
   test
 }
-is_color <- function(x) {
+is_color <- function(x, call = parent.frame()) {
   varname <- as.character(substitute(x))
-  test <- is.na(x) || is.color(x)
+  test <- is_na_scalar(x) || (length(x) == 1 && is.color(x))
   if (!test) {
-    stop(varname, " must be a valid color.", call. = FALSE)
+    stop_not_a_colour(varname, x, call = call)
   }
   test
 }
-is_character <- function(x) {
+is_character <- function(x, call = parent.frame()) {
   varname <- as.character(substitute(x))
-  test <- is.na(x) || (is.character(x) && length(x) == 1)
+  test <- is_na_scalar(x) || (is.character(x) && length(x) == 1)
   if (!test) {
-    stop(varname, " must be a string", call. = FALSE)
+    stop_not_a_string(varname, x, call = call)
   }
   test
 }
@@ -336,8 +454,12 @@ fp_text_lite <- function(
 #' @param type output type - one of 'wml', 'pml', 'html', 'rtf'.
 #' @export
 format.fp_text <- function(x, type = "wml", ...) {
-  stopifnot(length(type) == 1)
-  stopifnot(type %in% c("wml", "pml", "html", "rtf"))
+  if (!is_scalar_character(type) || !type %in% c("wml", "pml", "html", "rtf")) {
+    cli::cli_abort(c(
+      "Incorrect input for {.arg type}",
+      "x" = "{.arg type} is one of {.or {.val {c('wml', 'pml', 'html', 'rtf')}}}, not {.val {type}}"
+    ))
+  }
 
   if (type == "wml") {
     rpr_wml(x)
@@ -348,7 +470,13 @@ format.fp_text <- function(x, type = "wml", ...) {
   } else if (type == "rtf") {
     rpr_rtf(x)
   } else {
-    stop("unimplemented type")
+    # Unreachable: `type` is checked against these four at the top of the
+    # function. It stays as a guard because a fifth format added to that check
+    # and not here would otherwise fall through in silence.
+    cli::cli_abort(c(
+      "Internal error: no writer for {.val {type}}.",
+      "i" = "This is a bug in officer; please report it at {.url https://github.com/davidgohel/officer/issues}."
+    ))
   }
 }
 
@@ -405,6 +533,7 @@ update.fp_text <- function(
   hidden,
   ...
 ) {
+  chkDots(...)
   if (!missing(font.size)) {
     object <- check_set_numeric(obj = object, font.size)
   }
@@ -566,6 +695,7 @@ fp_border <- function(color = "black", style = "solid", width = 1) {
 #' update(border, style = "dotted", width = 3)
 #' @export
 update.fp_border <- function(object, color, style, width, ...) {
+  chkDots(...)
   if (!missing(color)) {
     object <- check_set_color(object, color)
   }
@@ -693,7 +823,11 @@ fp_tabs <- function(...) {
   if (length(out) > 0) {
     are_fp_tab <- sapply(out, inherits, "fp_tab")
     if (!all(are_fp_tab)) {
-      stop("Function `fp_tabs()` only accept `fp_tab` objects as arguments.")
+      cli::cli_abort(c(
+        "Incorrect input for {.fn officer::fp_tabs}",
+        "x" = "{cli::qty(sum(!are_fp_tab))}Argument{?s} {.val {which(!are_fp_tab)}} {cli::qty(sum(!are_fp_tab))}{?is/are} not {.cls fp_tab}.",
+        "i" = "{.fn officer::fp_tab} makes one, from a position and a kind."
+      ))
     }
   }
 
@@ -847,7 +981,7 @@ fp_par <- function(
   }
 
   if (!is.null(tabs)) {
-    out[["tabs"]] <- tabs
+    out <- check_set_class(obj = out, value = tabs, cl = "fp_tabs")
   }
 
   out <- check_set_chr(obj = out, word_style)
@@ -855,7 +989,7 @@ fp_par <- function(
   out$first_line <- validate_indent(first_line, "first_line")
   out$hanging <- validate_indent(hanging, "hanging")
 
-  out$keep_with_next <- keep_with_next
+  out <- check_set_bool(out, keep_with_next)
   out <- check_set_bool(out, page_break_before)
   class(out) <- "fp_par"
 
@@ -867,12 +1001,15 @@ validate_indent <- function(value, name) {
     return(NA_real_)
   }
   if (!is.numeric(value) || length(value) != 1) {
-    stop(
-      "`",
-      name,
-      "` must be NA or a single numeric value (points).",
-      call. = FALSE
-    )
+    cli::cli_abort(c(
+      "Incorrect input for {.arg {name}}",
+      "x" = if (!is.numeric(value)) {
+        "Expected a number but got {.obj_type_friendly {value}}."
+      } else {
+        "{.arg {name}} holds {length(value)} values, and one is expected."
+      },
+      "i" = "An indent is a number of points, or {.code NA} for none."
+    ))
   }
   as.numeric(value)
 }
@@ -934,8 +1071,12 @@ fp_par_lite <- function(
 #' @export
 #' @importFrom grDevices col2rgb
 format.fp_par <- function(x, type = "wml", ...) {
-  stopifnot(length(type) == 1)
-  stopifnot(type %in% c("wml", "pml", "html", "rtf"))
+  if (!is_scalar_character(type) || !type %in% c("wml", "pml", "html", "rtf")) {
+    cli::cli_abort(c(
+      "Incorrect input for {.arg type}",
+      "x" = "{.arg type} is one of {.or {.val {c('wml', 'pml', 'html', 'rtf')}}}, not {.val {type}}"
+    ))
+  }
 
   if (type == "wml") {
     ppr_wml(x)
@@ -946,7 +1087,13 @@ format.fp_par <- function(x, type = "wml", ...) {
   } else if (type == "rtf") {
     ppr_rtf(x)
   } else {
-    stop("unimplemented")
+    # Unreachable: `type` is checked against these four at the top of the
+    # function. It stays as a guard because a fifth format added to that check
+    # and not here would otherwise fall through in silence.
+    cli::cli_abort(c(
+      "Internal error: no writer for {.val {type}}.",
+      "i" = "This is a bug in officer; please report it at {.url https://github.com/davidgohel/officer/issues}."
+    ))
   }
 }
 #' @export
@@ -1019,8 +1166,11 @@ update.fp_par <- function(
   hanging,
   word_style,
   page_break_before,
+  line_spacing,
+  tabs,
   ...
 ) {
+  chkDots(...)
   if (!missing(text.align)) {
     object <- check_set_choice(
       obj = object,
@@ -1098,6 +1248,12 @@ update.fp_par <- function(
   }
   if (!missing(page_break_before)) {
     object <- check_set_bool(object, page_break_before)
+  }
+  if (!missing(line_spacing)) {
+    object <- check_set_numeric(obj = object, line_spacing)
+  }
+  if (!missing(tabs)) {
+    object <- check_set_class(obj = object, value = tabs, cl = "fp_tabs")
   }
 
   object
@@ -1222,8 +1378,12 @@ fp_cell <- function(
 #' @param type output type - one of 'wml', 'pml', 'html', 'rtf'.
 #' @param ... further arguments - not used
 format.fp_cell <- function(x, type = "wml", ...) {
-  stopifnot(length(type) == 1)
-  stopifnot(type %in% c("wml", "pml", "html", "rtf"))
+  if (!is_scalar_character(type) || !type %in% c("wml", "pml", "html", "rtf")) {
+    cli::cli_abort(c(
+      "Incorrect input for {.arg type}",
+      "x" = "{.arg type} is one of {.or {.val {c('wml', 'pml', 'html', 'rtf')}}}, not {.val {type}}"
+    ))
+  }
 
   if (type == "wml") {
     tcpr_wml(x)
@@ -1234,7 +1394,13 @@ format.fp_cell <- function(x, type = "wml", ...) {
   } else if (type == "rtf") {
     tcpr_rtf(x)
   } else {
-    stop("unimplemented")
+    # Unreachable: `type` is checked against these four at the top of the
+    # function. It stays as a guard because a fifth format added to that check
+    # and not here would otherwise fall through in silence.
+    cli::cli_abort(c(
+      "Internal error: no writer for {.val {type}}.",
+      "i" = "This is a bug in officer; please report it at {.url https://github.com/davidgohel/officer/issues}."
+    ))
   }
 }
 
@@ -1274,6 +1440,7 @@ update.fp_cell <- function(
   colspan = 1,
   ...
 ) {
+  chkDots(...)
   if (!missing(border)) {
     object <- check_spread_border(
       obj = object,

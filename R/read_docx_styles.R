@@ -269,16 +269,7 @@ get_style_id <- function(data, style, type) {
   ref <- data[data$style_type == type, ]
 
   if (!style %in% ref$style_name) {
-    t_ <- shQuote(ref$style_name, type = "sh")
-    t_ <- paste(t_, collapse = ", ")
-    t_ <- paste0("c(", t_, ")")
-    stop(
-      "could not match any style named ",
-      shQuote(style, type = "sh"),
-      " in ",
-      t_,
-      call. = FALSE
-    )
+    stop_no_such_style(style, ref$style_name, quoi = paste(type, "style"))
   }
   ref$style_id[ref$style_name == style]
 }

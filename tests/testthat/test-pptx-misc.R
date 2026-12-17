@@ -305,7 +305,7 @@ test_that("slide_visible", {
   slide_visible(x) <- c(TRUE, FALSE, TRUE)
   expect_equal(slide_visible(x), c(TRUE, FALSE, TRUE))
   expect_warning(
-    regexp = "Value is not length 1 or same length as number of slides",
+    regexp = "`value` holds 2 values for 3 slides",
     slide_visible(x) <- c(TRUE, FALSE) # warns that rhs values are recycled
   )
   expect_equal(slide_visible(x), c(TRUE, FALSE, TRUE))

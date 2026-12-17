@@ -213,6 +213,9 @@ docx_embed_font <- function(
 
 # Detect font files from gdtools::sys_fonts() for a given family
 detect_font_files <- function(font_family) {
+  # Not rlang::check_installed(): this message offers a way out that is not
+  # installing the package, and check_installed() carries a reason but no
+  # bullets of its own.
   if (!requireNamespace("gdtools", quietly = TRUE)) {
     cli::cli_abort(c(
       "Package {.pkg gdtools} is required to auto-detect font files.",

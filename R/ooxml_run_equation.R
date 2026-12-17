@@ -84,11 +84,19 @@
 run_equation <- function(x, prop = NULL) {
   check_equatags()
   if (!is.character(x) || length(x) != 1L || is.na(x)) {
-    stop("`x` must be a single LaTeX string.", call. = FALSE)
+    cli::cli_abort(c(
+      "Incorrect input for {.arg x}",
+      "x" = if (!is.character(x)) {
+        "Expected a single string but got {.obj_type_friendly {x}}."
+      } else if (length(x) != 1L) {
+        "{.arg x} holds {length(x)} values, and one is expected."
+      } else {
+        "{.arg x} is {.code NA}."
+      },
+      "i" = "A LaTeX equation, without its delimiters: {.val a^2 + b^2 = c^2}."
+    ))
   }
-  if (!is.null(prop) && !inherits(prop, "fp_text")) {
-    stop("`prop` must be NULL or an object made by fp_text().", call. = FALSE)
-  }
+  stop_if_not_class(prop, "fp_text", arg = "prop", null_ok = TRUE)
   z <- list(value = x, pr = prop)
   class(z) <- c("run_equation", "run")
   z
@@ -106,16 +114,11 @@ format.run_equation <- function(x, ...) {
 }
 
 check_equatags <- function() {
-  if (
-    !requireNamespace("equatags", quietly = TRUE) ||
-      utils::packageVersion("equatags") < "0.4.0"
-  ) {
-    stop(
-      "Package 'equatags' (>= 0.4.0) is required for equations: ",
-      "install.packages(\"equatags\").",
-      call. = FALSE
-    )
-  }
+  rlang::check_installed(
+    "equatags",
+    version = "0.4.0",
+    reason = "to write equations."
+  )
 }
 
 # Run properties of the math runs: only the size and the color, the font of
@@ -354,10 +357,12 @@ can_draw_equations <- function() {
 #' @export
 to_rtf.run_equation <- function(x, display = FALSE, ...) {
   if (!can_draw_equations()) {
-    warning(
-      "Equations are written as LaTeX text in RTF: drawing them needs ",
-      "R >= 4.3.",
-      call. = FALSE
+    cli::cli_warn(
+      c(
+        "!" = "The equation is written as LaTeX text in RTF, not drawn.",
+        "i" = "Drawing needs R >= 4.3 and {.pkg equatags}; this is R {getRversion()}."
+      ),
+      call = NULL
     )
     return(str_encode_to_rtf(x$value))
   }

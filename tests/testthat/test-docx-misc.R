@@ -166,8 +166,8 @@ test_that("cursor and position", {
   doc <- cursor_reach_index(doc, 4)
   current_node <- docx_current_block_xml(doc)
   expect_equal(xml_text(current_node), "paragraph 2")
-  expect_error(cursor_reach_index(doc, 0), "invalid index")
-  expect_error(cursor_reach_index(doc, 5), "invalid index")
+  expect_error(cursor_reach_index(doc, 0), "An index runs from 1")
+  expect_error(cursor_reach_index(doc, 5), "An index runs from 1")
 
   doc <- body_remove(doc)
   doc <- body_remove(doc)
@@ -176,7 +176,7 @@ test_that("cursor and position", {
   doc <- read_docx()
   expect_warning(
     body_remove(doc),
-    "There is nothing left to remove in the document"
+    "Nothing left to remove at the cursor"
   )
 })
 
@@ -302,7 +302,7 @@ test_that("docx_dim() gives the body of the page", {
 
   # the default section of an RTF document
   expect_equal(docx_dim(rtf_doc(def_sec = ps))$body, sec_dims$body)
-  expect_error(docx_dim(fp_par()), "rdocx object, a prop_section object or an rtf object")
+  expect_error(docx_dim(fp_par()), "Expected <rdocx/prop_section/rtf>")
 })
 
 test_that("relationship ids that are not rIdN are kept", {

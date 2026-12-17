@@ -69,9 +69,7 @@ docx_set_paragraph_style <- function(
   styles_file <- file.path(x$package_dir, "word/styles.xml")
   doc <- read_xml(styles_file)
 
-  if (grepl("[^a-zA-Z0-9\\-]+", style_id)) {
-    stop("`style_id` should only contain '-', numbers and ascii characters.")
-  }
+  check_style_id(style_id)
 
   node_styles <- xml_find_first(doc, "/w:styles")
 
@@ -153,9 +151,7 @@ docx_set_character_style <- function(
   doc <- read_xml(styles_file)
   node_styles <- xml_find_first(doc, "/w:styles")
 
-  if (grepl("[^a-zA-Z0-9\\-]+", style_id)) {
-    stop("`style_id` should only contain '-', numbers and ascii characters.")
-  }
+  check_style_id(style_id)
 
   base_on <- get_style_id(data = x$styles, style = base_on, type = "character")
 
@@ -227,21 +223,11 @@ change_styles <- function(x, mapstyles) {
 
   mfrom <- match(from_styles, table_styles$style_name)
   if (anyNA(mfrom)) {
-    stop(
-      "could not find style ",
-      paste0(shQuote(from_styles[is.na(mfrom)]), collapse = ", "),
-      ".",
-      call. = FALSE
-    )
+    stop_no_such_style(from_styles[is.na(mfrom)], table_styles$style_name)
   }
   mto <- match(to_styles, table_styles$style_name)
   if (anyNA(mto)) {
-    stop(
-      "could not find style ",
-      paste0(shQuote(to_styles[is.na(mto)]), collapse = ", "),
-      ".",
-      call. = FALSE
-    )
+    stop_no_such_style(to_styles[is.na(mto)], table_styles$style_name)
   }
 
   mapping <- mapply(

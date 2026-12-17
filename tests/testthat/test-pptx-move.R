@@ -2,7 +2,7 @@ test_that("check errors", {
   x <- read_pptx()
   expect_error(
     move_slide(x, index = 2, to = 1),
-    "Presentation contains no slide"
+    "This presentation has no slide"
   )
 
   x <- read_pptx()

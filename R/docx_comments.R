@@ -20,7 +20,7 @@
 #' @example inst/examples/example_docx_comments.R
 #' @export
 docx_comments <- function(x) {
-  stopifnot(inherits(x, "rdocx"))
+  stop_if_not_class(x, "rdocx", arg = "x")
 
   comment_ids <- xml_attr(
     xml_find_all(

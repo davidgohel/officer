@@ -732,7 +732,11 @@ rpr_wml <- function(x) {
 
   if (!is.na(x$shading.color)) {
     if (is.na(x$color)) {
-      stop("shading.color must be used **with** a color.")
+      cli::cli_abort(c(
+        "A shading needs a text colour.",
+        "x" = "{.arg shading.color} is {.val {x$shading.color}} and {.arg color} is {.code NA}.",
+        "i" = "Set both, as in {.code fp_text(color = \"black\", shading.color = \"yellow\")}."
+      ))
     }
     if (!is_transparent(x$shading.color)) {
       out <- paste0(

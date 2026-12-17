@@ -24,6 +24,91 @@ and the default section of an RTF document made with `rtf_doc()`.
 
 ## Issues
 
+- When a presentation is open in PowerPoint, `print()` now says so the way
+  `print()` on a document already did: the path as a file, what locks it, and
+  the way out. The two answer the same situation and read nothing alike.
+
+- `print()` on a presentation whose target does not end in `.pptx` now says so
+  the way `print()` on a document already did, rather than quoting the path as
+  a value and the extension in hand-typed apostrophes.
+
+- A highlighted run no longer eats the next run's leading space in RTF. RTF
+  consumes the space after a control word as its delimiter, so `\highlight0`
+  took the following run's own space with it and Word rendered two words
+  joined. It showed only when the run carried no other property, a group's
+  closing brace being a delimiter of its own.
+
+- `fp_par(shading.color = )` is now written to RTF. It was read nowhere --
+  `ppr_rtf()` never looked at it -- so the colour was accepted and dropped
+  without a word, while a cell's background and a run's highlight were both
+  written. A paragraph is shaded with `\cbpat`, which is not a cell's
+  `\clcbpat`, so it needed its own colour-table marker.
+
+- Several functions that take one path checked its value without checking its
+  shape, so a vector or an empty vector reached an `if` and R answered "the
+  condition has length > 1", "argument is of length zero" or "'length = 2' in
+  coercion to 'logical(1)'" -- none of which says what was expected.
+  `body_add_img()`, `body_add_docx()`, `unpack_folder()` (which also left
+  `folder` to `zip::unzip()`, and now checks before reading or writing
+  anything, as `pack_folder()` already did), `read_docx()`, `read_pptx()` and
+  `layout_default()` now say it. `external_img()` keeps accepting several
+  files, as it always did, but placing one of those now says that one file is
+  placed at a time instead of failing inside a call the user never made.
+
+- `pptx_summary()` returned `NULL` instead of a zero-row data.frame when the
+  presentation held no content, so its type depended on what it found. As a
+  consequence `as.matrix()` on a presentation without tables died with
+  "argument is of length zero" rather than saying "No tables to extract". The
+  cause was in `rbind_match_columns()`, which dropped every zero-row frame
+  before stacking and so called `do.call(rbind, list())`; it now keeps the
+  column names it had already read.
+
+- `layout_properties()` did not check its first argument, so anything that is
+  not an `rpptx` failed on an internal field, with "$ operator is invalid for
+  atomic vectors" or "attempt to apply non-function". It now says what it
+  expects, as its siblings already did.
+
+- `layout_properties()` yielded zero rows for a layout or master name the
+  presentation does not hold, which read as "this layout has no placeholder"
+  rather than as a misspelling. It now names what the presentation does hold.
+  A layout that genuinely carries no placeholder still answers with zero rows.
+
+- `get_reference_value()` detected a LaTeX output and then refused it four
+  lines below, with a message about formats rather than about LaTeX. It now
+  refuses where it detects, and says a LaTeX or PDF output takes its styling
+  from a template. A format that is neither LaTeX nor a reference-doc format,
+  such as `"odt"`, no longer gets told about LaTeX templates.
+
+- `shape_properties_tags()` could not be called with no argument at all: its
+  default was `ln = sp_line(lwd = 0, linecmpd = "solid", ...)`, and `"solid"`
+  is not a value of `linecmpd`, whose set is `"sng"`, `"dbl"`, `"tri"`,
+  `"thinThick"` and `"thickThin"`. It would also have written `cmpd="solid"`,
+  which DrawingML does not allow. `to_pml.external_img()` carried the same
+  default. Both are now `"sng"`; no existing output changes.
+
+- `image_to_base64()` given anything but a character vector raised an error of
+  `cli` -- "Could not evaluate cli `{}` expression: `basename(filepaths)`" --
+  instead of naming what was wrong with the input.
+
+- `as.matrix()` on a `rpptx` wrote "No data in slide_id=%s, id=%s199" for
+  `slide_id = 1, id = 99`: the format template was passed to `stop()`, which
+  pastes its arguments instead of formatting them.
+
+- `get_reference_value()` detects a `latex` output and then refuses it, with a
+  message that read "format must be have value 'docx', 'pptx' or 'html'". The
+  message now says that a LaTeX output takes its styling from a template.
+
+- `ph_remove()` and its family wrote "no shape with label 'Title 1'and with id
+  5 has been found", without the space before `and`.
+
+- `from_base64("")` raised where `as_base64("")` gives `""`, breaking the
+  round trip the documentation promises: the check was `all(nchar(raw) < 1)`,
+  and `all()` of nothing is `TRUE`, so an empty result was read as a failure.
+
+- A Base64 element that cannot be decoded is no longer pasted whole into the
+  message. A Base64 string is as long as the file it holds: a 400x400 png gave
+  a message of 6416 characters.
+
 - RTF documents no longer start with a blank page when a `block_section` is
 added before any content, the pattern of `?rtf_add`: it closed an empty first
 section. Such a section now defines the first section of the document, in
@@ -181,6 +266,73 @@ merges slightly too high, they now have the same height as in a docx document;
 page breaks after such tables can move.
 - RTF: a picture that is neither PNG nor JPEG needs package 'magick' to be
 converted; the error now says so when the package is not installed.
+- `image_to_base64()` no longer fails on a file whose name holds a brace: the
+name was pasted into the error message, which `cli::cli_abort()` reads as a
+template, so a file named `logo{plot}.xyz` raised "cannot coerce type
+'closure'" in place of "Unknown image(s) format". The file names are
+interpolated now, and they are quoted in the message.
+- Arguments of the wrong class, type or length are now refused with a message
+that says the argument, what was expected and what was given, in place of the
+source code of the check: `body_add_blocks(x, 3)` says "Incorrect input for
+`blocks` / Expected <block_list> but got <numeric>" where it said
+"inherits(blocks, \"block_list\") is not TRUE". 48 checks are concerned,
+across `body_add_*()`, `body_replace_*()`, `sheet_*()`, `block_table()`,
+`unordered_list()`, `image_dims()`, `run_autonum()`, `rtf_styles_info()`,
+`rtf_set_paragraph_style()`, `as.matrix()` on a presentation and the `format()`
+methods of `fp_text()`, `fp_par()` and `fp_cell()`.
+- Errors raised by an argument check now name the function that was called:
+they read "Error in body_add_blocks(x, 3) :" instead of "Error :". This also
+applies to the checks that were already in place, such as those of
+`remove_slide()` and `ph_with()`.
+- `check_unit()` no longer prints a stray quote after the value: the message
+read '`unit` was parsec".'. It also lists the units it accepts as "in", "cm",
+or "mm", and checks every value when several are allowed.
+- A missing optional package is now reported once instead of three times, and
+offers to install it in an interactive session. `requireNamespace()` without
+`quietly = TRUE` wrote "Loading required namespace: rsvg" and "Failed with
+error: ..." of its own before the error that followed, so three messages came
+out for one problem. The 13 checks of 'rsvg', 'ggplot2', 'magick', 'equatags',
+'rmarkdown', 'knitr', 'dplyr' and 'tidyr' now go through
+`rlang::check_installed()`, which also compares the version where one is
+needed, and raises an error of class `rlib_error_package_not_found`. The
+messages were written six different ways for nine packages; they share one
+now. The check for 'gdtools' in `docx_embed_font()` keeps its own message,
+which names a way out other than installing the package: giving the font files
+through `regular`, `bold` and the others.
+- Eleven error messages were written at two or more places, and each duplicate
+is a check that was missing. They now share one, which says what the duplicate
+had no room for. A missing bookmark lists the bookmarks the document holds and
+names `docx_bookmarks()`; an empty presentation names `add_slide()`; a document
+with no text names `body_add_par()`; `read_docx()` and `read_pptx()` say which
+extension they expected; a refused colour shows the value and how to write one;
+a refused `style_id` names the character it refuses, where the message said
+"ascii characters" and a space is one. Three messages covered two causes each
+and now tell them apart: `additional_ns` distinguishes the wrong type from
+missing names, a cell reference distinguishes a shape it cannot read from a row
+number below 1, and `pack_folder()` says which zip entry and which signature.
+The typo in "unvalid id" is gone with the message that carried it, which now
+gives the index and the bounds.
+- The three `stop("unimplemented")` of the `format()` methods are unreachable
+since `type` is checked at the top of those functions. They stay as a guard
+against a fifth format added to the check and not to the writer, and say so.
+- Two error messages were only half printed. `cli_abort()` passes its `...` to
+`rlang::abort()`, where a named argument becomes a field of the condition, so
+`cli_abort("title", "x" = "detail")` printed the title and stored the detail
+in the condition instead of showing it as a bullet. The bullets of
+`resolve_location()` and `slide_visible()` are now shown.
+- `slide_visible()` now refuses a single index given to both `hide` and `show`.
+The check accepted one overlapping index, and `show` silently won because it
+is applied second: `slide_visible(x, hide = 1, show = 1)` left slide 1
+visible, where `hide = 1` alone hides it. The message already said that the
+indexes must be mutually exclusive.
+- Errors of `ph_location_type()`, `ph_location_id()`, `as_ph_location()` and
+the resolution of a `location` argument now name a function that answers:
+`layout_properties()` for the types, the ids and the columns expected,
+`plot_layout_properties()` and `layout_summary()` for a layout without
+placeholders. `ph_location_id()` also tells its three refusals apart, where
+`NULL`, an empty vector and `NA` all read "must be a positive number", and
+`as_ph_location()` lists the missing columns as "width" and "height" instead
+of pasting them as "values:width,height".
 
 # officer 0.7.9
 
@@ -230,7 +382,96 @@ the same document, whoever runs it.
 - `set_doc_properties()` now works with Excel workbooks (`rxlsx` objects),
 including custom properties.
 
-## Changes
+
+- A shape that cannot be found on a slide now lists what the slide holds, and
+  names `slide_summary()`. An `id` that names no shape says the range, a
+  `NULL` one says so instead of leaving a hole in the sentence, and a
+  `ph_location` passed where a string is expected names `ph_with()`.
+
+- A bad `anchor` for a drawing in a sheet says which of its faults it has.
+  Three different mistakes -- a wrong type, several values, the empty string --
+  shared one message and none showed the value, while the check two lines
+  below, for a malformed cell reference, already did both.
+
+- An unknown RTF style now lists the styles the document holds, as
+  `rtf_set_paragraph_style()` already did: `resolve_rtf_style()` named
+  `rtf_styles_info()` as the way to list them while holding the list itself.
+  An unsupported chunk highlight names the colour that was asked for, rather
+  than the internal marker `%ftshading:orange%`, and points at
+  `fp_text(color = )` for a colour RTF's fixed highlight table does not hold.
+
+- The cursor functions say what to do, not only what is wrong. A bookmark that
+  starts in one paragraph and ends in another said "does not end in the same
+  paragraph (or is on the whole paragraph)", a sentence holding two situations
+  and explaining neither; it now points at `body_replace_text_at_bkm()`, which
+  does not move the cursor. An index out of range shows the range and names
+  `docx_summary()`, and an empty document says to add content first.
+  `cursor_reach_index()` also checks that its index is a single number:
+  `"trois"` and `c(1, 2)` reached `between()` as they were.
+
+- A document that cannot be written now says why and where. The five bare
+  `stop()` calls of `pack_folder()` said "I cannot write there" five ways, and
+  two cases never reached them at all: a folder that exists but cannot be
+  written answered "cannot open the connection", and a file that exists and
+  cannot be written answered "Cannot open zip file ... @rzip.c:198". The hint
+  about a document still open in Word or PowerPoint is given where it can
+  apply.
+
+## Issues
+
+- Two checks of `pack_folder()` could never fire: `file.access(path)` was
+  called without `mode`, which tests existence, and both branches are reached
+  only when the path exists. They now ask about writing.
+
+- The twenty remaining bare `stop()` calls of `ooxml_run_objects.R` and
+  `ooxml_block_objects.R` now show the value they refuse and name the function
+  that makes what was wanted: `prop_section()` points at `block_list()`,
+  `page_size()`, `page_mar()` and `section_columns()`, and a run that is not a
+  run names the four functions that make one. Two sentences that stood twice
+  are written once. `external_img()` and `floating_external_img()` say which
+  file is missing, and no longer fail with "invalid 'file' argument" when
+  given something that is not a character vector.
+
+- `block_pour_docx()` now names the character of the path it refuses, and says
+  that every folder of the path counts: the message said "please rename your
+  file" where the character could sit in a folder, leaving nothing to rename.
+  `"`, `<` and `>` break the document as `&` does and were not checked at all;
+  they reached xml2 and failed with "attributes construct error [65]". A space
+  is still refused in the file name alone -- a folder of the path may hold one.
+
+- `update()` on an `fp_par` now applies `line_spacing` and `tabs`. Neither was
+  declared in the method's signature, so both were silently dropped:
+  `update(x, line_spacing = 2)` left the spacing untouched while
+  `fp_par(line_spacing = 2)` set it. The four `update()` methods also call
+  `chkDots()`, so an argument none of them knows is reported rather than
+  ignored.
+
+- `fp_par()` now checks `keep_with_next` and `tabs`, as `update()` already
+  did. `keep_with_next = "oui"` was stored as a string and the paragraph came
+  out without `<w:keepNext/>`, the opposite of what was asked; an invalid
+  `tabs` only failed later, when writing, with a message naming neither the
+  argument nor `fp_tabs()`.
+
+- Warnings now carry bullets, show the value they refuse and name a function
+  that answers, as the errors do. In particular, a replacement that matched
+  nothing names `docx_show_chunk()`, which is documented as the way to see how
+  Word holds the text; `set_doc_properties()` says what the value was rather
+  than only what it is not; and `body_remove()` points at the cursor
+  functions. The seven remaining bare `warning()` calls are gone.
+
+- A vector given to an argument of `fp_text()`, `fp_par()`, `fp_cell()` or
+  `fp_border()` is refused for its length, as it always was, but now says so:
+  these functions used to raise R's own `'length = 2' in coercion to
+  'logical(1)'`, which named neither the argument nor the function. The length
+  test was written in the condition but placed after `is.na()`, which answers
+  once per element.
+
+- The checks of `fp_text()`, `fp_par()`, `fp_cell()` and `fp_border()` now show
+  the value they refuse and name the function that was called. Six of the
+  package's duplicated messages were one sentence written once in each of the
+  two check families of `formatting_properties.R`; both families now say the
+  same thing, and `fp_border()` is named as the way out when a border is
+  expected.
 
 - `rtf_add()`, `body_add()`, `ph_with()`, `sheet_write_data()`,
 `sheet_add_drawing()`, `set_notes()` and the `ph_location*()` and
@@ -435,7 +676,12 @@ the `HyperlinkBase` property when available (#630).
 via Nix). Previously, attempting to create presentations would fail with 
 permission errors in read-only environments (#706).
 
-## Changes
+
+- Every error of the package now goes through `cli`, with the offending value
+  and a way out. An unknown style, type, label, geometry or format lists what
+  is available; a document read or written with the wrong extension says which
+  one is expected; a file name with a space says that only the name counts,
+  not the folders above it.
 
 - Defunct function `docx_reference_img()`.
 

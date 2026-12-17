@@ -1,38 +1,78 @@
-get_shape_id <- function(x, type = NULL, id = NULL, ph_label = NULL) {
+get_shape_id <- function(
+  x,
+  type = NULL,
+  id = NULL,
+  ph_label = NULL,
+  call = parent.frame()
+) {
   slsmry <- slide_summary(x)
 
   if (is.null(ph_label)) {
+    quoi <- "type"
+    cherche <- type
     sel <- which(slsmry$type %in% type)
-    if (length(sel) < 1) {
-      stop("no shape of type ", shQuote(type), " has been found")
-    }
-    sel <- sel[id]
-    if (sum(is.finite(sel)) != 1) {
-      stop(
-        "no shape of type ",
-        shQuote(type),
-        " and with id ",
-        id,
-        " has been found"
-      )
-    }
   } else {
+    quoi <- "label"
+    cherche <- ph_label
     sel <- which(slsmry$ph_label %in% ph_label)
-    if (length(sel) < 1) {
-      stop("no shape with label ", shQuote(ph_label), " has been found")
-    }
-    sel <- sel[id]
-    if (sum(is.finite(sel)) != 1) {
-      stop(
-        "no shape with label ",
-        shQuote(ph_label),
-        "and with id ",
-        id,
-        " has been found"
-      )
-    }
+  }
+  dispo <- unique(if (is.null(ph_label)) slsmry$type else slsmry$ph_label)
+
+  if (length(sel) < 1) {
+    stop_no_shape(quoi, cherche, dispo, call = call)
+  }
+  combien <- length(sel)
+  sel <- sel[id]
+  if (sum(is.finite(sel)) != 1) {
+    stop_no_shape_at_id(quoi, cherche, id, combien, call = call)
   }
   slsmry$id[sel]
+}
+
+# The four messages here named neither what the slide holds nor, for one of
+# them, an id that was NULL: "no shape with label 'Title 1'and with id  has
+# been found", the missing space included. slide_summary() is already at hand,
+# two lines above, and knows what is there. Measured 2026-12-16.
+stop_no_shape <- function(quoi, cherche, dispo, call = parent.frame()) {
+  cli::cli_abort(
+    c(
+      "Cannot find a shape with this {quoi}.",
+      "x" = if (!is.character(cherche) || length(cherche) != 1L) {
+        "Expected a single string but got {.obj_type_friendly {cherche}}."
+      } else {
+        "The slide holds no shape with {quoi} {.val {cherche}}."
+      },
+      # ph_with() takes location = ph_location_type(...), ph_remove() takes
+      # type = "body": passing one for the other is an easy mistake.
+      "i" = if (inherits(cherche, c("location_type", "location_str"))) {
+        "{.fn officer::ph_with} takes {.arg location}; this one takes {.arg type} or {.arg ph_label}, as a string."
+      },
+      "i" = if (length(dispo)) {
+        "It holds: {.val {dispo}}."
+      } else {
+        "The slide holds no shape at all."
+      },
+      "i" = "{.fn officer::slide_summary} lists them."
+    ),
+    call = call
+  )
+}
+
+stop_no_shape_at_id <- function(quoi, cherche, id, combien, call = parent.frame()) {
+  cli::cli_abort(
+    c(
+      "Cannot find a shape with this {quoi} and this {.arg id}.",
+      "x" = if (is.null(id) || !length(id)) {
+        "{.arg id} is {.code NULL}, and one shape must be named."
+      } else if (!is.numeric(id) || length(id) != 1L) {
+        "Expected a single number but got {.obj_type_friendly {id}}."
+      } else {
+        "{.arg id} is {.val {id}}, and {.val {cherche}} names {combien} shape{?s}."
+      },
+      "i" = "An {.arg id} runs from 1 to {combien} among the shapes of that {quoi}."
+    ),
+    call = call
+  )
 }
 
 

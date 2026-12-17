@@ -78,7 +78,11 @@ plot_in_png <- function(
 #' @keywords internal
 as_base64 <- function(x) {
   if (!is.character(x)) {
-    stop("'x' must be a character vector.")
+    cli::cli_abort(c(
+      "Incorrect input for {.arg x}",
+      "x" = "Expected a character vector but got {.obj_type_friendly {x}}.",
+      "i" = "To encode a file, read it with {.fn readBin} and use {.fn openssl::base64_encode}."
+    ))
   }
   z <- vapply(
     x,
@@ -107,31 +111,27 @@ as_base64 <- function(x) {
 #' @keywords internal
 from_base64 <- function(x) {
   if (!is.character(x)) {
-    stop("'x' must be a character vector of Base64 strings.")
+    cli::cli_abort(c(
+      "Incorrect input for {.arg x}",
+      "x" = "Expected a character vector but got {.obj_type_friendly {x}}.",
+      "i" = "{.fn officer::as_base64} makes what this decodes."
+    ))
   }
   z <- vapply(
     x,
     function(elem) {
       if (is.na(elem)) {
         NA_character_
+      } else if (!nzchar(elem)) {
+        # The empty string encodes to itself, so it decodes to itself:
+        # all(nchar(raw(0)) < 1) was TRUE, all() of nothing being TRUE, so the
+        # round trip the documentation promises raised instead.
+        ""
       } else {
-        raw <- tryCatch(
-          {
-            b64_str <- base64_decode(elem)
-            if (all(nchar(b64_str) < 1)) {
-              stop("empty result")
-            }
-            b64_str
-          },
-          error = function(e) {
-            stop(
-              "Failed to decode Base64 element: '",
-              elem,
-              "'.",
-              call. = FALSE
-            )
-          }
-        )
+        raw <- tryCatch(base64_decode(elem), error = function(e) raw(0))
+        if (!length(raw)) {
+          stop_cannot_decode(elem)
+        }
         rawToChar(raw)
       }
     },
@@ -194,28 +194,23 @@ mime_type <- function(paths) {
 #' rlogo <- file.path(R.home("doc"), "html", "logo.jpg")
 #' base64_str <- image_to_base64(rlogo)
 image_to_base64 <- function(filepaths) {
+  if (!is.character(filepaths) || !length(filepaths)) {
+    cli::cli_abort(c(
+      "Incorrect input for {.arg filepaths}",
+      "x" = "Expected a character vector but got {.obj_type_friendly {filepaths}}.",
+      "i" = "One or more paths to image files."
+    ))
+  }
   mimes <- mime_type(paths = filepaths)
   if (anyNA(mimes)) {
     cli::cli_abort(
-      paste0(
-        "Unknown image(s) format: ",
-        cli::ansi_collapse(
-          basename(filepaths)[is.na(mimes)],
-          trunc = 5
-        )
-      )
+      "Unknown image(s) format: {.file {basename(filepaths)[is.na(mimes)]}}"
     )
   }
 
   if (!all(file.exists(filepaths))) {
     cli::cli_abort(
-      paste0(
-        "File(s) not found: ",
-        cli::ansi_collapse(
-          basename(filepaths)[!file.exists(filepaths)],
-          trunc = 5
-        )
-      )
+      "File(s) not found: {.file {basename(filepaths)[!file.exists(filepaths)]}}"
     )
   }
 
@@ -284,4 +279,21 @@ officer_url_decode <- function(x) {
   }
   Encoding(x) <- "UTF-8"
   x
+}
+
+# The element was pasted whole into the message, and a Base64 string is as long
+# as the file it holds: a 400x400 png gave a message of 6416 characters, and a
+# 2 MB image would give one of nearly three million. Measured 2026-12-16.
+stop_cannot_decode <- function(elem, call = parent.frame()) {
+  long <- nchar(elem) > 40
+  apercu <- if (long) paste0(substr(elem, 1, 40), "...") else elem
+  taille <- if (long) cli::format_inline(" ({nchar(elem)} characters)") else ""
+  cli::cli_abort(
+    c(
+      "Cannot decode a Base64 element.",
+      "x" = "{.val {apercu}} is not Base64{taille}.",
+      "i" = "{.fn officer::as_base64} makes what this decodes."
+    ),
+    call = call
+  )
 }

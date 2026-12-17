@@ -204,13 +204,13 @@ test_that("change_styles errors when style not found", {
   mapstyles <- list("centered" = "NonExistentStyle")
   expect_error(
     change_styles(doc, mapstyles = mapstyles),
-    "could not find style.*NonExistentStyle"
+    "Unknown style: .NonExistentStyle."
   )
 
   # Error when 'to' style doesn't exist
   mapstyles <- list("NonExistentTarget" = "Normal")
   expect_error(
     change_styles(doc, mapstyles = mapstyles),
-    "could not find style.*NonExistentTarget"
+    "Unknown style: .NonExistentTarget."
   )
 })

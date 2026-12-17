@@ -231,19 +231,34 @@ ooxml_chart_uris <- function(kind = c("drawingml", "chartex")) {
 # accepted. Errors on malformed input.
 parse_cell_ref <- function(ref) {
   if (!is.character(ref) || length(ref) != 1L || is.na(ref) || !nzchar(ref)) {
-    stop(
-      "cell reference must be a single non-empty string like \"C4\"",
-      call. = FALSE
-    )
+    cli::cli_abort(c(
+      "Invalid cell reference.",
+      "x" = if (!is.character(ref)) {
+        "Expected a single string but got {.obj_type_friendly {ref}}."
+      } else if (length(ref) != 1L) {
+        "{.arg ref} holds {length(ref)} values, and one is expected."
+      } else {
+        "{.arg ref} is {if (is.na(ref)) 'NA' else 'the empty string'}."
+      },
+      "i" = "A reference is letters then digits, as in {.val C4} or {.val AB12}."
+    ))
   }
   m <- regmatches(ref, regexec("^([A-Za-z]+)([0-9]+)$", ref))[[1]]
   if (length(m) != 3L) {
-    stop("invalid cell reference: ", shQuote(ref), call. = FALSE)
+    cli::cli_abort(c(
+      "Invalid cell reference {.val {ref}}.",
+      "x" = "A reference is letters then digits, as in {.val C4} or {.val AB12}."
+    ))
   }
   letters_part <- toupper(m[2])
   row1 <- as.integer(m[3])
   if (row1 < 1L) {
-    stop("invalid cell reference: ", shQuote(ref), call. = FALSE)
+    # Reachable with "A0": the pattern above accepts any digits, and row
+    # numbering starts at 1.
+    cli::cli_abort(c(
+      "Invalid cell reference {.val {ref}}.",
+      "x" = "Rows are numbered from 1, so row {row1} does not exist."
+    ))
   }
   col1 <- 0L
   for (ch in strsplit(letters_part, "", fixed = TRUE)[[1]]) {
@@ -262,18 +277,27 @@ parse_anchor <- function(anchor) {
     return(list(from = NULL, to = NULL))
   }
   if (!is.character(anchor) || length(anchor) != 1L || !nzchar(anchor)) {
-    stop(
-      "`anchor` must be a single string like \"B2\" or \"B2:H20\"",
-      call. = FALSE
-    )
+    cli::cli_abort(c(
+      "Incorrect input for {.arg anchor}",
+      "x" = if (!is.character(anchor)) {
+        "Expected a single string but got {.obj_type_friendly {anchor}}."
+      } else if (length(anchor) != 1L) {
+        "{.arg anchor} holds {length(anchor)} values, and one is expected."
+      } else {
+        "{.arg anchor} is the empty string."
+      },
+      "i" = "One cell to place it, {.val B2}, or a range to size it, {.val B2:H20}.",
+      "i" = "{.code NULL} leaves it at a fixed position, moving with neither."
+    ))
   }
   if (grepl(":", anchor, fixed = TRUE)) {
     parts <- strsplit(anchor, ":", fixed = TRUE)[[1]]
     if (length(parts) != 2L || !all(nzchar(parts))) {
-      stop(
-        "`anchor` range must be \"FROM:TO\" (e.g. \"B2:H20\")",
-        call. = FALSE
-      )
+      cli::cli_abort(c(
+        "Incorrect input for {.arg anchor}",
+        "x" = "{.val {anchor}} is not a range of two cells.",
+        "i" = "A range is {.val FROM:TO}, as in {.val B2:H20}."
+      ))
     }
     return(list(from = parts[1], to = parts[2]))
   }
@@ -305,7 +329,10 @@ build_anchor_xml <- function(
     " xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\""
   )
   if (!is.null(to) && is.null(from)) {
-    stop("`to` requires `from` to be supplied as well", call. = FALSE)
+    cli::cli_abort(c(
+      "A drawing sized by {.arg to} needs {.arg from} as well.",
+      "i" = "Pass both corners as one range, {.val B2:H20}."
+    ))
   }
   if (!is.null(from) && !is.null(to)) {
     f <- parse_cell_ref(from)
@@ -1351,7 +1378,7 @@ add_sheet <- function(x, label) {
 #' wb <- sheet_remove(wb, sheet = default_name)
 #' print(wb, target = tempfile(fileext = ".xlsx"))
 sheet_remove <- function(x, sheet) {
-  stopifnot(inherits(x, "rxlsx"))
+  stop_if_not_class(x, "rxlsx", arg = "x")
   check_sheet_exists(x, sheet)
 
   df <- x$worksheets$get_sheets_df()
@@ -1413,7 +1440,7 @@ length.rxlsx <- function(x) {
 #' wb <- add_sheet(wb, label = "new sheet")
 #' sheet_names(wb)
 sheet_names <- function(x) {
-  stopifnot(inherits(x, "rxlsx"))
+  stop_if_not_class(x, "rxlsx", arg = "x")
   x$worksheets$sheet_names()
 }
 
@@ -1513,7 +1540,7 @@ sheet_write_data.data.frame <- function(
   ...
 ) {
   chkDots(...)
-  stopifnot(inherits(x, "rxlsx"))
+  stop_if_not_class(x, "rxlsx", arg = "x")
   check_sheet_exists(x, sheet)
   start_row <- as.integer(start_row)
   start_col <- as.integer(start_col)
@@ -1793,7 +1820,7 @@ sheet_write_data.character <- function(
   ...
 ) {
   chkDots(...)
-  stopifnot(inherits(x, "rxlsx"))
+  stop_if_not_class(x, "rxlsx", arg = "x")
   check_sheet_exists(x, sheet)
   direction <- match.arg(direction)
   start_row <- as.integer(start_row)
@@ -1836,7 +1863,7 @@ sheet_write_data.fpar <- function(
   ...
 ) {
   chkDots(...)
-  stopifnot(inherits(x, "rxlsx"))
+  stop_if_not_class(x, "rxlsx", arg = "x")
   check_sheet_exists(x, sheet)
   start_row <- as.integer(start_row)
   start_col <- as.integer(start_col)
@@ -1859,7 +1886,7 @@ sheet_write_data.block_list <- function(
   ...
 ) {
   chkDots(...)
-  stopifnot(inherits(x, "rxlsx"))
+  stop_if_not_class(x, "rxlsx", arg = "x")
   check_sheet_exists(x, sheet)
   direction <- match.arg(direction)
   start_row <- as.integer(start_row)
@@ -1869,8 +1896,11 @@ sheet_write_data.block_list <- function(
   is_fpar <- vapply(value, inherits, logical(1), what = "fpar")
   if (!all(is_fpar)) {
     cli::cli_warn(c(
-      "{.fun sheet_write_data} can only render {.cls fpar} items in a
-       {.cls block_list}; skipping {sum(!is_fpar)} non-fpar item{?s}."
+      "!" = paste0(
+        "{.fun sheet_write_data} renders only {.cls fpar} items in a ",
+        "{.cls block_list}: skipping {sum(!is_fpar)} item{?s}."
+      ),
+      "i" = "Wrap text in {.fn officer::fpar} for it to be written."
     ))
   }
   fpars <- value[is_fpar]
@@ -1997,7 +2027,7 @@ sheet_add_drawing.external_img <- function(
   chkDots(...)
   edit_as <- match.arg(edit_as)
   ft <- parse_anchor(anchor)
-  stopifnot(inherits(x, "rxlsx"))
+  stop_if_not_class(x, "rxlsx", arg = "x")
   check_sheet_exists(x, sheet)
 
   dims <- attr(value, "dims")
@@ -2068,10 +2098,8 @@ sheet_add_drawing.gg <- function(
   ...
 ) {
   edit_as <- match.arg(edit_as)
-  if (!requireNamespace("ggplot2", quietly = TRUE)) {
-    cli::cli_abort("The {.pkg ggplot2} package is required for this method.")
-  }
-  stopifnot(inherits(value, "gg"))
+  rlang::check_installed("ggplot2", reason = "to draw a plot.")
+  stop_if_not_class(value, "gg", arg = "value")
 
   file <- tempfile(fileext = ".png")
   ragg::agg_png(
@@ -2149,7 +2177,7 @@ sheet_add_drawing.block_list <- function(
   chkDots(...)
   edit_as <- match.arg(edit_as)
   ft <- parse_anchor(anchor)
-  stopifnot(inherits(x, "rxlsx"))
+  stop_if_not_class(x, "rxlsx", arg = "x")
   check_sheet_exists(x, sheet)
   is_fpar <- vapply(value, inherits, NA, what = "fpar")
   if (!all(is_fpar)) {

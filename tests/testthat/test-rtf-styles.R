@@ -14,7 +14,12 @@ test_that("rtf_doc() registers Normal and heading 1..3 with outline levels", {
 })
 
 test_that("rtf_styles_info() requires an rtf object", {
-  expect_error(rtf_styles_info(list()), "inherits")
+  # The message used to be `inherits(x, "rtf") is not TRUE`, which names an
+  # internal predicate rather than what the caller gave or wanted. It says the
+  # argument, the class expected and the class received now, and the error
+  # blames `rtf_styles_info()` rather than nothing at all.
+  expect_error(rtf_styles_info(list()), "Incorrect input for `x`")
+  expect_error(rtf_styles_info(list()), "Expected <rtf> but got <list>")
 })
 
 test_that("rtf_set_paragraph_style() inserts a new style and assigns rtf_index", {
@@ -60,7 +65,7 @@ test_that("rtf_set_paragraph_style() validates base_on against existing styles",
   doc <- rtf_doc()
   expect_error(
     rtf_set_paragraph_style(doc, style_id = "X", base_on = "nope"),
-    "does not match any existing style_id"
+    "is not a style of the document"
   )
 })
 
@@ -93,7 +98,7 @@ test_that("rtf_add() errors on an unknown style id", {
   doc <- rtf_doc()
   expect_error(
     rtf_add(doc, "x", style = "nonexistent"),
-    "is not registered"
+    "Cannot find style"
   )
 })
 

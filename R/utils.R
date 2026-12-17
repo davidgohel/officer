@@ -205,6 +205,23 @@ between <- function(x, left, right) {
 rbind_match_columns <- function(list_df) {
   col <- unique(unlist(lapply(list_df, colnames)))
   x <- Filter(function(x) nrow(x) > 0, list_df)
+
+  # do.call(rbind, list()) is NULL, so every caller used to change type when
+  # there was nothing to stack: a data.frame with rows, NULL without. The
+  # columns are known here -- col is read from every element, those with no row
+  # included -- so an empty frame carrying them is returned instead, and
+  # `result$a_column` keeps answering.
+  if (!length(x)) {
+    if (!length(col)) {
+      return(data.frame())
+    }
+    vide <- as.data.frame(
+      stats::setNames(rep(list(logical(0)), length(col)), col),
+      stringsAsFactors = FALSE
+    )
+    return(vide)
+  }
+
   x <- lapply(
     x,
     function(x, col) {
@@ -277,12 +294,11 @@ check_bookmark_id <- function(bkm) {
       nchar(bkm) > 0 &&
       grepl("[^:[:alnum:]_-]+", bkm)
     if (invalid_bkm) {
-      stop(
-        "bkm [",
-        bkm,
-        "] should only contain alphanumeric characters, ':', '-' and '_'.",
-        call. = FALSE
-      )
+      cli::cli_abort(c(
+        "Incorrect input for {.arg bkm}",
+        "x" = "{.val {bkm}} holds a character a bookmark cannot hold.",
+        "i" = "A bookmark holds letters, digits, {.val :}, {.val -} and {.val _}, and nothing else."
+      ))
     }
   }
   bkm
@@ -367,8 +383,60 @@ df_rename <- function(df, old, new) {
 }
 
 
-# replacement for stopifnot() with nicer user feedback
-stop_if_not_class <- function(x, class, arg = NULL) {
+# replacement for stopifnot() with nicer user feedback.
+#
+# `call` names the function to blame, as in stop_if_not_in_slide_range(): these
+# helpers are called from the function the user called, so the default has to
+# be its frame and not theirs. With `call = NULL`, which is what these two did,
+# the console reads "Error : Incorrect input for `blocks`" instead of "Error in
+# body_add_blocks(x, 3) : ...", and the name of the function is the most useful
+# part of that line. A helper that calls another passes its own `call` along,
+# or the blame stops at the helper.
+# The way out of a class error: the function that makes such an object. A
+# message that says what was expected and not how to get it leaves the reader
+# to search the reference index for it.
+class_faiseur <- function(class) {
+  switch(class,
+    rdocx = "officer::read_docx",
+    rpptx = "officer::read_pptx",
+    rxlsx = "officer::read_xlsx",
+    rtf = "officer::rtf_doc",
+    prop_section = "officer::prop_section",
+    NULL
+  )
+}
+
+class_maker <- function(class) {
+  switch(class,
+    block_list = "{.fn officer::block_list} makes one, from paragraphs.",
+    page_size = "{.fn officer::page_size} makes one.",
+    page_mar = "{.fn officer::page_mar} makes one.",
+    section_columns = "{.fn officer::section_columns} makes one.",
+    fp_text = "{.fn officer::fp_text} makes one.",
+    fp_par = "{.fn officer::fp_par} makes one.",
+    fp_cell = "{.fn officer::fp_cell} makes one.",
+    fp_border = "{.fn officer::fp_border} makes one.",
+    fp_tabs = "{.fn officer::fp_tabs} makes one, from {.fn officer::fp_tab} values.",
+    sp_lineend = "{.fn officer::sp_lineend} makes one.",
+    prop_section = "{.fn officer::prop_section} makes one.",
+    rdocx = "{.fn officer::read_docx} makes one.",
+    rpptx = "{.fn officer::read_pptx} makes one.",
+    rxlsx = "{.fn officer::read_xlsx} makes one.",
+    rtf = "{.fn officer::rtf_doc} makes one.",
+    NULL
+  )
+}
+
+stop_if_not_class <- function(
+  x,
+  class,
+  arg = NULL,
+  null_ok = FALSE,
+  call = parent.frame()
+) {
+  if (null_ok && is.null(x)) {
+    return(invisible(NULL))
+  }
   check <- inherits(x, what = class)
   if (!check) {
     msg_arg <- ifelse(
@@ -379,20 +447,224 @@ stop_if_not_class <- function(x, class, arg = NULL) {
     cli::cli_abort(
       c(
         msg_arg,
-        "x" = "Expected {.cls {class}} but got {.cls {class(x)[1]}}"
+        "x" = if (null_ok) {
+          "Expected {.code NULL} or {.cls {class}} but got {.cls {class(x)[1]}}"
+        } else {
+          "Expected {.cls {class}} but got {.cls {class(x)[1]}}"
+        },
+        "i" = class_maker(class)
       ),
-      call = NULL
+      call = call
     )
   }
 }
 
-
-stop_if_not_rpptx <- function(x, arg = NULL) {
-  stop_if_not_class(x, "rpptx", arg)
+# "must be one of a, b, c" was written three ways in this package: here, in
+# check_unit() and in check_set_choice(), none of them showing what was
+# received next to what is allowed.
+stop_not_a_choice <- function(value, choices, arg, call = parent.frame()) {
+  cli::cli_abort(
+    c(
+      "Incorrect input for {.arg {arg}}",
+      "x" = if (is.character(value) && length(value) == 1) {
+        "{.val {value}} is not one of {.or {.val {choices}}}."
+      } else {
+        "Expected a single string but got {.obj_type_friendly {value}}."
+      },
+      "i" = if (!(is.character(value) && length(value) == 1)) {
+        "One of {.or {.val {choices}}}."
+      }
+    ),
+    call = call
+  )
 }
 
 
-stop_if_not_integerish <- function(x, arg = NULL) {
+stop_if_not_rpptx <- function(x, arg = NULL, call = parent.frame()) {
+  stop_if_not_class(x, "rpptx", arg, call = call)
+}
+
+
+# The type and the length are told apart on purpose: `{.obj_type_friendly}`
+# calls c("a", "b") "a character vector", which is true and says nothing about
+# why it was refused. A caller who passed two strings is told that it was two.
+stop_if_not_scalar_character <- function(x, arg = NULL, call = parent.frame()) {
+  if (is_scalar_character(x)) {
+    return(invisible(NULL))
+  }
+  msg_arg <- ifelse(
+    is.null(arg),
+    "Incorrect input.",
+    "Incorrect input for {.arg {arg}}"
+  )
+  reason <- if (is.character(x)) {
+    "Expected a single string but got {length(x)} of them"
+  } else {
+    "Expected a single string but got {.obj_type_friendly {x}}"
+  }
+  cli::cli_abort(c(msg_arg, "x" = reason), call = call)
+}
+
+
+stop_if_not_scalar_logical <- function(x, arg = NULL, call = parent.frame()) {
+  if (is_scalar_logical(x)) {
+    return(invisible(NULL))
+  }
+  msg_arg <- ifelse(
+    is.null(arg),
+    "Incorrect input.",
+    "Incorrect input for {.arg {arg}}"
+  )
+  reason <- if (is.logical(x)) {
+    "Expected {.code TRUE} or {.code FALSE} but got {length(x)} values"
+  } else {
+    "Expected {.code TRUE} or {.code FALSE} but got {.obj_type_friendly {x}}"
+  }
+  cli::cli_abort(c(msg_arg, "x" = reason), call = call)
+}
+
+
+# "could not find file 'x'" was written in read_docx() and read_pptx(), and
+# neither said what the extension was expected to be -- the commonest mistake
+# being to hand one function the other's file.
+stop_if_file_missing <- function(path, what, call = parent.frame()) {
+  # Shape before value: with two paths the `||` below sees two logicals and R
+  # raises "'length = 2' in coercion to 'logical(1)'", which says nothing about
+  # what was expected. NULL stays allowed -- it means "the default template".
+  if (!is.null(path)) {
+    stop_if_not_scalar_character(path, "path", call = call)
+  }
+
+  if (is.null(path) || file.exists(path)) {
+    return(invisible(NULL))
+  }
+  cli::cli_abort(
+    c(
+      "Cannot find file {.file {path}}.",
+      "i" = "A {.val {what}} file is expected; {.code NULL} starts from the default template."
+    ),
+    call = call
+  )
+}
+
+# is_color() in formatting_properties.R does this with substitute(); these two
+# sites wrote the sentence out instead, and said nothing of the value refused.
+stop_if_not_color <- function(x, arg = NULL, call = parent.frame()) {
+  if (is.null(x) || is.color(x)) {
+    return(invisible(NULL))
+  }
+  msg_arg <- ifelse(is.null(arg), "Incorrect input.", "Incorrect input for {.arg {arg}}")
+  cli::cli_abort(
+    c(
+      msg_arg,
+      "x" = "{.val {x}} is not a colour.",
+      "i" = "A name from {.fn grDevices::colors}, or {.val #RRGGBB}, or {.code NULL} for none."
+    ),
+    call = call
+  )
+}
+
+# "`style_id` should only contain '-', numbers and ascii characters." was
+# written at both sites that check it, and "ascii characters" is wider than
+# what the pattern accepts -- a space is ascii and is refused.
+check_style_id <- function(style_id, call = parent.frame()) {
+  bad <- unlist(regmatches(style_id, gregexpr("[^a-zA-Z0-9-]", style_id)))
+  if (!length(bad)) {
+    return(invisible(NULL))
+  }
+  cli::cli_abort(
+    c(
+      "Incorrect input for {.arg style_id}",
+      "x" = "{.val {style_id}} contains {.val {unique(bad)}}.",
+      "i" = "Only letters, digits and {.val -} are allowed; Word reads the id, not the name."
+    ),
+    call = call
+  )
+}
+
+
+# Two conditions, two messages. Both said "`additional_ns` must be a named
+# character vector." and the caller could not tell which half it had got wrong:
+# a vector of the wrong type, or the right type without names.
+check_additional_ns <- function(x, call = parent.frame()) {
+  if (!is.character(x)) {
+    cli::cli_abort(
+      c(
+        "Incorrect input for {.arg additional_ns}",
+        "x" = "Expected a character vector but got {.obj_type_friendly {x}}",
+        "i" = "One namespace per element, named by its prefix: {.code c(w = \"http://\u2026\")}."
+      ),
+      call = call
+    )
+  }
+  if (length(x) > 0 && is.null(names(x))) {
+    cli::cli_abort(
+      c(
+        "Incorrect input for {.arg additional_ns}",
+        "x" = "The vector has no names, so no prefix is attached to {.val {x}}.",
+        "i" = "Name each element by its prefix: {.code c(w = \"http://\u2026\")}."
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+
+# Four functions tested `length(x) < 1` and said "Presentation contains no
+# slide." with no way out named. add_slide() is the way out.
+stop_if_no_slide <- function(x, call = parent.frame()) {
+  if (length(x) > 0) {
+    return(invisible(NULL))
+  }
+  cli::cli_abort(
+    c(
+      "This presentation has no slide.",
+      "i" = "{.fn officer::add_slide} adds one, and {.fn officer::layout_summary} lists the layouts it can use."
+    ),
+    call = call
+  )
+}
+
+
+# Find a bookmark or say which ones there are.
+#
+# Written once rather than twice: "cannot find bookmark 'x'" was the message at
+# both sites that raise, and neither said how to see the bookmarks a document
+# holds. xml_replace_text_at_bkm() keeps its own search, since a missing
+# bookmark is ordinary there -- it returns FALSE for headers and footers that
+# do not carry one.
+#
+# Returns the node, so that the caller does not search twice.
+bookmark_start_or_stop <- function(node, name, call = parent.frame()) {
+  found <- xml_find_first(
+    node,
+    sprintf("/descendant::w:bookmarkStart[@w:name='%s']", name)
+  )
+  if (!inherits(found, "xml_missing")) {
+    return(found)
+  }
+  available <- setdiff(
+    xml_attr(xml_find_all(node, "/descendant::w:bookmarkStart[@w:name]"), "name"),
+    "_GoBack"
+  )
+  what_there_is <- if (length(available)) {
+    "It holds: {.val {available}}."
+  } else {
+    "It holds no bookmark."
+  }
+  cli::cli_abort(
+    c(
+      "Cannot find bookmark {.val {name}}.",
+      "x" = what_there_is,
+      "i" = "{.fn officer::docx_bookmarks} lists them, {.fn officer::body_bookmark} adds one."
+    ),
+    call = call
+  )
+}
+
+
+stop_if_not_integerish <- function(x, arg = NULL, call = parent.frame()) {
   check <- is_integerish(x)
   if (!check) {
     msg_arg <- ifelse(
@@ -405,7 +677,7 @@ stop_if_not_integerish <- function(x, arg = NULL) {
         msg_arg,
         "x" = "Expected integerish values but got {.cls {class(x)[1]}}"
       ),
-      call = NULL
+      call = call
     )
   }
 }
@@ -425,8 +697,8 @@ stop_if_not_in_slide_range <- function(
   arg = NULL,
   call = parent.frame()
 ) {
-  stop_if_not_rpptx(x)
-  stop_if_not_integerish(idx)
+  stop_if_not_rpptx(x, call = call)
+  stop_if_not_integerish(idx, call = call)
 
   n_slides <- length(x)
   idx_available <- seq_len(n_slides)
@@ -451,21 +723,23 @@ stop_if_not_in_slide_range <- function(
 }
 
 
-check_unit <- function(unit, choices, several.ok = FALSE) {
+check_unit <- function(unit, choices, several.ok = FALSE, call = parent.frame()) {
   if (!several.ok && length(unit) != 1) {
     cli::cli_abort(
       c(
         "{.arg unit} is not length 1.",
         "x" = "{.arg unit} must be {.emph a string}."
-      )
+      ),
+      call = call
     )
   }
-  if (!unit %in% choices) {
+  if (!all(unit %in% choices)) {
     cli::cli_abort(
       c(
-        "{.arg unit} should be one of {.or {choices}}.",
-        "x" = "{.arg unit} was {.emph {unit}\"}."
-      )
+        "{.arg unit} should be one of {.or {.val {choices}}}.",
+        "x" = "{.arg unit} was {.val {setdiff(unit, choices)}}."
+      ),
+      call = call
     )
   }
 
@@ -722,4 +996,103 @@ is_integerish <- function(x) {
 open_file <- function(path) {
   path <- normalizePath(path, winslash = "/", mustWork = TRUE)
   utils::browseURL(path)
+}
+
+stop_no_such_style <- function(
+  manquants,
+  dispo,
+  quoi = "style",
+  call = parent.frame()
+) {
+  trop <- length(dispo) > 12
+  montre <- if (trop) dispo[seq_len(12)] else dispo
+  # Built here, not with cli's {?s}: every vector interpolation resets cli's
+  # quantity, and {quoi} is of length one, so {?s} would always read 1.
+  mot <- if (length(manquants) > 1) paste0(quoi, "s") else quoi
+  cli::cli_abort(
+    c(
+      "Unknown {mot}: {.val {manquants}}.",
+      "i" = if (!length(dispo)) {
+        "The document holds no {quoi} at all."
+      } else if (trop) {
+        "It holds {length(dispo)}, among them {.val {montre}}."
+      } else {
+        "It holds {.val {montre}}."
+      },
+      "i" = "{.fn officer::styles_info} lists them, with their type."
+    ),
+    call = call
+  )
+}
+
+# "x should be a rpptx or a rdocx or a rxlsx object" said neither what x was
+# nor which function makes one. stop_if_not_class() covers a single class;
+# these accept three.
+stop_not_a_document <- function(x, classes, arg = "x", call = parent.frame()) {
+  cli::cli_abort(
+    c(
+      "Incorrect input for {.arg {arg}}",
+      "x" = "Expected {.or {.cls {classes}}} but got {.obj_type_friendly {x}}.",
+      "i" = {
+        faiseurs <- unlist(lapply(classes, class_faiseur))
+        if (length(faiseurs)) {
+          "{.fn {faiseurs}} make{?s/} one."
+        }
+      }
+    ),
+    call = call
+  )
+}
+
+# The same message in two places of docx_replace.R, saying what was not found
+# rather than what is wrong with the bookmark that was.
+stop_bookmark_not_in_one_paragraph <- function(bookmark, call = parent.frame()) {
+  cli::cli_abort(
+    c(
+      "Cannot use bookmark {.val {bookmark}} here.",
+      "x" = "It starts in one paragraph and ends in another.",
+      "i" = "Replacing text or an image needs a bookmark inside a single paragraph.",
+      "i" = "In Word, select the text within one paragraph before adding it."
+    ),
+    call = call
+  )
+}
+
+
+# A layout or a master the presentation does not know. Says what it holds, so
+# that a misspelling is visible, and bounds the list: a template may carry
+# dozens of layouts.
+stop_no_such_layout <- function(x, connus, quoi = "layout", call = parent.frame()) {
+  trop <- length(connus) > 12
+  montre <- if (trop) connus[seq_len(12)] else connus
+  cli::cli_abort(
+    c(
+      "Unknown {quoi}: {.val {x}}.",
+      "i" = if (!length(connus)) {
+        "This presentation holds no {quoi} at all."
+      } else if (trop) {
+        "It holds {length(connus)}, among them {.val {montre}}."
+      } else {
+        "It holds {.val {montre}}."
+      },
+      "i" = "{.fn officer::layout_summary} lists them, with their master."
+    ),
+    call = call
+  )
+}
+
+# A LaTeX, PDF or beamer output has no reference document: pandoc reads
+# --reference-doc for docx, pptx and odt only, and a LaTeX output takes its
+# styling from a template. Said in one place because two reach it: the branch
+# that detects the format, and an explicit format argument.
+stop_no_reference_for_latex <- function(format = "latex", call = parent.frame()) {
+  cli::cli_abort(
+    c(
+      "No reference document for a {format} output.",
+      "x" = "A {format} output takes its styling from a template.",
+      "i" = "Pandoc reads {.code --reference-doc} for {.or {.val {c('docx', 'pptx')}}} only.",
+      "i" = "In YAML, name a template: {.code pdf_document(template = ...)}."
+    ),
+    call = call
+  )
 }

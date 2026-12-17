@@ -78,7 +78,41 @@ layout_summary <- function(x) {
 #' @example inst/examples/example_layout_properties.R
 #' @family functions for reading presentation information
 layout_properties <- function(x, layout = NULL, master = NULL) {
+  # Without this, the next line fails on x$slideLayouts and the message blames
+  # an internal field -- "$ operator is invalid for atomic vectors" for a
+  # number, "attempt to apply non-function" for NULL. Its own siblings, like
+  # plot_layout_properties(), already check theirs.
+  stop_if_not_rpptx(x, "x")
+
   data <- x$slideLayouts$get_xfrm_data()
+
+  # The filter below is a subset, so an unknown name used to yield zero rows
+  # without a word, and the caller read it as "this layout holds no
+  # placeholder" rather than as a misspelling.
+  #
+  # Checked against the layouts the presentation declares, and not against the
+  # rows of `data`: `get_xfrm_data()` holds only the layouts that have
+  # placeholders, so a layout with none -- which some templates carry -- is
+  # absent from it while being perfectly real. `get_metadata()` lists them all.
+  #
+  # A zero-length `layout` is let through: it comes from inside the package,
+  # where a name is computed from the shapes of a layout that has none, and
+  # the caller handles that case further on.
+  connus <- x$slideLayouts$get_metadata()
+  if (length(layout) && !any(layout %in% connus$name)) {
+    stop_no_such_layout(layout, unique(connus$name), "layout")
+  }
+  if (length(master) && !any(master %in% connus$master_name)) {
+    stop_no_such_layout(master, unique(connus$master_name), "master")
+  }
+  if (length(layout) && length(master) &&
+      !any(connus$name %in% layout & connus$master_name %in% master)) {
+    cli::cli_abort(c(
+      "Layout {.val {layout}} is not in master {.val {master}}.",
+      "i" = "It is in {.val {unique(connus$master_name[connus$name %in% layout])}}.",
+      "i" = "{.fn officer::layout_summary} pairs each layout with its master."
+    ))
+  }
   if (!is.null(layout) && !is.null(master)) {
     data <- data[data$name == layout & data$master_name %in% master, ]
   } else if (is.null(layout) && !is.null(master)) {
@@ -411,10 +445,8 @@ annotate_base <- function(path = NULL, output_file = 'annotated_layout.pptx') {
 #' slide_summary(my_pres, index = 1)
 #' @family functions for reading presentation information
 slide_summary <- function(x, index = NULL) {
+  stop_if_no_slide(x)
   l_ <- length(x)
-  if (l_ < 1) {
-    cli::cli_abort("Presentation contains no slide.")
-  }
 
   if (is.null(index)) {
     index <- x$cursor

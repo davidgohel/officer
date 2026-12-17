@@ -1,15 +1,17 @@
 test_that("incorrect input formats are detected", {
+  # Both checks go through stop_if_not_rpptx() now, which says the class that
+  # came in; the message used to be the same sentence written twice.
   expect_error(
     layout_dedupe_ph_labels("file.xxx"),
-    regexp = "'x' must be an 'rpptx' object"
+    regexp = "Expected <rpptx> but got <character>"
   )
   expect_error(
     has_ph_dupes("file.xxx"),
-    regexp = "'x' must be an 'rpptx' object"
+    regexp = "Expected <rpptx> but got <character>"
   )
   expect_error(
     .dedupe_phs_in_layout("file.xxx"),
-    regexp = "'layout_file' must be an .xml file"
+    regexp = "is not an .\\.xml. file"
   )
 })
 

@@ -24,9 +24,7 @@
 #' read_pptx()
 #' @seealso [print.rpptx()], [add_slide()], [plot_layout_properties()], [ph_with()]
 read_pptx <- function(path = NULL) {
-  if (!is.null(path) && !file.exists(path)) {
-    stop("could not find file ", shQuote(path), call. = FALSE)
-  }
+  stop_if_file_missing(path, "pptx")
 
   from_template <- is.null(path)
   if (from_template) {
@@ -34,7 +32,11 @@ read_pptx <- function(path = NULL) {
   }
 
   if (!grepl("\\.(pptx|potx)$", path, ignore.case = TRUE)) {
-    stop("read_pptx only support pptx files", call. = FALSE)
+    cli::cli_abort(c(
+      "Cannot read {.file {path}}",
+      "x" = "A PowerPoint document ends in {.val .pptx} or {.val .potx}.",
+      "i" = "A {.val .ppt} must be saved as {.val .pptx} in PowerPoint first."
+    ))
   }
 
   package_dir <- tempfile()
@@ -95,7 +97,12 @@ read_pptx <- function(path = NULL) {
 read_table_style <- function(path) {
   file <- file.path(path, "ppt/tableStyles.xml")
   if (!file.exists(file)) {
-    warning("tableStyles.xml file does not exist in PPTX")
+    cli::cli_warn(
+      c(
+        "!" = "This presentation holds no table style definition.",
+        "i" = "Tables added to it take PowerPoint's own default look."
+      )
+    )
     return(NULL)
   }
   doc <- read_xml(file)
@@ -151,13 +158,25 @@ print.rpptx <- function(x, target = NULL, preview = FALSE, ...) {
   }
 
   if (!grepl(x = target, pattern = "\\.(pptx)$", ignore.case = TRUE)) {
-    cli::cli_abort("{.val {target}} should have '.pptx' extension.")
+    # Said the way print.rdocx() says it: the path as a file, what the format
+    # expects, and the way out. {.val } on a path gives straight quotes, and the
+    # extension used to be written in hand-typed apostrophes.
+    cli::cli_abort(c(
+      "Cannot write {.file {target}}",
+      "x" = "A PowerPoint presentation ends in {.val .pptx}.",
+      "i" = "{.fn officer::print.rpptx} writes the format it was read as."
+    ))
   }
 
   if (is_windows() && is_doc_open(target)) {
-    cli::cli_abort(
-      "{.val {target}} is open. To write to this document, please, close it."
-    )
+    # Said the way print.rdocx() says it: the path as a file rather than a
+    # quoted value, what locks it, and the way out. The two messages answer the
+    # same situation and used to read nothing alike.
+    cli::cli_abort(c(
+      "Cannot write {.file {target}}",
+      "x" = "The presentation is open in PowerPoint, which locks the file.",
+      "i" = "Close it, or write to another name."
+    ))
   }
   x <- pptx_fortify_slides(x)
   x$rel$write(file.path(x$package_dir, "_rels", ".rels"))

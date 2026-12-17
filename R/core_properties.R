@@ -2,8 +2,12 @@ read_core_properties <- function(package_dir) {
   filename <- file.path(package_dir, "docProps/core.xml")
   if (!file.exists(filename)) {
     # docx and pptx files exported from Google Docs or Slides do not have properties set. Use one from the template to get by
-    warning(
-      "No properties found. Using properties from template file in officer."
+    cli::cli_warn(
+      c(
+        "!" = "No {.file docProps/core.xml} in this file, so it carries no properties.",
+        "i" = "A file exported from Google Docs or Slides has none; officer's template is used instead.",
+        "i" = "{.fn officer::set_doc_properties} sets them."
+      )
     )
     filename <- system.file(package = "officer", "template/core.xml")
   }
@@ -138,9 +142,7 @@ update_core_properties <- function(x) {
 write_core_properties <- function(core_matrix, package_dir) {
   ns_ <- core_matrix$ns
   core_matrix <- core_matrix$data
-  if (!is.matrix(core_matrix)) {
-    stop("core_properties should be stored in a character matrix.")
-  }
+  stopifnot(is.matrix(core_matrix))
 
   ns_ <- paste0('xmlns:', names(ns_), '=\"', ns_, '\"', collapse = " ")
   xml_ <- paste0(

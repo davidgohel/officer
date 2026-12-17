@@ -82,12 +82,17 @@ to_rtf.ftext <- function(x, ...) {
   if (!is.null(x$pr)) {
     rtf_fp_strings <- rpr_rtf(x$pr)
     if (!is.na(x$pr$shading.color) && !is_transparent(x$pr$shading.color)) {
+      # The trailing space delimits \\highlight0. Without it RTF consumes the
+      # next run's own leading space as that delimiter, and two words come out
+      # joined -- measured in Word, which rendered "jaunea l'interieur". It
+      # only shows when the run carries no other property, since a group's
+      # closing brace delimits on its own.
       value <- paste0(
         "%ftshading:",
         x$pr$shading.color,
         "%",
         value,
-        "\\highlight0"
+        "\\highlight0 "
       )
     }
   }
@@ -122,10 +127,6 @@ to_rtf.external_img <- function(x, ...) {
   paste(rtf_str, blip$hex, "\n}", sep = "")
 }
 
-has_magick <- function() {
-  requireNamespace("magick", quietly = TRUE)
-}
-
 # The picture of an RTF document, as a control word and hexadecimal bytes.
 # RTF holds PNG and JPEG as they are (\pngblip, \jpegblip); other formats
 # are converted to PNG. A JPEG was converted too: a bigger file, for nothing.
@@ -135,13 +136,15 @@ rtf_image_blip <- function(path) {
   } else if (grepl("\\.(jpg|jpeg)$", path, ignore.case = TRUE)) {
     kind <- "\\jpegblip"
   } else {
-    if (!has_magick()) {
-      stop(
-        "package 'magick' is required to convert '", basename(path),
-        "' to PNG for an RTF document; PNG and JPEG files do not need it.",
-        call. = FALSE
+    rlang::check_installed(
+      "magick",
+      # One line: a backslash continuation keeps the indent as spaces, and
+      # format_inline() has already produced the string by the time cli would
+      # fold them.
+      reason = cli::format_inline(
+        "to convert {.file {basename(path)}} to PNG; PNG and JPEG do not need it."
       )
-    }
+    )
     kind <- "\\pngblip"
     png_path <- tempfile(fileext = ".png")
     magick::image_write(magick::image_read(path), path = png_path, format = "png")
@@ -736,6 +739,9 @@ color_table <- function(colors) {
     match_ftshading = sprintf("%%ftshading:%s%%", colors),
     match_ftlinecolor = sprintf("%%ftlinecolor:%s%%", colors),
     match_ftbgcolor = sprintf("%%ftbgcolor:%s%%", colors),
+    # \clcbpat shades a table cell, \cbpat a paragraph: two different control
+    # words, so two markers.
+    match_ftparbg = sprintf("%%ftparbg:%s%%", colors),
     stringsAsFactors = FALSE
   )
 }
@@ -800,6 +806,15 @@ ppr_rtf <- function(x, include_pard = TRUE) {
     line_spacing <- sprintf("\\sl%.0f\\slmult1", 240 * x$line_spacing)
   }
 
+  # shading.color used to be read nowhere, so fp_par(shading.color = ) was
+  # accepted and dropped without a word. The marker is resolved into
+  # \cbpatN once the colour table is built, the way a cell's background is
+  # resolved into \clcbpatN.
+  shading <- ""
+  if (!is.na(x$shading.color) && !is_transparent(x$shading.color)) {
+    shading <- paste0("%ftparbg:", x$shading.color, "%")
+  }
+
   out <- paste0(
     line_spacing,
     text_align_,
@@ -807,7 +822,8 @@ ppr_rtf <- function(x, include_pard = TRUE) {
     keep_with_next,
     page_break_before,
     topbot_spacing,
-    leftright_padding
+    leftright_padding,
+    shading
   )
   if (nchar(out) > 0) {
     prefix <- if (isTRUE(include_pard)) "\\pard" else ""
@@ -1127,15 +1143,30 @@ resolve_rtf_style <- function(x, style) {
     return(NULL)
   }
   if (!is.character(style) || length(style) != 1L) {
-    stop("`style` must be NULL or a single string matching a style_id.")
+    cli::cli_abort(
+      c(
+        "Incorrect input for {.arg style}",
+        "x" = if (is.character(style)) {
+          "{.arg style} holds {length(style)} values, and one is expected."
+        } else {
+          "Expected {.code NULL} or a single string but got {.obj_type_friendly {style}}."
+        },
+        "i" = "{.fn officer::rtf_styles_info} lists the styles of the document."
+      )
+    )
   }
   idx <- match(style, x$styles$style_id)
   if (is.na(idx)) {
-    stop(
-      "style ",
-      shQuote(style),
-      " is not registered. Use rtf_styles_info() to list available styles ",
-      "or rtf_set_paragraph_style() to add one."
+    cli::cli_abort(
+      c(
+        "Cannot find style {.val {style}}.",
+        "x" = if (length(x$styles$style_id)) {
+          "The document holds: {.val {x$styles$style_id}}."
+        } else {
+          "The document holds no style."
+        },
+        "i" = "{.fn officer::rtf_set_paragraph_style} adds one."
+      )
     )
   }
   # Walk the based_on chain from root to leaf. styles$rtf is stored
@@ -1273,9 +1304,7 @@ rtf_add.gg <- function(
   ppr = fp_par(text.align = "center"),
   ...
 ) {
-  if (!requireNamespace("ggplot2")) {
-    stop("package ggplot2 is required to use this function")
-  }
+  rlang::check_installed("ggplot2", reason = "to draw a plot.")
 
   file <- tempfile(fileext = ".png")
   agg_png(
@@ -1429,6 +1458,11 @@ print.rtf <- function(x, target = NULL, ...) {
     text = txt_to_scan
   )
   ftbgcolor <- unlist(regmatches(txt_to_scan, m))
+  m <- gregexec(
+    pattern = "\\%ftparbg\\:[a-zA-Z #0-9]+\\%",
+    text = txt_to_scan
+  )
+  ftparbg <- unlist(regmatches(txt_to_scan, m))
 
   supported_highlight <- c(
     "black",
@@ -1453,10 +1487,11 @@ print.rtf <- function(x, target = NULL, ...) {
     ftshading,
     ftlinecolor,
     ftbgcolor,
+    ftparbg,
     supported_highlight
   ))
   colors <- gsub(
-    "(^%(ftcolor|ftshading|ftlinecolor|ftbgcolor):|%$)",
+    "(^%(ftcolor|ftshading|ftlinecolor|ftbgcolor|ftparbg):|%$)",
     "",
     colors
   )
@@ -1481,6 +1516,7 @@ print.rtf <- function(x, target = NULL, ...) {
   all_strings <- fix_font_color(all_strings, color_table)
   all_strings <- fix_line_color(all_strings, color_table)
   all_strings <- fix_bg_color(all_strings, color_table)
+  all_strings <- fix_par_bg_color(all_strings, color_table)
   all_strings <- fix_font_shading(all_strings, color_table)
 
   writeLines(all_strings, target, useBytes = TRUE)
@@ -1611,6 +1647,13 @@ fix_bg_color <- function(x, color_tbl) {
   }
   x
 }
+fix_par_bg_color <- function(x, color_tbl) {
+  for (i in seq_len(nrow(color_tbl))) {
+    m <- gregexec(pattern = color_tbl$match_ftparbg[i], text = x)
+    regmatches(x, m) <- paste0("\\cbpat", color_tbl$index[i])
+  }
+  x
+}
 fix_font_shading <- function(x, color_tbl) {
   supported_highlight <- c(
     "black",
@@ -1646,11 +1689,14 @@ fix_font_shading <- function(x, color_tbl) {
         !used_shading %in%
           c(supported_highlight$match_ftshading, "%ftshading:transparent%")
       ) {
-        stop(
-          "chunk highlight color (",
-          used_shading,
-          ") in RTF can only have values: ",
-          paste0(shQuote(supported_highlight$colors), collapse = ", ")
+        demandee <- gsub("^%ftshading:|%$", "", used_shading)
+        cli::cli_abort(
+          c(
+            "RTF has no highlight colour {.val {demandee}}.",
+            "x" = "Its highlight table is fixed, and {.val {demandee}} is not in it.",
+            "i" = "One of {.or {.val {supported_highlight$colors}}}.",
+            "i" = "A free colour can be set on the text itself, with {.code fp_text(color = ...)}."
+          )
         )
       }
     }
@@ -1712,26 +1758,39 @@ rtf_set_paragraph_style <- function(
   fp_t = NULL,
   outline_level = NULL
 ) {
-  stopifnot(is.character(style_id), length(style_id) == 1L, nzchar(style_id))
-  stopifnot(is.character(style_name), length(style_name) == 1L)
+  stop_if_not_scalar_character(style_id, arg = "style_id")
+  if (!nzchar(style_id)) {
+    cli::cli_abort(c(
+      "Incorrect input for {.arg style_id}",
+      "x" = "A style id cannot be the empty string."
+    ))
+  }
+  stop_if_not_scalar_character(style_name, arg = "style_name")
   if (!is.null(base_on)) {
-    if (!base_on %in% x$styles$style_id) {
-      stop(
-        "base_on = ",
-        shQuote(base_on),
-        " does not match any existing style_id. Existing: ",
-        paste0(shQuote(x$styles$style_id), collapse = ", ")
+    if (!isTRUE(base_on %in% x$styles$style_id)) {
+      cli::cli_abort(
+        c(
+          "Incorrect input for {.arg base_on}",
+          "x" = "{.val {base_on}} is not a style of the document.",
+          "i" = "The document holds: {.val {x$styles$style_id}}."
+        )
       )
     }
   }
   outline_str <- ""
   if (!is.null(outline_level)) {
-    stopifnot(
-      is.numeric(outline_level),
-      length(outline_level) == 1L,
-      outline_level >= 1L,
-      outline_level <= 9L
-    )
+    if (
+      !is.numeric(outline_level) ||
+        length(outline_level) != 1L ||
+        outline_level < 1L ||
+        outline_level > 9L
+    ) {
+      cli::cli_abort(c(
+        "Incorrect input for {.arg outline_level}",
+        "x" = "Expected a single number between 1 and 9 but got {.val {outline_level}}",
+        "i" = "Heading 1 is level 1; {.code NULL} leaves the style out of the outline."
+      ))
+    }
     # RTF / OOXML outline levels are 0-indexed; Heading 1 → \outlinelevel0.
     outline_str <- sprintf("\\outlinelevel%.0f", as.integer(outline_level) - 1L)
   }
@@ -1780,7 +1839,7 @@ rtf_set_paragraph_style <- function(
 #' @examples
 #' rtf_styles_info(rtf_doc())
 rtf_styles_info <- function(x) {
-  stopifnot(inherits(x, "rtf"))
+  stop_if_not_class(x, "rtf", arg = "x")
   x$styles
 }
 

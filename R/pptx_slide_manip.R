@@ -86,10 +86,8 @@ add_slide <- function(x, layout = NULL, master = NULL, ..., .dots = NULL) {
 #' @family slide_manipulation
 #' @seealso [read_pptx()], [ph_with()]
 on_slide <- function(x, index) {
+  stop_if_no_slide(x)
   l_ <- length(x)
-  if (l_ < 1) {
-    cli::cli_abort("Presentation contains no slide.")
-  }
   if (!between(index, 1, l_)) {
     cli::cli_abort(
       c(
@@ -130,10 +128,8 @@ remove_slide <- function(x, index = NULL, rm_images = FALSE) {
     )
   }
 
+  stop_if_no_slide(x)
   l_ <- length(x)
-  if (l_ < 1) {
-    cli::cli_abort("Presentation contains no slide to delete.")
-  }
 
   if (is.null(index)) {
     index <- x$cursor
@@ -229,11 +225,8 @@ move_slide <- function(x, index = NULL, to) {
     index <- x$cursor
   }
 
+  stop_if_no_slide(x)
   l_ <- length(x)
-
-  if (l_ < 1) {
-    cli::cli_abort("Presentation contains no slide.")
-  }
   if (!between(index, 1, l_)) {
     cli::cli_abort(
       c(
@@ -313,7 +306,7 @@ shape_properties_tags <- function(
   rot = 0,
   label = "",
   ph = "<p:ph/>",
-  ln = sp_line(lwd = 0, linecmpd = "solid", lineend = "rnd"),
+  ln = sp_line(lwd = 0, linecmpd = "sng", lineend = "rnd"),
   geom = NULL
 ) {
   if (!is.null(bg) && !is.color(bg)) {
@@ -420,9 +413,12 @@ ensure_slide_index_exists <- function(x, slide_idx) {
     )
   }
   if (n_vals != 1 && n_vals != n_slides) {
-    cli::cli_warn(
-      "Value is not length 1 or same length as number of slides ({.val {n_slides}}). Recycling values."
-    )
+      cli::cli_warn(
+        c(
+          "!" = "{.arg value} holds {n_vals} value{?s} for {n_slides} slide{?s}.",
+          "i" = "It is recycled; pass one value, or one per slide, to say exactly which are hidden."
+        )
+      )
   }
   value <- rep(value, length.out = n_slides)
   for (i in seq_along(value)) {
@@ -438,10 +434,12 @@ ensure_slide_index_exists <- function(x, slide_idx) {
 slide_visible <- function(x, hide = NULL, show = NULL) {
   stop_if_not_rpptx(x)
   idx_in_both <- intersect(as.integer(hide), as.integer(show))
-  if (length(idx_in_both) > 1) {
+  if (length(idx_in_both) > 0) {
     cli::cli_abort(
-      "Overlap between indexes in {.arg hide} and {.arg show}: {.val {idx_in_both}}",
-      "x" = "Indexes must be mutually exclusive."
+      c(
+        "Overlap between indexes in {.arg hide} and {.arg show}: {.val {idx_in_both}}",
+        "x" = "Indexes must be mutually exclusive."
+      )
     )
   }
   if (!is.null(hide)) {

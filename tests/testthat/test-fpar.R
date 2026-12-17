@@ -144,5 +144,5 @@ test_that("fp_mark formats the paragraph mark in Word and RTF", {
   # update() and checks
   x <- update(fpar("a"), fp_mark = fp_text_lite(hidden = TRUE))
   expect_true(x$fp_mark$hidden)
-  expect_error(fpar("a", fp_mark = fp_par()), "fp_mark must be NULL or a fp_text object")
+  expect_error(fpar("a", fp_mark = fp_par()), "Expected `NULL` or <fp_text>")
 })

@@ -1,9 +1,11 @@
 source("utils.R")
 
 test_that("fp_border", {
-  expect_error(fp_border(width = -5), "width must be a positive numeric scalar")
-  expect_error(fp_border(color = "glop"), "color must be a valid color")
-  expect_error(fp_border(style = "glop"), "style must be one of")
+  # The messages now show the value refused and name the function called; the
+  # part to keep if the wording changes is the value.
+  expect_error(fp_border(width = -5), "`width` is -5")
+  expect_error(fp_border(color = "glop"), '"glop" is not a colour')
+  expect_error(fp_border(style = "glop"), '"glop" is not one of')
   x <- fp_border(color = "red", style = "dashed", width = 5)
   x <- update(x, color = "yellow", style = "solid", width = 2)
   expect_equal(x$color, "yellow")
@@ -202,5 +204,5 @@ test_that("update() keeps the decimals of the width of a border", {
   expect_equal(update(x, width = 0.75)$width, 0.75)
   expect_equal(update(x, width = 2)$width, 2)
   expect_equal(update(x, color = "red")$width, 1.5)
-  expect_error(update(x, width = -1), "width must be a positive numeric scalar")
+  expect_error(update(x, width = -1), "`width` is -1")
 })

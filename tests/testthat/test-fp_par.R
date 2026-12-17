@@ -1,15 +1,15 @@
 source("utils.R")
 
 test_that("fp_par", {
-  expect_error(fp_par(text.align = "glop"), "must be one of")
+  expect_error(fp_par(text.align = "glop"), '"glop" is not one of')
   expect_error(
     fp_par(padding = -2),
-    "padding must be a positive integer scalar"
+    "`padding` is -2"
   )
-  expect_error(fp_par(border = fp_text()), "border must be a fp_border object")
+  expect_error(fp_par(border = fp_text()), "Expected <fp_border> but got <fp_text>")
   expect_error(
     fp_par(shading.color = "#340F2A78d"),
-    "shading\\.color must be a valid color"
+    "is not a colour"
   )
   x <- fp_par()
   x <- update(
@@ -216,8 +216,8 @@ test_that("rtf first_line / hanging indent", {
 })
 
 test_that("validate_indent rejects bad inputs", {
-  expect_error(fp_par(hanging = "a"), "single numeric")
-  expect_error(fp_par(first_line = c(1, 2)), "single numeric")
+  expect_error(fp_par(hanging = "a"), "Expected a number|one is expected")
+  expect_error(fp_par(first_line = c(1, 2)), "Expected a number|one is expected")
   # NA is explicitly OK (default)
   expect_silent(fp_par(hanging = NA))
 })
@@ -266,7 +266,10 @@ test_that("page break before", {
   # with keep_with_next and a Word style
   x <- fpar("Title", fp_p = fp_par(page_break_before = TRUE, keep_with_next = TRUE))
   expect_match(to_wml(x), "<w:keepNext/><w:pageBreakBefore/>", fixed = TRUE)
-  expect_error(fp_par(page_break_before = "yes"), "page_break_before must be a boolean")
+  expect_error(
+    fp_par(page_break_before = "yes"),
+    "Incorrect input for `page_break_before`"
+  )
 })
 
 test_that("css of a paragraph only writes the properties that are set", {

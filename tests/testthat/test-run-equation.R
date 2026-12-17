@@ -2,8 +2,8 @@ skip_if_not_installed("equatags", minimum_version = "0.4.0")
 
 test_that("run_equation() checks its arguments", {
   expect_s3_class(run_equation("x^2"), c("run_equation", "run"))
-  expect_error(run_equation(c("x", "y")), "single LaTeX string")
-  expect_error(run_equation(NA_character_), "single LaTeX string")
+  expect_error(run_equation(c("x", "y")), "one is expected|is `NA`")
+  expect_error(run_equation(NA_character_), "one is expected|is `NA`")
   expect_error(run_equation("x", prop = fp_par()), "fp_text")
   expect_identical(format(run_equation("x^2")), "x^2")
 })

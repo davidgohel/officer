@@ -46,9 +46,11 @@ test_that("parse_cell_ref handles A1-style refs", {
   expect_equal(officer:::parse_cell_ref("C4"), list(col = 2L, row = 3L))
   expect_equal(officer:::parse_cell_ref("aa12"), list(col = 26L, row = 11L))
   expect_equal(officer:::parse_cell_ref("Z99"), list(col = 25L, row = 98L))
-  expect_error(officer:::parse_cell_ref("3A"), "invalid")
-  expect_error(officer:::parse_cell_ref(""), "non-empty")
-  expect_error(officer:::parse_cell_ref(c("A1", "B2")), "single")
+  # Each cause has its own message now; "A0" used to share the first one.
+  expect_error(officer:::parse_cell_ref("3A"), "letters then digits")
+  expect_error(officer:::parse_cell_ref("A0"), "Rows are numbered from 1")
+  expect_error(officer:::parse_cell_ref(""), "the empty string")
+  expect_error(officer:::parse_cell_ref(c("A1", "B2")), "one is expected")
 })
 
 # Helper: get a fresh xlsx_drawing on sheet 1 of a freshly-written xlsx,
@@ -147,7 +149,7 @@ test_that("add_chart_anchor errors on `to` without `from`", {
   rid <- fd$drw$add_chart_rel("chart1.xml")
   expect_error(
     fd$drw$add_chart_anchor(rid, to = "B2"),
-    "`to` requires `from`"
+    "needs `from` as well"
   )
 })
 
@@ -190,7 +192,7 @@ test_that("parse_anchor decodes user-facing anchor strings", {
   )
   expect_error(officer:::parse_anchor(42), "single string")
   expect_error(officer:::parse_anchor("B2:"), "FROM:TO")
-  expect_error(officer:::parse_anchor(""), "FROM:TO|single string")
+  expect_error(officer:::parse_anchor(""), "the empty string|not a range")
 })
 
 test_that("sheet_add_drawing(external_img, anchor = range) uses twoCellAnchor", {

@@ -193,14 +193,7 @@ check_set_geom <- function(x) {
   )
 
   if (!x %in% geom_types) {
-    stop(
-      "'",
-      x,
-      "' must be a valid geometry\n\n",
-      "A valid geometry has to be one of ",
-      paste0(paste0("'", geom_types, "'"), collapse = ", "),
-      "."
-    )
+    stop_not_a_choice(x, geom_types, "geom")
   } else {
     return(x)
   }

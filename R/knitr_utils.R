@@ -1,10 +1,8 @@
 check_dep <- function() {
-  if (!requireNamespace("rmarkdown")) {
-    stop("package rmarkdown is required to use this function", call. = FALSE)
-  }
-  if (!requireNamespace("knitr")) {
-    stop("package knitr is required to use this function", call. = FALSE)
-  }
+  rlang::check_installed(
+    c("rmarkdown", "knitr"),
+    reason = "to render a document."
+  )
 }
 
 get_default_pandoc_data_file <- function(format = "pptx") {
@@ -48,16 +46,19 @@ get_default_pandoc_data_file <- function(format = "pptx") {
 #' @keywords internal
 get_reference_value <- function(format = NULL) {
   if (!is.null(format) && length(format) != 1) {
-    stop("format must be a scalar character")
+    cli::cli_abort(c(
+      "Incorrect input for {.arg format}",
+      "x" = "{.arg format} holds {length(format)} values, and one is expected."
+    ))
   }
 
   check_dep()
 
-  if (
-    compareVersion(as.character(packageVersion("rmarkdown")), "1.10.14") < 0
-  ) {
-    stop("package rmarkdown >= 1.10.14 is required to use this function")
-  }
+  rlang::check_installed(
+    "rmarkdown",
+    version = "1.10.14",
+    reason = "to read the reference document of a format."
+  )
 
   if (is.null(format)) {
     if (grepl("docx", knitr::opts_knit$get("rmarkdown.pandoc.to"))) {
@@ -67,13 +68,29 @@ get_reference_value <- function(format = NULL) {
     } else if (grepl("html", knitr::opts_knit$get("rmarkdown.pandoc.to"))) {
       format <- "html"
     } else if (grepl("latex", knitr::opts_knit$get("rmarkdown.pandoc.to"))) {
-      format <- "latex"
+      # Detected on purpose, and refused here rather than four lines below:
+      # pandoc takes --reference-doc for docx, pptx and odt only, so a LaTeX
+      # or PDF output has no reference document to return. Without this
+      # branch the next one would answer "Cannot tell which format is being
+      # rendered", which is false -- we know exactly which one it is.
+      stop_no_reference_for_latex()
     } else {
-      stop("Unable to determine the format that should be used")
+      cli::cli_abort(c(
+        "Cannot tell which format is being rendered.",
+        "x" = "knitr reports {.val {knitr::opts_knit$get('rmarkdown.pandoc.to')}}.",
+        "i" = "Name it: {.code get_reference_value(\"docx\")}."
+      ))
     }
   }
+  if (format %in% c("latex", "pdf", "beamer")) {
+    stop_no_reference_for_latex(format)
+  }
   if (!format %in% c("pptx", "docx", "html")) {
-    stop("format must be have value 'docx', 'pptx' or 'html'.")
+    cli::cli_abort(c(
+      "No reference document for this format.",
+      "x" = "{.val {format}} has none; only {.or {.val {c('docx', 'pptx', 'html')}}} do.",
+      "i" = "Pandoc reads {.code --reference-doc} for those only."
+    ))
   }
 
   output.dir <- knitr::opts_knit$get("output.dir")

@@ -47,15 +47,8 @@
 #' @example inst/examples/example_body_append_context.R
 #' @family functions for adding content
 body_append_start_context <- function(x, additional_ns = character()) {
-  if (!is.character(additional_ns)) {
-    cli::cli_abort("`additional_ns` must be a named character vector.")
-  }
-  if (length(additional_ns) > 0 && is.null(names(additional_ns))) {
-    cli::cli_abort("`additional_ns` must be a named character vector.")
-  }
-  if (!inherits(x, "rdocx")) {
-    cli::cli_abort("`x` must be an rdocx object.")
-  }
+  stop_if_not_class(x, "rdocx", arg = "x")
+  check_additional_ns(additional_ns)
 
   current_xml_file <- tempfile(fileext = ".txt")
   xml_doc <- docx_body_xml(x)

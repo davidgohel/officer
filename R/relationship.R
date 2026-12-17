@@ -116,11 +116,12 @@ relationship <- R6Class(
       }
 
       if (any(grepl(" ", basename(src)))) {
-        stop(
-          paste(src, collapse = ", "),
-          ": images with blanks in their basenames are not supported, please rename the file(s).",
-          call. = FALSE
-        )
+        fautifs <- src[grepl(" ", basename(src))]
+        cli::cli_abort(c(
+          "Cannot add {cli::qty(length(fautifs))}{?this image/these images}.",
+          "x" = "A space in a file name cannot be written in the document: {.file {fautifs}}.",
+          "i" = "Rename the file, or copy it under a name without spaces."
+        ))
       }
 
       last_id <- max(c(0, private$get_int_id()), na.rm = TRUE)

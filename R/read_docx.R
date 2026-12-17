@@ -58,9 +58,7 @@
 #'
 #' \if{html}{\figure{read_docx.png}{options: style="width:80\%;"}}
 read_docx <- function(path = NULL) {
-  if (!is.null(path) && !file.exists(path)) {
-    stop("could not find file ", shQuote(path), call. = FALSE)
-  }
+  stop_if_file_missing(path, "docx")
 
   from_template <- is.null(path)
   if (from_template) {
@@ -68,7 +66,11 @@ read_docx <- function(path = NULL) {
   }
 
   if (!grepl("\\.(docx|dotx)$", path, ignore.case = TRUE)) {
-    stop("read_docx only support docx files", call. = FALSE)
+    cli::cli_abort(c(
+      "Cannot read {.file {path}}",
+      "x" = "A Word document ends in {.val .docx} or {.val .dotx}.",
+      "i" = "A {.val .doc} must be saved as {.val .docx} in Word first."
+    ))
   }
 
   package_dir <- tempfile()

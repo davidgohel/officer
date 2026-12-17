@@ -149,7 +149,8 @@ as_ph_location <- function(x, ...) {
     cli::cli_abort(
       c(
         "{.arg x} must be a data frame.",
-        "x" = "You provided {.cls {class(x)[1]}} instead."
+        "x" = "You provided {.cls {class(x)[1]}} instead.",
+        "i" = "{.fn officer::layout_properties} returns a data frame of the right shape."
       )
     )
   }
@@ -166,9 +167,11 @@ as_ph_location <- function(x, ...) {
     "fld_type"
   )
   if (!all(is.element(ref_names, names(x)))) {
-    stop(
-      "missing column values:",
-      paste0(setdiff(ref_names, names(x)), collapse = ",")
+    cli::cli_abort(
+      c(
+        "{.arg x} is missing {cli::qty(length(setdiff(ref_names, names(x))))}column{?s} {.val {setdiff(ref_names, names(x))}}.",
+        "i" = "{.fn officer::layout_properties} returns every column this needs."
+      )
     )
   }
   out <- x[ref_names]
@@ -381,7 +384,7 @@ ph_location_type <- function(
   chkDots(...)
   # the following two warnings can be deleted after the deprecated id arg is removed.
   if (!is.null(id) && !is.null(type_idx)) {
-    cli::cli_warn("{.arg id} is ignored if {.arg type_idx} is provided ")
+    cli::cli_warn("{.arg id} is ignored if {.arg type_idx} is provided.")
   }
   if (!is.null(id) && is.null(type_idx)) {
     cli::cli_warn(
@@ -414,7 +417,8 @@ ph_location_type <- function(
     cli::cli_abort(
       c(
         "type {.val {type}} is unknown.",
-        "x" = "Must be one of {.or {.val {ph_types}}}"
+        "x" = "Must be one of {.or {.val {ph_types}}}.",
+        "i" = "{.fn officer::layout_properties} shows the types a layout actually has; this is the list of what PowerPoint defines."
       ),
       call = NULL
     )
@@ -493,8 +497,11 @@ fortify_location.location_label <- function(x, doc, ...) {
   if (nrow(props_all) == 0) {
     cli::cli_abort(
       c(
-        "ph label {.val {x$ph_label}} does not exist",
-        "x" = "The layout has no placeholders!"
+        "ph label {.val {x$ph_label}} does not exist.",
+        # Not {.val {layout}}: xfrm is empty here, so layout is character(0)
+        # and cli renders it as nothing at all.
+        "x" = "This layout has no placeholder at all.",
+        "i" = "{.fn officer::plot_layout_properties} draws a layout, {.fn officer::layout_summary} lists them."
       ),
       call = NULL
     )
@@ -697,7 +704,21 @@ ph_location_id <- function(id, newlabel = NULL, ...) {
     )
   }
   if (is.null(ph_id) || is.na(ph_id) || length(ph_id) == 0) {
-    cli::cli_abort("{.arg id} must be a positive number")
+    cli::cli_abort(
+      c(
+        "{.arg id} must be a positive number.",
+        "x" = if (is.null(ph_id)) {
+          "{.arg id} is {.code NULL}."
+        } else if (length(ph_id) == 0) {
+          "{.arg id} is empty."
+        } else {
+          "{.arg id} is {.val {NA}}."
+        },
+        "i" = cli::col_grey(
+          "see column {.val id} in {.code layout_properties()}"
+        )
+      )
+    )
   }
   if (!is.integer(ph_id)) {
     ph_id <- suppressWarnings(as.integer(ph_id))
@@ -787,9 +808,12 @@ resolve_location <- function(x) {
     loc <- resolve_location_from_character(x)
   } else {
     cli::cli_abort(
-      call = NULL,
-      "Cannot resolve class {.cls {class(x)[1]}} into a location",
-      "x" = "Must be a character or numeric vector."
+      c(
+        "Cannot resolve class {.cls {class(x)[1]}} into a location.",
+        "x" = "Must be a character or a numeric vector.",
+        "i" = "A keyword such as {.val body}, a ph label, one index, or four numbers for {.fn officer::ph_location}."
+      ),
+      call = NULL
     )
   }
   loc
@@ -801,7 +825,8 @@ raise_location_value_error <- function(x) {
     call = NULL,
     c(
       "Incorrect value for {.arg location}",
-      "x" = "Must be a vector (character or numeric) or a ph_location object"
+      "x" = "Must be a vector (character or numeric) or a ph_location object.",
+      "i" = "Shortest forms: {.val body} for a type, {.val my label} for a ph label, {.code 2} for an index, {.code c(left = 1, top = 1, width = 4, height = 3)} for a position."
     )
   )
 }

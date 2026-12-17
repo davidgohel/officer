@@ -793,16 +793,12 @@ docx_summary <- function(
   remove_fields = FALSE,
   detailed = FALSE
 ) {
-  if (!requireNamespace("dplyr")) {
-    cli::cli_abort(
-      "package {.pkg dplyr} is required for running {.fn docx_summary}."
-    )
-  }
-  if (!requireNamespace("tidyr")) {
-    cli::cli_abort(
-      "package {.pkg tidyr} is required for running {.fn docx_summary}."
-    )
-  }
+  # dplyr and tidyr are Imports of this package, so these can only fail on a
+  # broken installation; the check stays because it says which one is broken.
+  rlang::check_installed(
+    c("dplyr", "tidyr"),
+    reason = cli::format_inline("for {.fn officer::docx_summary}.")
+  )
 
   # the document as it is written: links and images get their relationships
   # only when the document is written, and the tree read again is clean of

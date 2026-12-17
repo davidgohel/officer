@@ -176,13 +176,7 @@ notes_location_type <- function(type = "body", ...) {
   chkDots(...)
   ph_types <- c("ftr", "sldNum", "hdr", "body", "sldImg")
   if (!type %in% ph_types) {
-    stop(
-      "argument type ('",
-      type,
-      "') expected to be a value of ",
-      paste0(shQuote(ph_types), collapse = ", "),
-      "."
-    )
+    stop_not_a_choice(type, ph_types, "type")
   }
   x <- list(type = type)
   class(x) <- c("location_type", "location_str")
@@ -199,7 +193,15 @@ ph_from_location.location_label <- function(loc, doc, ...) {
   xfrm <- doc$notesMaster$xfrm()
   location <- xfrm[xfrm$ph_label == loc$ph_label, ]
   if (nrow(location) < 1) {
-    stop("No placeholder with label ", loc$ph_label, " found!")
+    cli::cli_abort(c(
+      "Cannot find a placeholder with this label.",
+      "x" = "The notes master has no {.val {loc$ph_label}}.",
+      "i" = if (nrow(xfrm)) {
+        "It holds: {.val {unique(xfrm$ph_label)}}."
+      } else {
+        "Its notes master holds no placeholder at all."
+      }
+    ))
   }
 
   id <- uuid_generate()
@@ -219,7 +221,15 @@ ph_from_location.location_type <- function(loc, doc, ...) {
   xfrm <- doc$notesMaster$xfrm()
   location <- xfrm[xfrm$type == loc$type, ]
   if (nrow(location) < 1) {
-    stop("No placeholder of type ", loc$type, " found!")
+    cli::cli_abort(c(
+      "Cannot find a placeholder of this type.",
+      "x" = "The notes master has no {.val {loc$type}}.",
+      "i" = if (nrow(xfrm)) {
+        "It holds: {.val {unique(xfrm$type)}}."
+      } else {
+        "Its notes master holds no placeholder at all."
+      }
+    ))
   }
 
   id <- uuid_generate()

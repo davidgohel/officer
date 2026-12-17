@@ -31,12 +31,24 @@ as.matrix.rpptx <- function(
   d_summary_prep_table <- d_summary_raw[
     d_summary_raw$content_type %in% "table cell",
   ]
-  stopifnot("No tables to extract" = nrow(d_summary_prep_table) > 0)
+  if (nrow(d_summary_prep_table) == 0) {
+    cli::cli_abort(c(
+      "No tables to extract.",
+      "x" = "This presentation holds no table cell.",
+      "i" = "{.fn officer::pptx_summary} lists what a presentation holds."
+    ))
+  }
   d_summary_prep <-
     d_summary_prep_table[
       d_summary_prep_table$row_span > 0 & d_summary_prep_table$col_span > 0,
     ]
-  stopifnot("All cells had col_span=0 or row_span=0" = nrow(d_summary_prep) > 0)
+  if (nrow(d_summary_prep) == 0) {
+    cli::cli_abort(c(
+      "No cell to extract.",
+      "x" = "Every cell of every table has {.code col_span = 0} or {.code row_span = 0}, which is what a cell covered by a merge carries.",
+      "i" = "{.fn officer::pptx_summary} shows the spans of each cell."
+    ))
+  }
   if (is.null(slide_id)) {
     data_extract <- d_summary_prep
   } else {
@@ -48,11 +60,11 @@ as.matrix.rpptx <- function(
       d_summary_prep$slide_id == slide_id & d_summary_prep$id == id,
     ]
     if (nrow(data_extract) == 0) {
-      stop(
-        "No data in slide_id=%s, id=%s",
-        as.character(slide_id),
-        as.character(id)
-      )
+      cli::cli_abort(c(
+        "Cannot find a table there.",
+        "x" = "No table cell has {.code slide_id} {.val {slide_id}} and {.code id} {.val {id}}.",
+        "i" = "{.fn officer::pptx_summary} lists every cell with its slide and its id."
+      ))
     }
   }
   ret <- list()

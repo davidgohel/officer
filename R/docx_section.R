@@ -234,7 +234,7 @@ body_end_section_columns_landscape <- function(
 #'
 #' \if{html}{\figure{body_end_block_section_doc_1.png}{options: style="width:80\%;"}}
 body_end_block_section <- function(x, value) {
-  stopifnot(inherits(value, "block_section"))
+  stop_if_not_class(value, "block_section", arg = "value")
   xml_elt <- to_wml(value, add_ns = TRUE, base_document = x)
   body_add_xml(x = x, str = xml_elt, pos = "after")
 }
@@ -251,7 +251,7 @@ body_end_block_section <- function(x, value) {
 #'
 #' \if{html}{\figure{body_set_default_section_doc_1.png}{options: style="width:80\%;"}}
 body_set_default_section <- function(x, value) {
-  stopifnot(inherits(value, "prop_section"))
+  stop_if_not_class(value, "prop_section", arg = "value")
   xml_elt <- to_wml(value, add_ns = TRUE, base_document = x)
   z <- xml_find_first(docx_body_xml(x), "w:body/w:sectPr")
   xml_replace(z, as_xml_document(xml_elt))

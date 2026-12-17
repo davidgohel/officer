@@ -227,25 +227,52 @@ to_wml.block_toc <- function(x, add_ns = FALSE, ...) {
 #' @family block functions for reporting
 block_pour_docx <- function(file) {
   if (!file.exists(file)) {
-    stop("file {", file, "} does not exist.", call. = FALSE)
-  }
-  if (!grepl("\\.docx$", file, ignore.case = TRUE)) {
-    stop("file {", file, "} is not a docx file.", call. = FALSE)
-  }
-  if (grepl("&", file, ignore.case = TRUE)) {
-    stop(
-      "file path {",
-      file,
-      "} contains '&', please rename your file.",
-      call. = FALSE
+    cli::cli_abort(
+      c(
+        "Cannot pour {.file {file}}",
+        "x" = "No such file.",
+        "i" = if (!startsWith(file, "/")) {
+          "A relative path is read from {.path {getwd()}}."
+        }
+      )
     )
   }
-  if (grepl(" ", basename(file), ignore.case = TRUE)) {
-    stop(
-      "file path {",
-      basename(file),
-      "} contains ' ', please rename your file.",
-      call. = FALSE
+  if (!grepl("\\.docx$", file, ignore.case = TRUE)) {
+    cli::cli_abort(
+      c(
+        "Cannot pour {.file {file}}",
+        "x" = "Only a {.val .docx} file can be poured, and this is {.val {tools::file_ext(file)}}.",
+        "i" = "An older {.val .doc} has to be saved as {.val .docx} from Word first."
+      )
+    )
+  }
+  # The whole path is written into the r:id attribute of <w:altChunk>, so any
+  # character XML forbids there breaks the document. `&` was the only one
+  # checked; `"`, `<` and `>` reached xml2 and failed with "attributes
+  # construct error [65]", naming neither the file nor the cause. Measured
+  # 2026-12-16.
+  fautifs <- c("&", "\"", "<", ">")
+  fautifs <- fautifs[vapply(fautifs, grepl, logical(1), x = file, fixed = TRUE)]
+  if (length(fautifs)) {
+    cli::cli_abort(
+      c(
+        "Cannot pour {.file {file}}",
+        "x" = "The path holds {.val {fautifs}}, which cannot be written in the document.",
+        "i" = "Every folder of the path counts, not only the file name."
+      )
+    )
+  }
+  # Only the file name becomes the name of a part inside the package and the
+  # target of its relationship, where a space is not valid. A folder of the
+  # path may hold one: measured on 2026-12-16, judged in Word.
+  if (grepl(" ", basename(file), fixed = TRUE)) {
+    cli::cli_abort(
+      c(
+        "Cannot pour {.file {file}}",
+        "x" = "The file name {.val {basename(file)}} holds a space.",
+        "i" = "It becomes the name of a part of the document, where a space is not valid.",
+        "i" = "Rename the file; a folder of the path may hold a space."
+      )
     )
   }
 
@@ -409,12 +436,8 @@ table_layout_types <- c("autofit", "fixed")
 #' @param type 'autofit' or 'fixed' algorithm. Default to 'autofit'.
 #' @family functions for table definition
 table_layout <- function(type = "autofit") {
-  if (!type %in% table_layout_types) {
-    stop(
-      "type must be one of ",
-      paste(table_layout_types, collapse = ", "),
-      "."
-    )
+  if (!isTRUE(type %in% table_layout_types)) {
+    stop_not_a_choice(type, table_layout_types, arg = "type")
   }
 
   z <- list(type = type)
@@ -440,12 +463,8 @@ table_layout_width_units <- c("in", "pct")
 #' @param unit unit of the width. Possible values are 'in' (inches) and 'pct' (percent)
 #' @family functions for table definition
 table_width <- function(width = 1, unit = "pct") {
-  if (!unit %in% table_layout_width_units) {
-    stop(
-      "unit must be one of ",
-      paste(table_layout_width_units, collapse = ", "),
-      "."
-    )
+  if (!isTRUE(unit %in% table_layout_width_units)) {
+    stop_not_a_choice(unit, table_layout_width_units, arg = "unit")
   }
 
   z <- list(width = width, unit = unit)
@@ -519,7 +538,11 @@ table_colwidths <- function(widths = NULL) {
 #' print(doc_2, target = tempfile(fileext = ".docx"))
 table_stylenames <- function(stylenames = list()) {
   if (length(stylenames) > 0 && is.null(attr(stylenames, "names"))) {
-    stop("stylenames should have names")
+    cli::cli_abort(c(
+      "Incorrect input for {.arg stylenames}",
+      "x" = "{.arg stylenames} has no names.",
+      "i" = "A name is a style of the document, and its value the columns it applies to: {.code list(\"Normal\" = c(\"Sepal.Length\"))}."
+    ))
   }
 
   if (length(stylenames) > 0 && is.list(stylenames)) {
@@ -825,7 +848,7 @@ block_table <- function(
   properties = prop_table(),
   alignment = NULL
 ) {
-  stopifnot(is.data.frame(x))
+  stop_if_not_class(x, "data.frame", arg = "x")
   if (inherits(x, "tbl_df")) {
     x <- as.data.frame(
       x,
@@ -881,9 +904,7 @@ to_pml.block_table <- function(
   ph = "<p:ph/>",
   ...
 ) {
-  if (!is.null(bg) && !is.color(bg)) {
-    stop("bg must be a valid color.", call. = FALSE)
-  }
+  stop_if_not_color(bg, arg = "bg")
 
   bg_str <- solid_fill_pml(bg)
 
@@ -987,9 +1008,7 @@ fpar <- function(
   values = NULL,
   fp_mark = NULL
 ) {
-  if (!is.null(fp_mark) && !inherits(fp_mark, "fp_text")) {
-    stop("fp_mark must be NULL or a fp_text object.", call. = FALSE)
-  }
+  stop_if_not_class(fp_mark, "fp_text", arg = "fp_mark", null_ok = TRUE)
   out <- list()
 
   if (is.null(values)) {
@@ -1435,11 +1454,25 @@ unordered_list <- function(
   level_list = integer(0),
   style = NULL
 ) {
-  stopifnot(is.character(str_list))
-  stopifnot(is.numeric(level_list))
+  if (!is.character(str_list)) {
+    cli::cli_abort(c(
+      "Incorrect input for {.arg str_list}",
+      "x" = "Expected a character vector but got {.obj_type_friendly {str_list}}"
+    ))
+  }
+  if (!is.numeric(level_list)) {
+    cli::cli_abort(c(
+      "Incorrect input for {.arg level_list}",
+      "x" = "Expected a numeric vector but got {.obj_type_friendly {level_list}}"
+    ))
+  }
 
   if (length(str_list) != length(level_list) && length(str_list) > 0) {
-    stop("str_list and level_list have different lenghts.")
+    cli::cli_abort(c(
+      "Incorrect input for {.arg level_list}",
+      "x" = "{.arg str_list} holds {length(str_list)} value{?s} and {.arg level_list} {length(level_list)}.",
+      "i" = "One level per item of the list, counted from 1."
+    ))
   }
 
   if (!is.null(style)) {

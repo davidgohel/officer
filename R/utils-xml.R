@@ -387,11 +387,10 @@ convert_custom_styles_in_wml <- function(xml_str, styles) {
   stylenames <- gsub("w:(pstlname|tstlname)=\"([^\"]+)\"", "\\2", stylenames)
 
   if (!all(stylenames %in% styles$style_name)) {
-    missing_styles <- paste0(
-      shQuote(unique(setdiff(stylenames, styles$style_name))),
-      collapse = ", "
+    stop_no_such_style(
+      unique(setdiff(stylenames, styles$style_name)),
+      styles$style_name
     )
-    stop("Some styles can not be found in the document: ", missing_styles)
   }
 
   styleids <- styles$style_id[match(stylenames, styles$style_name)]

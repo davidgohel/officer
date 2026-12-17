@@ -39,7 +39,7 @@ doc_properties <- function(x) {
   } else if (inherits(x, "rpptx") || inherits(x, "rxlsx")) {
     cp <- x$core_properties
   } else {
-    stop("x should be a rpptx or a rdocx or a rxlsx object.")
+    stop_not_a_document(x, c("rdocx", "rpptx", "rxlsx"))
   }
 
   properties_custom <- x$doc_properties_custom
@@ -72,6 +72,21 @@ doc_properties <- function(x) {
 
   row.names(out) <- NULL
   out
+}
+
+# Four of these blocks were identical but for the name of the property, so the
+# sentence was written four times and the name pasted into it. None said what
+# the value actually was: "The value for property 'title' is not a string."
+# left the reader to guess whether they had passed a number, a vector of three,
+# or a factor.
+warn_core_property <- function(name, value, wanted, outcome, call = parent.frame()) {
+  cli::cli_warn(
+    c(
+      "!" = "The value of {.arg {name}} is not {wanted}: {.obj_type_friendly {value}}.",
+      "i" = outcome
+    ),
+    call = call
+  )
 }
 
 #' @export
@@ -135,16 +150,14 @@ set_doc_properties <- function(
   } else if (inherits(x, "rpptx") || inherits(x, "rxlsx")) {
     cp <- x$core_properties
   } else {
-    stop("x should be a rpptx, a rdocx or a rxlsx object.")
+    stop_not_a_document(x, c("rdocx", "rpptx", "rxlsx"))
   }
 
   if (!is.null(title)) {
     if (!is_string(title)) {
-      cli::cli_warn(
-        c(
-          "!" = "The value for property 'title' is not a string.",
-          "i" = "It will be set to '' in the document properties"
-        )
+      warn_core_property(
+        "title", title, "a string",
+        "It is set to {.val {''}} in the document properties."
       )
       title <- ""
     }
@@ -153,11 +166,9 @@ set_doc_properties <- function(
 
   if (!is.null(subject)) {
     if (!is_string(subject)) {
-      cli::cli_warn(
-        c(
-          "!" = "The value for property 'subject' is not a string.",
-          "i" = "It will be set to '' in the document properties"
-        )
+      warn_core_property(
+        "subject", subject, "a string",
+        "It is set to {.val {''}} in the document properties."
       )
       subject <- ""
     }
@@ -166,11 +177,9 @@ set_doc_properties <- function(
 
   if (!is.null(creator)) {
     if (!is_string(creator)) {
-      cli::cli_warn(
-        c(
-          "!" = "The value for property 'creator' is not a string.",
-          "i" = "It will be set to '' in the document properties"
-        )
+      warn_core_property(
+        "creator", creator, "a string",
+        "It is set to {.val {''}} in the document properties."
       )
       creator <- ""
     }
@@ -179,11 +188,9 @@ set_doc_properties <- function(
 
   if (!is.null(description)) {
     if (!is_string(description)) {
-      cli::cli_warn(
-        c(
-          "!" = "The value for property 'description' is not a string.",
-          "i" = "It will be set to '' in the document properties"
-        )
+      warn_core_property(
+        "description", description, "a string",
+        "It is set to {.val {''}} in the document properties."
       )
       description <- ""
     }
@@ -192,11 +199,9 @@ set_doc_properties <- function(
 
   if (!is.null(created)) {
     if (!is_scalar_datetime(created)) {
-      cli::cli_warn(
-        c(
-          "!" = "The value for property 'created' is not a date-time.",
-          "i" = "It will not be set in the document properties"
-        )
+      warn_core_property(
+        "created", created, "a date-time",
+        "It is left as it was in the document properties."
       )
     } else {
       cp["created", "value"] <- format_core_datetime(created)
@@ -212,11 +217,9 @@ set_doc_properties <- function(
         )
       )
     } else if (!is_string(hyperlink_base)) {
-      cli::cli_warn(
-        c(
-          "!" = "The value for property {.val hyperlink_base} is not a string.",
-          "i" = "It will not be set in the document properties."
-        )
+      warn_core_property(
+        "hyperlink_base", hyperlink_base, "a string",
+        "It is left as it was in the document properties."
       )
     } else {
       if (is.null(x$app_properties)) {
@@ -269,11 +272,9 @@ set_doc_properties <- function(
         .value. <- ""
       } else if (length(values[[i]]) != 1) {
         .value. <- ""
-        cli::cli_warn(
-          c(
-            "!" = "The value for property '{names(values)[i]}' is not a single character value.",
-            "i" = "It will be set to '' in the document properties"
-          )
+        warn_core_property(
+          names(values)[i], values[[i]], "a single value",
+          "It is set to {.val {''}} in the document properties."
         )
       }
       custom_props[names(values)[i], "value"] <- .value.
@@ -310,7 +311,7 @@ set_doc_properties <- function(
 #' docx_bookmarks(read_docx())
 #' @family functions for Word document informations
 docx_bookmarks <- function(x) {
-  stopifnot(inherits(x, "rdocx"))
+  stop_if_not_class(x, "rdocx", arg = "x")
 
   doc_ <- xml_find_all(x$doc_obj$get(), "/descendant::w:bookmarkStart[@w:name]")
   setdiff(xml_attr(doc_, "name"), "_GoBack")
@@ -375,10 +376,7 @@ docx_dim <- function(x) {
     ))
     sd$gutter <- if (is.na(gutter)) 0 else gutter / (20 * 72)
   } else {
-    stop(
-      "x must be an rdocx object, a prop_section object or an rtf object.",
-      call. = FALSE
-    )
+    stop_not_a_document(x, c("rdocx", "prop_section", "rtf"))
   }
   gutter <- sd$gutter
   sd$gutter <- NULL

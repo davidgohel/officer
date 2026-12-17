@@ -25,9 +25,7 @@
 #' layout_dedupe_ph_labels(x, "rename", print_info = TRUE)
 #'
 layout_dedupe_ph_labels <- function(x, action = "detect", print_info = FALSE) {
-  if (!inherits(x, "rpptx")) {
-    stop("'x' must be an 'rpptx' object", call. = FALSE)
-  }
+  stop_if_not_rpptx(x, arg = "x")
   action <- match.arg(action, c("detect", "rename", "delete"))
   layout_names <- x$slideLayouts$get_metadata()$filename
   xfrm_list <- lapply(
@@ -53,7 +51,15 @@ layout_dedupe_ph_labels <- function(x, action = "detect", print_info = FALSE) {
 .dedupe_phs_in_layout <- function(layout_file, x, action = "rename") {
   ph_label <- NULL
   if (!grepl("\\.xml$", layout_file, ignore.case = TRUE)) {
-    stop("'layout_file' must be an .xml file", call. = FALSE)
+    cli::cli_abort(c(
+      "Incorrect input for {.arg layout_file}",
+      "x" = if (!is.character(layout_file) || length(layout_file) != 1L) {
+        "Expected a single string but got {.obj_type_friendly {layout_file}}."
+      } else {
+        "{.file {layout_file}} is not an {.val .xml} file."
+      },
+      "i" = "A slide layout of the presentation, as {.file slideLayout1.xml}."
+    ))
   }
   action <- match.arg(action, c("detect", "rename", "delete"))
   layout <- x$slideLayouts$collection_get(layout_file)
@@ -118,9 +124,7 @@ make_strings_unique <- function(x, sep = ".") {
 
 # helper mostly for testing
 has_ph_dupes <- function(x) {
-  if (!inherits(x, "rpptx")) {
-    stop("'x' must be an 'rpptx' object", call. = FALSE)
-  }
+  stop_if_not_rpptx(x, arg = "x")
   xfrm <- x$slideLayouts$get_xfrm_data()
   dupes <- stats::aggregate(
     ph_label ~ master_name + name,

@@ -102,7 +102,7 @@ image_dims <- function(x) {
   if (grDevices::is.raster(x) || inherits(x, "nativeRaster")) {
     return(c(width = ncol(x), height = nrow(x)))
   }
-  stopifnot(is.character(x), length(x) == 1L)
+  stop_if_not_scalar_character(x, arg = "x")
 
   dims <- NULL
   if (!grepl("\\.svg$", x, ignore.case = TRUE)) {
@@ -112,9 +112,10 @@ image_dims <- function(x) {
     return(dims)
   }
 
-  if (!requireNamespace("magick", quietly = TRUE)) {
-    stop("package magick is required when using `guess_size` option.")
-  }
+  rlang::check_installed(
+    "magick",
+    reason = cli::format_inline("to read the size of {.file {x}}.")
+  )
   if (grepl("\\.svg$", x, ignore.case = TRUE)) {
     image <- magick::image_read_svg(x)
   } else {

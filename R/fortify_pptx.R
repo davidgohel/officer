@@ -131,7 +131,13 @@ desc_pptx_img <- function(node, img_src) {
 #' media_extract(doc, path = media_file, target = png_file)
 media_extract <- function(x, path, target) {
   media <- file.path(x$package_dir, path)
-  stopifnot(file.exists(media))
+  if (!file.exists(media)) {
+    cli::cli_abort(c(
+      "No media at {.arg path} in this presentation.",
+      "x" = "{.file {path}} is not in the document.",
+      "i" = "{.fn officer::pptx_summary} lists the media of a presentation."
+    ))
+  }
   file.copy(from = media, to = target)
 }
 
@@ -151,7 +157,18 @@ pptx_summary <- function(x, preserve = FALSE) {
   if (is.character(x)) {
     x = read_pptx(x)
   }
-  list_content <- list()
+  # Seeded with the same empty frame the loop posts for a slide without
+  # content, so that a presentation with no slide at all answers with those
+  # columns rather than with a frame of no column: rbind_match_columns() reads
+  # the names from every element, and there would otherwise be none to read.
+  list_content <- list(
+    data.frame(
+      id = character(0),
+      content_type = character(0),
+      slide_id = integer(0),
+      stringsAsFactors = FALSE
+    )
+  )
   for (i in seq_len(length(x))) {
     slide <- x$slide$get_slide(i)
     str = as_xpath_content_sel("p:cSld/p:spTree/")

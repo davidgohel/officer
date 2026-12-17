@@ -72,6 +72,8 @@ fp_par_lite(
   hanging,
   word_style,
   page_break_before,
+  line_spacing,
+  tabs,
   ...
 )
 }

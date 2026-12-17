@@ -21,7 +21,8 @@ is_scalar_logical <- function(x) {
 #' @param value the replacement string, of type character
 #' @example inst/examples/example_body_replace_text_at_bkm.R
 body_replace_text_at_bkm <- function(x, bookmark, value) {
-  stopifnot(is_scalar_character(value), is_scalar_character(bookmark))
+  stop_if_not_scalar_character(value, arg = "value")
+  stop_if_not_scalar_character(bookmark, arg = "bookmark")
   xml_replace_text_at_bkm(
     node = x$doc_obj$get(),
     bookmark = bookmark,
@@ -34,11 +35,9 @@ body_replace_text_at_bkm <- function(x, bookmark, value) {
 #' @export
 #' @rdname body_replace_text_at_bkm
 body_replace_img_at_bkm <- function(x, bookmark, value) {
-  stopifnot(
-    inherits(x, "rdocx"),
-    is_scalar_character(bookmark),
-    inherits(value, "external_img")
-  )
+  stop_if_not_class(x, "rdocx", arg = "x")
+  stop_if_not_scalar_character(bookmark, arg = "bookmark")
+  stop_if_not_class(value, "external_img", arg = "value")
   docxpart_replace_img_at_bkm(
     node = x$doc_obj$get(),
     bookmark = bookmark,
@@ -68,11 +67,7 @@ xml_replace_text_at_bkm <- function(node, bookmark, value) {
 
   match_path <- base::intersect(following_start, preceding_end)
   if (length(match_path) < 1) {
-    stop(
-      "could not find any bookmark ",
-      bookmark,
-      " located INSIDE a single paragraph"
-    )
+    stop_bookmark_not_in_one_paragraph(bookmark)
   }
 
   run_nodes <- xml_find_all(node, paste0(match_path, collapse = "|"))
@@ -86,14 +81,10 @@ xml_replace_text_at_bkm <- function(node, bookmark, value) {
 }
 
 docxpart_replace_img_at_bkm <- function(node, bookmark, value) {
-  stopifnot(is_scalar_character(bookmark))
-  stopifnot(inherits(value, "external_img"))
+  stop_if_not_scalar_character(bookmark, arg = "bookmark")
+  stop_if_not_class(value, "external_img", arg = "value")
 
-  xpath_ <- sprintf("/descendant::w:bookmarkStart[@w:name='%s']", bookmark)
-  bm_start <- xml_find_first(node, xpath_)
-  if (inherits(bm_start, "xml_missing")) {
-    stop("cannot find bookmark ", shQuote(bookmark), call. = FALSE)
-  }
+  bm_start <- bookmark_start_or_stop(node, bookmark)
 
   str_ <- sprintf(
     "/descendant::w:bookmarkStart[@w:name='%s']/following-sibling::w:r",
@@ -108,11 +99,7 @@ docxpart_replace_img_at_bkm <- function(node, bookmark, value) {
 
   match_path <- base::intersect(following_start, preceding_end)
   if (length(match_path) < 1) {
-    stop(
-      "could not find any bookmark ",
-      bookmark,
-      " located INSIDE a single paragraph"
-    )
+    stop_bookmark_not_in_one_paragraph(bookmark)
   }
 
   out <- to_wml(value, add_ns = TRUE)
@@ -127,7 +114,8 @@ docxpart_replace_img_at_bkm <- function(node, bookmark, value) {
 #' @export
 #' @rdname body_replace_text_at_bkm
 headers_replace_text_at_bkm <- function(x, bookmark, value) {
-  stopifnot(is_scalar_character(value), is_scalar_character(bookmark))
+  stop_if_not_scalar_character(value, arg = "value")
+  stop_if_not_scalar_character(bookmark, arg = "bookmark")
   for (header in x$headers) {
     xml_replace_text_at_bkm(
       node = header$get(),
@@ -155,7 +143,8 @@ headers_replace_img_at_bkm <- function(x, bookmark, value) {
 #' @export
 #' @rdname body_replace_text_at_bkm
 footers_replace_text_at_bkm <- function(x, bookmark, value) {
-  stopifnot(is_scalar_character(value), is_scalar_character(bookmark))
+  stop_if_not_scalar_character(value, arg = "value")
+  stop_if_not_scalar_character(bookmark, arg = "bookmark")
   for (footer in x$footers) {
     xml_replace_text_at_bkm(
       node = footer$get(),
@@ -301,11 +290,9 @@ body_replace_all_text <- function(
   warn = TRUE,
   ...
 ) {
-  stopifnot(
-    is_scalar_character(old_value),
-    is_scalar_character(new_value),
-    is_scalar_logical(only_at_cursor)
-  )
+  stop_if_not_scalar_character(old_value, arg = "old_value")
+  stop_if_not_scalar_character(new_value, arg = "new_value")
+  stop_if_not_scalar_logical(only_at_cursor, arg = "only_at_cursor")
 
   oldValue <- enc2utf8(old_value)
   newValue <- enc2utf8(new_value)
@@ -328,17 +315,27 @@ body_replace_all_text <- function(
     }
   }
 
-  # Alert the user if no replacements were made.
-  if (replacement_count == 0 && warn) {
-    search_zone_text <- if (only_at_cursor) {
-      "at the cursor."
-    } else {
-      "in the document."
-    }
-    warning("Found 0 instances of '", oldValue, "' ", search_zone_text)
-  }
+  warn_nothing_replaced(oldValue, only_at_cursor)
 
   x
+}
+
+# The same seven lines stood in body_, headers_ and footers_replace_all_text,
+# `search_zone_text` included. What none of them said is the thing that makes
+# this warning hard to act on: Word may hold one word across several runs, so
+# no single run holds the text whole and no replacement can match it.
+# docx_show_chunk() is documented as the way to see that -- "most useful when
+# trying to troubleshoot search-and-replace functionality" -- and the warning
+# never named it.
+warn_nothing_replaced <- function(old_value, only_at_cursor, call = parent.frame()) {
+  cli::cli_warn(
+    c(
+      "!" = "Found no instance of {.val {old_value}} {if (only_at_cursor) 'at the cursor' else 'in the document'}.",
+      "i" = "Word may split the text across several runs; {.fn officer::docx_show_chunk} shows how it is held.",
+      "i" = "Pass {.code warn = FALSE} to silence this."
+    ),
+    call = call
+  )
 }
 
 #' @export
@@ -376,11 +373,9 @@ headers_replace_all_text <- function(
   warn = TRUE,
   ...
 ) {
-  stopifnot(
-    is_scalar_character(old_value),
-    is_scalar_character(new_value),
-    is_scalar_logical(only_at_cursor)
-  )
+  stop_if_not_scalar_character(old_value, arg = "old_value")
+  stop_if_not_scalar_character(new_value, arg = "new_value")
+  stop_if_not_scalar_logical(only_at_cursor, arg = "only_at_cursor")
 
   oldValue <- enc2utf8(old_value)
   newValue <- enc2utf8(new_value)
@@ -405,15 +400,7 @@ headers_replace_all_text <- function(
       }
     }
 
-    # Alert the user if no replacements were made.
-    if (replacement_count == 0 && warn) {
-      search_zone_text <- if (only_at_cursor) {
-        "at the cursor."
-      } else {
-        "in the document."
-      }
-      warning("Found 0 instances of '", oldValue, "' ", search_zone_text)
-    }
+    warn_nothing_replaced(oldValue, only_at_cursor)
   }
 
   x
@@ -430,11 +417,9 @@ footers_replace_all_text <- function(
   warn = TRUE,
   ...
 ) {
-  stopifnot(
-    is_scalar_character(old_value),
-    is_scalar_character(new_value),
-    is_scalar_logical(only_at_cursor)
-  )
+  stop_if_not_scalar_character(old_value, arg = "old_value")
+  stop_if_not_scalar_character(new_value, arg = "new_value")
+  stop_if_not_scalar_logical(only_at_cursor, arg = "only_at_cursor")
 
   oldValue <- enc2utf8(old_value)
   newValue <- enc2utf8(new_value)
@@ -459,15 +444,7 @@ footers_replace_all_text <- function(
       }
     }
 
-    # Alert the user if no replacements were made.
-    if (replacement_count == 0 && warn) {
-      search_zone_text <- if (only_at_cursor) {
-        "at the cursor."
-      } else {
-        "in the document."
-      }
-      warning("Found 0 instances of '", oldValue, "' ", search_zone_text)
-    }
+    warn_nothing_replaced(oldValue, only_at_cursor)
   }
 
   x

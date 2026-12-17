@@ -67,6 +67,6 @@ test_that("a wrong cursor position is an error", {
   cursor$which <- 99L
   expect_error(
     ooxml_on_cursor(cursor, doc$doc_obj$get()),
-    "cursor does not correspond to any node"
+    "points at no element"
   )
 })
