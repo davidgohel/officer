@@ -1,338 +1,253 @@
 # officer 0.7.10
 
+## Breaking changes
+
+These four need a look at your code.
+
+- **RTF documents: the even header and footer were swapped.** `header_default`
+  was written for the left pages of RTF, which are the even pages, so the
+  default header went to the even pages and `header_even` to the odd ones. If
+  you swapped `header_default` and `header_even` (or the footers) to get the
+  right pages, **swap them back**.
+
+- **`docx_summary()` returns more rows for tables that hold empty cells.** It
+  now returns a row for every table cell, including a cell written as empty by
+  'Word' -- those were lost before, and with them the shape of the table (10
+  cells out of 742 in a test document). An empty cell has the text `""`, a cell
+  covered by a merge has `NA`. Code that counts the rows of a table, or indexes
+  them, will see different numbers. The rows that were already returned are
+  unchanged, and an empty paragraph outside a table still has no row.
+
+- **`docx_summary()`: `col_span` is an integer**, as `row_span` already was. It
+  was text, so `col_span > 1` compared strings. The values themselves are
+  unchanged.
+
+- **`docx_summary()` returns its rows in the order of the document** with
+  `detailed = FALSE`, the default. Paragraphs and table cells were summarised
+  apart and bound paragraphs first, so a paragraph after a table came before
+  that table's cells. `detailed = TRUE` was not affected. Only the order
+  changes.
+
+## Your documents will look slightly different
+
+Nothing to do here, but a rendering you have already checked may move.
+
+- `fp_par(shading.color = )` is now written to RTF. It was accepted and silently
+  dropped before, so a paragraph you meant to shade was not, and now is.
+- RTF: the space before a paragraph is `padding.top` and the space after is
+  `padding.bottom`, as in 'Word'. The two were swapped.
+- RTF: a table cell that is not merged is no longer marked as the start of a
+  vertical merge. 'Word' drew the rows of such tables slightly too tall; they
+  now match the docx rendering, and **page breaks after them can move**.
+- RTF: the text properties of a run no longer apply to the runs after it. A run
+  with `bold = FALSE` after a bold one was still bold. This affected `rtf_add()`
+  with `fpar()`, `run_word_field()` and the captions of 'flextable' tables; the
+  cells of those tables were not affected.
+- RTF: JPEG images are written as they are instead of being converted to PNG.
+  The file is smaller -- a third of the size for a photograph -- and the image
+  is not re-encoded. Other formats are still converted.
+- The bookmarks of a 'Word' document are numbered when it is written, where
+  their id was a UUID. The same document now gives the same file twice.
+  Bookmarks written by 'Word' or by a template keep their id.
+
 ## Features
 
 - `fp_text()`, `fp_text_lite()` and `update.fp_text()` gain `hidden`: hidden
-text keeps its other properties but is neither displayed nor printed by
-'Word' (`w:vanish`), `\v` in RTF, `display:none` in HTML. 'PowerPoint' has
-no hidden text, the property is ignored there. Nothing is written when the
-text is not hidden, so that existing documents do not change.
+  text keeps its other properties but is neither displayed nor printed by
+  'Word' (`w:vanish`), `\v` in RTF, `display:none` in HTML. 'PowerPoint' has
+  no hidden text, the property is ignored there. Nothing is written when the
+  text is not hidden, so that existing documents do not change.
 - `fpar()` gains `fp_mark`, the text properties of the paragraph mark (the
-end of the paragraph) in 'Word' and RTF documents. The paragraph mark gives
-its height to an empty paragraph and to the last line of a paragraph:
-`fpar(fp_mark = fp_text_lite(font.size = 1, hidden = TRUE))` is an empty
-paragraph that takes no room. `NULL` (default) changes nothing.
+  end of the paragraph) in 'Word' and RTF documents. The paragraph mark gives
+  its height to an empty paragraph and to the last line of a paragraph:
+  `fpar(fp_mark = fp_text_lite(font.size = 1, hidden = TRUE))` is an empty
+  paragraph that takes no room. `NULL` (default) changes nothing.
 - `fp_par()`, `fp_par_lite()` and `update.fp_par()` gain
-`page_break_before`: the paragraph starts a new page ('Word' option "Page
-break before", `\pagebb` in RTF, `break-before:page` in HTML). Unlike a
-page break added with `run_pagebreak()`, it takes no room, so that a
-paragraph after a table filling its page does not leave a blank page.
+  `page_break_before`: the paragraph starts a new page ('Word' option "Page
+  break before", `\pagebb` in RTF, `break-before:page` in HTML). Unlike a
+  page break added with `run_pagebreak()`, it takes no room, so that a
+  paragraph after a table filling its page does not leave a blank page.
 - `docx_dim()` also returns `body`, the width and height of the body of the
-page (the page without its margins and gutter), the room that a table split
-into pages can take. It also measures a section made with `prop_section()`
-and the default section of an RTF document made with `rtf_doc()`.
+  page (the page without its margins and gutter), the room that a table split
+  into pages can take. It also measures a section made with `prop_section()`
+  and the default section of an RTF document made with `rtf_doc()`.
 
-## Issues
+## Fixes: RTF documents
 
-- When a presentation is open in PowerPoint, `print()` now says so the way
-  `print()` on a document already did: the path as a file, what locks it, and
-  the way out. The two answer the same situation and read nothing alike.
+Most of these lost text or alignment without a word.
 
-- `print()` on a presentation whose target does not end in `.pptx` now says so
-  the way `print()` on a document already did, rather than quoting the path as
-  a value and the extension in hand-typed apostrophes.
+- Text holding a `\`, a `{` or a `}` is no longer lost. These three characters
+  are the syntax of RTF and were written as they were: a `{` made the file
+  unreadable, a `}` dropped everything after it and a `\` ate the next word, all
+  silently. A path, a laboratory code or a formula coming from your data could
+  disappear from a report. This affected `rtf_add()` and the cells of
+  'flextable' tables alike.
+- A decimal, right or centered tab stop now applies to its own paragraph. The
+  first line of a column of numbers aligned on a decimal tab was not aligned
+  with the others.
+- A digit right after `run_linebreak()` or `run_pagebreak()` is no longer lost:
+  "12 rue du Port" after a line break came out as "rue du Port".
+- Text after a highlighted or a transparent shading no longer loses its first
+  character, and a highlighted run no longer eats the next run's leading space,
+  which rendered two words joined.
+- A reference to a bookmark whose name holds a `:` or a `-` is no longer empty.
+  'Word' reads only letters, digits and `_` in the name of a bookmark of an RTF
+  document, so the bookmark was not created and `run_reference()` gave nothing,
+  silently. These are the labels of 'bookdown' (`tab:x`) and of 'Quarto'
+  (`tbl-x`). Such a name is now written with `_` in place of those characters,
+  shortened and followed by a short hash, so that two different names never give
+  the same one. Names 'Word' already reads, and docx documents, are unchanged.
+- `run_autonum(start_at = )` no longer writes "Error! Bookmark not defined.",
+  and `run_autonum(tnd = )` writes the number of the heading instead of its whole
+  text.
+- A section with a header or a footer for its first page no longer loses the
+  default header and footer on the pages after it.
+- A document no longer starts with a blank page when a `block_section` is added
+  before any content, the pattern of `?rtf_add`. Such a section now defines the
+  first section of the document.
+- A picture that is neither PNG nor JPEG needs package 'magick' to be converted;
+  the error now says so when the package is missing.
 
-- A highlighted run no longer eats the next run's leading space in RTF. RTF
-  consumes the space after a control word as its delimiter, so `\highlight0`
-  took the following run's own space with it and Word rendered two words
-  joined. It showed only when the run carried no other property, a group's
-  closing brace being a delimiter of its own.
+## Fixes: 'Word' documents
 
-- `fp_par(shading.color = )` is now written to RTF. It was read nowhere --
-  `ppr_rtf()` never looked at it -- so the colour was accepted and dropped
-  without a word, while a cell's background and a run's highlight were both
-  written. A paragraph is shaded with `\cbpat`, which is not a cell's
-  `\clcbpat`, so it needed its own colour-table marker.
-
-- Several functions that take one path checked its value without checking its
-  shape, so a vector or an empty vector reached an `if` and R answered "the
-  condition has length > 1", "argument is of length zero" or "'length = 2' in
-  coercion to 'logical(1)'" -- none of which says what was expected.
-  `body_add_img()`, `body_add_docx()`, `unpack_folder()` (which also left
-  `folder` to `zip::unzip()`, and now checks before reading or writing
-  anything, as `pack_folder()` already did), `read_docx()`, `read_pptx()` and
-  `layout_default()` now say it. `external_img()` keeps accepting several
-  files, as it always did, but placing one of those now says that one file is
-  placed at a time instead of failing inside a call the user never made.
-
-- `pptx_summary()` returned `NULL` instead of a zero-row data.frame when the
-  presentation held no content, so its type depended on what it found. As a
-  consequence `as.matrix()` on a presentation without tables died with
-  "argument is of length zero" rather than saying "No tables to extract". The
-  cause was in `rbind_match_columns()`, which dropped every zero-row frame
-  before stacking and so called `do.call(rbind, list())`; it now keeps the
-  column names it had already read.
-
-- `layout_properties()` did not check its first argument, so anything that is
-  not an `rpptx` failed on an internal field, with "$ operator is invalid for
-  atomic vectors" or "attempt to apply non-function". It now says what it
-  expects, as its siblings already did.
-
-- `layout_properties()` yielded zero rows for a layout or master name the
-  presentation does not hold, which read as "this layout has no placeholder"
-  rather than as a misspelling. It now names what the presentation does hold.
-  A layout that genuinely carries no placeholder still answers with zero rows.
-
-- `get_reference_value()` detected a LaTeX output and then refused it four
-  lines below, with a message about formats rather than about LaTeX. It now
-  refuses where it detects, and says a LaTeX or PDF output takes its styling
-  from a template. A format that is neither LaTeX nor a reference-doc format,
-  such as `"odt"`, no longer gets told about LaTeX templates.
-
-- `shape_properties_tags()` could not be called with no argument at all: its
-  default was `ln = sp_line(lwd = 0, linecmpd = "solid", ...)`, and `"solid"`
-  is not a value of `linecmpd`, whose set is `"sng"`, `"dbl"`, `"tri"`,
-  `"thinThick"` and `"thickThin"`. It would also have written `cmpd="solid"`,
-  which DrawingML does not allow. `to_pml.external_img()` carried the same
-  default. Both are now `"sng"`; no existing output changes.
-
-- `image_to_base64()` given anything but a character vector raised an error of
-  `cli` -- "Could not evaluate cli `{}` expression: `basename(filepaths)`" --
-  instead of naming what was wrong with the input.
-
-- `as.matrix()` on a `rpptx` wrote "No data in slide_id=%s, id=%s199" for
-  `slide_id = 1, id = 99`: the format template was passed to `stop()`, which
-  pastes its arguments instead of formatting them.
-
-- `get_reference_value()` detects a `latex` output and then refuses it, with a
-  message that read "format must be have value 'docx', 'pptx' or 'html'". The
-  message now says that a LaTeX output takes its styling from a template.
-
-- `ph_remove()` and its family wrote "no shape with label 'Title 1'and with id
-  5 has been found", without the space before `and`.
-
-- `from_base64("")` raised where `as_base64("")` gives `""`, breaking the
-  round trip the documentation promises: the check was `all(nchar(raw) < 1)`,
-  and `all()` of nothing is `TRUE`, so an empty result was read as a failure.
-
-- A Base64 element that cannot be decoded is no longer pasted whole into the
-  message. A Base64 string is as long as the file it holds: a 400x400 png gave
-  a message of 6416 characters.
-
-- RTF documents no longer start with a blank page when a `block_section` is
-added before any content, the pattern of `?rtf_add`: it closed an empty first
-section. Such a section now defines the first section of the document, in
-place of `def_sec`. A `block_section` keeps applying to the content that
-follows it.
-- `external_img(guess_size = TRUE)` and the other users of the size of an
-image no longer fail on BMP files such as those of `grDevices::bmp()`: their
-size is read from their header, where 'magick' failed with
-"CompressNotSupported".
-- In RTF documents, JPEG images are written as they are (`\jpegblip`)
-instead of being converted to PNG: the file is smaller (a third of the size
-for a photograph) and the image is not converted. Other formats than PNG and
-JPEG are still converted to PNG. A file named `.PNG` is no longer converted.
-- The bookmarks of a 'Word' document are numbered when it is written: their
-`w:id` was a UUID, where the format describes a number, and the same document
-gave a different file each time it was written. Bookmarks written by 'Word'
-or by a template keep their id; the others are numbered after them.
-- `docx_summary()`: `col_span` is an integer, as `row_span`. It was text, so
-that `col_span > 1` compared strings. The values are unchanged.
-- `docx_summary()` now returns a row for every table cell, also a cell
-whose paragraph has no run, as 'Word' writes an empty cell. The summary
-started from the runs, so these were lost: a table written by
-'Word' with empty cells lost them, and lost its shape (10 cells of 742 in a
-test document). **The summary has more rows for such tables**: an empty cell
-has the text `""`, and a cell covered by a merge has `NA`. An empty paragraph
-outside a table still has no row, as the first paragraph of the default
-template is one. The rows that were already returned are unchanged.
-- A 'Word' document or a 'PowerPoint' presentation read and written again
-by officer no longer loses links and images whose relationship id is not of
-the form `rIdN`, such as "Ra88d5b3b687d4616", which 'Word' and 'PowerPoint'
-write in some cases and which the format allows. officer took such an id for the address or the image path it writes
-itself in place of an id: the link was sent to "Ra88d5b3b687d4616", and the
-image was deleted as unused, silently. These ids are now kept, and the
-warning "relationship file contains invalid id(s)" is no longer given.
-- Writing a 'Word' document with `print()` takes less memory and time: the
-passes that resolve styles, images, links, comments and empty ids now search
-and rewrite only the lines concerned, instead of copying the whole text of
-the document for each of them. On a 20 MB report (a `document.xml` of 1.4
-MB), the memory used beyond the document already read goes from 245 MB to
-149 MB, and the time from 1.5 s to 1.0 s. The files written are unchanged.
-- `docx_summary()` returns its rows in the order of the document by default
-too. With `detailed = FALSE`, the default, paragraphs and table cells were
-summarised apart and bound paragraphs first: a paragraph after a table came
-before the cells of the table. `detailed = TRUE` was not affected. Only the
-order of the rows changes.
+- A document read and written again no longer loses links and images whose
+  relationship id is not of the form `rIdN`, such as "Ra88d5b3b687d4616", which
+  'Word' and 'PowerPoint' write in some cases and which the format allows. The
+  link was sent to the id itself, and the image was deleted as unused, silently.
+  The warning "relationship file contains invalid id(s)" is gone with the bug.
+- An image whose `<a:blip>` holds a file path is now found whatever comes before
+  `r:embed`, such as a namespace declaration. Raw XML written by another tool --
+  a Python library, copied as it is by 'pandoc' in a 'Quarto' document -- was
+  left with an unresolved image that `flextable::repair_docx()` could not repair.
 - `docx_summary()` summarises the document as it is written, and no longer
-damages it. With `remove_fields = TRUE`, it removed the fields from the
-document itself, so a document written afterwards had lost its page numbers
-and other fields; and it always left index attributes (`w:doc_index`,
-`w:run_index`...) in the document, written to the file. It now writes the
-document to a temporary file and summarises that file. For a document built
-in the session, links and images are now reported (they get their
-relationships only when the document is written), and the summary of a long
-document is much faster: 1 s instead of 63 s for 3000 paragraphs added with
-`body_add_par()`. The summary of a document read from a file is unchanged.
-- In RTF documents, a decimal, right or centered tab stop now applies to its
-own paragraph. Its kind was written after its position (`\tx3600\tqdec`)
-where RTF wants it before: 'Word' gave it to the tab stop of the next
-paragraph, so the first line of a column of numbers aligned on a decimal tab
-was not aligned with the others.
-- In RTF documents, a digit right after `run_linebreak()` or
-`run_pagebreak()` is no longer lost. `\line` and `\page` were written
-without the space that ends a control word, so "12 rue du Port" after a line
-break was read as `\line` with the parameter 12 and came out as "rue du
-Port".
-- The documentation of `body_add_toc()` and `block_toc()` says that 'Word'
-does not find a custom style that has the name of a built-in style in the
-language of its interface ("Légende" in a French 'Word'): the table is then
-empty. Other names, accented or not, work.
-- When a 'Word' document is written, an image whose `<a:blip>` holds a file
-path is now found whatever comes before `r:embed`, such as a namespace
-declaration or another attribute. The image was found only when `r:embed`
-was the first attribute: raw XML written by another tool (a Python library,
-copied as it is by 'pandoc' in a 'Quarto' document) was left with an
-unresolved image, and `flextable::repair_docx()` could not repair it.
-Only the lines that hold an image are searched, so that writing a long
-document does not cost more memory than before.
-- The documentation of `prop_section()` says that 'Word' uses `header_even`
-and `footer_even` only with `docx_set_settings(even_and_odd_headers = TRUE)`,
-and its example sets it: without it, the example showed the default header
-on every page.
-- In RTF documents with headers or footers for even pages, the default
-header and footer now go to the odd pages and the even ones to the even
-pages, as in 'Word'. The two were inverted: `header_default` was written for
-the left pages of RTF, which are the even pages. If you swapped
-`header_default` and `header_even` (or the footers) to get the right pages,
-swap them back.
-- In RTF documents, a section with a header or a footer for its first page
-no longer loses the default header and footer on the following pages. They
-were written for the left pages (`\headerl`, `\footerl`), which 'Word'
-ignores when the document does not distinguish even and odd pages: every
-page after the first one had no header nor footer.
-- In RTF documents, `run_autonum(start_at = )` no longer writes "Error!
-Bookmark not defined." and `run_autonum(tnd = )` writes the number of the
-heading instead of its text. The switch `\r` of these two fields was written
-with a single backslash, an RTF control word that readers drop: 'Word' then
-read the starting number as a bookmark name, and the heading reference gave
-the whole heading.
-- In RTF documents, text after a highlighted or a transparent shading no
-longer loses its first character. A transparent shading, the default of
-`fp_text()`, was written as a highlight, and `\highlightN` was written
-without the space that ends a control word: a leading space was lost, and a
-leading digit was read as part of the colour index. A transparent shading now
-writes nothing.
-- In RTF documents, the text properties of a run no longer apply to the
-runs that follow it in the paragraph. Bold, italic, underline, strike and
-superscript were written without a group around the run, and `FALSE` writes
-nothing: after a bold run, a run with `bold = FALSE` was still bold. This
-affected `rtf_add()` with `fpar()`, `run_word_field()` and the captions of
-'flextable' tables; the cells of 'flextable' tables were not affected.
-- In RTF documents, a reference to a bookmark whose name holds a `:` or a
-`-` is no longer empty. 'Word' only reads letters, digits and `_` in the
-name of a bookmark of an RTF document: the bookmark was not created, and
-`run_reference()` gave an empty text, silently. These are the labels of
-'bookdown' (`tab:x`) and of 'Quarto' (`tbl-x`). Such a name is now written
-with `_` in place of these characters, cut to 31 characters and followed by
-a short hash of the whole name, for the bookmark of `run_autonum()` and for
-the references to it alike: two different names never give the same one,
-and the name stays within the 40 characters 'Word' reads. Names that 'Word'
-already reads, and documents in the docx format, are unchanged.
-- RTF documents no longer lose text that holds a backslash or a brace. These
-three characters are the syntax of RTF, and they were written out as they
-were: a `{` made the file unreadable, a `}` dropped everything that followed
-it and a `\` ate the next word, silently. This affected `rtf_add()` and the
-cells of 'flextable' tables alike, so a path, a laboratory code or a formula
-coming from the data could disappear from a report without a warning.
-- `body_remove()` no longer fails with "x$nodes_names[x$which] == what is
-not TRUE" after a block was inserted anywhere but at the end of the
-document. The cursor kept the names of the blocks of the body in the wrong
-order: the name of an inserted block always went to the second position,
-whatever the position of the cursor. The documents written are unchanged.
-- `body_add_*()` no longer slows down as the document grows (#738). The
-query that locates the cursor now gets the namespaces it needs, instead of
-letting 'xml2' collect them from the whole document on every call: that
-collection is proportional to the number of namespace declarations in the
-tree, and every inserted block adds five of them. 2000 paragraphs added one
-by one take 0.3 s instead of 3.5 s, and the cost per block no longer grows
-with the size of the document. The documents written are unchanged.
-- RTF: the space before a paragraph is `padding.top` and the space after is
-`padding.bottom`, as in 'Word'; they were swapped. Paragraphs, RTF
-paragraph styles and the cells of 'flextable' tables in RTF with different
-top and bottom paddings were concerned.
-- HTML: a paragraph made with `fp_par_lite()` (in `fpar()`, rendered in an
-R Markdown or Quarto HTML document) failed with "missing value where
-TRUE/FALSE needed": only the properties that are set are now written.
-- `update()` on a `fp_border()` keeps the decimals of `width`: it truncated
-them, so that `update(border, width = 0.75)` gave a border of width 0, which
-is not drawn. The thin line between the header rows of a 'flextable' made with
-`theme_booktabs()` was lost this way, it is now drawn.
-- The help page of `fp_tabs()` explains how to align numbers with decimal tabs
-in the cells of a table, where 'Word' follows a particular rule.
-- RTF: a table cell that is not merged is no longer marked as the start of a
-vertical merge (`\clvmgf`). 'Word' made the rows of tables with vertical
-merges slightly too high, they now have the same height as in a docx document;
-page breaks after such tables can move.
-- RTF: a picture that is neither PNG nor JPEG needs package 'magick' to be
-converted; the error now says so when the package is not installed.
-- `image_to_base64()` no longer fails on a file whose name holds a brace: the
-name was pasted into the error message, which `cli::cli_abort()` reads as a
-template, so a file named `logo{plot}.xyz` raised "cannot coerce type
-'closure'" in place of "Unknown image(s) format". The file names are
-interpolated now, and they are quoted in the message.
-- Arguments of the wrong class, type or length are now refused with a message
-that says the argument, what was expected and what was given, in place of the
-source code of the check: `body_add_blocks(x, 3)` says "Incorrect input for
-`blocks` / Expected <block_list> but got <numeric>" where it said
-"inherits(blocks, \"block_list\") is not TRUE". 48 checks are concerned,
-across `body_add_*()`, `body_replace_*()`, `sheet_*()`, `block_table()`,
-`unordered_list()`, `image_dims()`, `run_autonum()`, `rtf_styles_info()`,
-`rtf_set_paragraph_style()`, `as.matrix()` on a presentation and the `format()`
-methods of `fp_text()`, `fp_par()` and `fp_cell()`.
-- Errors raised by an argument check now name the function that was called:
-they read "Error in body_add_blocks(x, 3) :" instead of "Error :". This also
-applies to the checks that were already in place, such as those of
-`remove_slide()` and `ph_with()`.
-- `check_unit()` no longer prints a stray quote after the value: the message
-read '`unit` was parsec".'. It also lists the units it accepts as "in", "cm",
-or "mm", and checks every value when several are allowed.
-- A missing optional package is now reported once instead of three times, and
-offers to install it in an interactive session. `requireNamespace()` without
-`quietly = TRUE` wrote "Loading required namespace: rsvg" and "Failed with
-error: ..." of its own before the error that followed, so three messages came
-out for one problem. The 13 checks of 'rsvg', 'ggplot2', 'magick', 'equatags',
-'rmarkdown', 'knitr', 'dplyr' and 'tidyr' now go through
-`rlang::check_installed()`, which also compares the version where one is
-needed, and raises an error of class `rlib_error_package_not_found`. The
-messages were written six different ways for nine packages; they share one
-now. The check for 'gdtools' in `docx_embed_font()` keeps its own message,
-which names a way out other than installing the package: giving the font files
-through `regular`, `bold` and the others.
-- Eleven error messages were written at two or more places, and each duplicate
-is a check that was missing. They now share one, which says what the duplicate
-had no room for. A missing bookmark lists the bookmarks the document holds and
-names `docx_bookmarks()`; an empty presentation names `add_slide()`; a document
-with no text names `body_add_par()`; `read_docx()` and `read_pptx()` say which
-extension they expected; a refused colour shows the value and how to write one;
-a refused `style_id` names the character it refuses, where the message said
-"ascii characters" and a space is one. Three messages covered two causes each
-and now tell them apart: `additional_ns` distinguishes the wrong type from
-missing names, a cell reference distinguishes a shape it cannot read from a row
-number below 1, and `pack_folder()` says which zip entry and which signature.
-The typo in "unvalid id" is gone with the message that carried it, which now
-gives the index and the bounds.
-- The three `stop("unimplemented")` of the `format()` methods are unreachable
-since `type` is checked at the top of those functions. They stay as a guard
-against a fifth format added to the check and not to the writer, and say so.
-- Two error messages were only half printed. `cli_abort()` passes its `...` to
-`rlang::abort()`, where a named argument becomes a field of the condition, so
-`cli_abort("title", "x" = "detail")` printed the title and stored the detail
-in the condition instead of showing it as a bullet. The bullets of
-`resolve_location()` and `slide_visible()` are now shown.
-- `slide_visible()` now refuses a single index given to both `hide` and `show`.
-The check accepted one overlapping index, and `show` silently won because it
-is applied second: `slide_visible(x, hide = 1, show = 1)` left slide 1
-visible, where `hide = 1` alone hides it. The message already said that the
-indexes must be mutually exclusive.
-- Errors of `ph_location_type()`, `ph_location_id()`, `as_ph_location()` and
-the resolution of a `location` argument now name a function that answers:
-`layout_properties()` for the types, the ids and the columns expected,
-`plot_layout_properties()` and `layout_summary()` for a layout without
-placeholders. `ph_location_id()` also tells its three refusals apart, where
-`NULL`, an empty vector and `NA` all read "must be a positive number", and
-`as_ph_location()` lists the missing columns as "width" and "height" instead
-of pasting them as "values:width,height".
+  damages it. With `remove_fields = TRUE` it removed the fields from the document
+  itself, so a document written afterwards had lost its page numbers; and it left
+  index attributes in the document. For a document built in the session, links
+  and images are now reported -- they get their relationships only when the
+  document is written.
+- `body_remove()` no longer fails with "x$nodes_names[x$which] == what is not
+  TRUE" after a block was inserted anywhere but at the end of the document.
+- `update()` on a `fp_border()` keeps the decimals of `width`: it truncated them,
+  so `update(border, width = 0.75)` gave a border of width 0, which is not drawn.
+  The thin line between the header rows of a 'flextable' made with
+  `theme_booktabs()` was lost this way; it is drawn again.
+- `external_img(guess_size = TRUE)` and the other users of the size of an image
+  no longer fail on BMP files such as those of `grDevices::bmp()`.
+- HTML: a paragraph made with `fp_par_lite()` no longer fails with "missing value
+  where TRUE/FALSE needed".
+
+## Fixes: 'PowerPoint' presentations
+
+- `pptx_summary()` returns a zero-row data.frame instead of `NULL` when the
+  presentation holds no content, so its type no longer depends on what it finds.
+  As a consequence `as.matrix()` on a presentation without tables says "No tables
+  to extract" rather than dying with "argument is of length zero".
+- `layout_properties()` names what the presentation holds when given a layout or
+  master name it does not have, where it yielded zero rows -- which read as "this
+  layout has no placeholder" rather than as a misspelling. A layout that genuinely
+  carries no placeholder still answers with zero rows.
+- `shape_properties_tags()` can be called with no argument at all. Its default
+  was `linecmpd = "solid"`, which is not one of its values, and would have
+  written something DrawingML does not allow.
+- `slide_visible()` refuses an index given to both `hide` and `show`. The check
+  accepted one overlapping index and `show` silently won, so
+  `slide_visible(x, hide = 1, show = 1)` left slide 1 visible where `hide = 1`
+  alone hides it.
+
+## Fixes: performance
+
+- `body_add_*()` no longer slows down as the document grows (#738). 2000
+  paragraphs added one by one take 0.3 s instead of 3.5 s, and the cost per block
+  no longer grows with the size of the document.
+- `docx_summary()` on a document built in the session takes 1 s instead of 63 s
+  for 3000 paragraphs added with `body_add_par()`.
+- Writing a 'Word' document with `print()` takes less memory and time: on a 20 MB
+  report, 149 MB instead of 245 MB beyond the document already read, and 1.0 s
+  instead of 1.5 s.
+
+The files written are unchanged in all three.
+
+## Fixes: error messages
+
+The aim of this pass is that a message says what was expected and what was given,
+and names something that answers.
+
+- Arguments of the wrong class, type or length are refused with a message that
+  says the argument, what was expected and what was given, in place of the source
+  code of the check: `body_add_blocks(x, 3)` says "Incorrect input for `blocks` /
+  Expected <block_list> but got <numeric>" where it said
+  "inherits(blocks, \"block_list\") is not TRUE". 48 checks are concerned, across
+  `body_add_*()`, `body_replace_*()`, `sheet_*()`, `block_table()`,
+  `unordered_list()`, `image_dims()`, `run_autonum()`, `rtf_styles_info()`,
+  `rtf_set_paragraph_style()`, `as.matrix()` on a presentation and the `format()`
+  methods of `fp_text()`, `fp_par()` and `fp_cell()`.
+- An error raised by an argument check names the function that was called: "Error
+  in body_add_blocks(x, 3) :" instead of "Error :". This also applies to the
+  checks that were already in place, such as those of `remove_slide()` and
+  `ph_with()`.
+- Eleven messages were written at two or more places, and each duplicate was a
+  check that was missing somewhere. They now share one message, which says what
+  the duplicate had no room for: a missing bookmark lists the bookmarks the
+  document holds and names `docx_bookmarks()`; an empty presentation names
+  `add_slide()`; a document with no text names `body_add_par()`; a refused colour
+  shows the value and how to write one; a refused `style_id` names the character
+  it refuses, where it said "ascii characters" and a space is one. Three messages
+  covered two causes each and now tell them apart: `additional_ns` distinguishes
+  the wrong type from missing names, a cell reference distinguishes a shape it
+  cannot read from a row number below 1, and `pack_folder()` says which zip entry
+  and which signature.
+- Errors of `ph_location_type()`, `ph_location_id()` and `as_ph_location()` name
+  a function that answers: `layout_properties()` for the types, the ids and the
+  columns expected, `plot_layout_properties()` and `layout_summary()` for a layout
+  without placeholders.
+- Several functions that take one path checked its value without checking its
+  shape, so a vector reached an `if` and R answered "the condition has length
+  > 1" or "argument is of length zero" -- neither of which says what was
+  expected. `body_add_img()`, `body_add_docx()`, `unpack_folder()`,
+  `read_docx()`, `read_pptx()` and `layout_default()` now say it.
+  `external_img()` keeps accepting several files, as it always did, but placing
+  one of those now says that one file is placed at a time.
+- `layout_properties()` says what it expects when given something that is not an
+  `rpptx`, where it failed on an internal field with "$ operator is invalid for
+  atomic vectors".
+- A missing optional package is reported once instead of three times, and offers
+  to install it in an interactive session. The 13 checks of 'rsvg', 'ggplot2',
+  'magick', 'equatags', 'rmarkdown', 'knitr', 'dplyr' and 'tidyr' go through
+  `rlang::check_installed()`, which also compares the version where one is needed.
+  `docx_embed_font()` keeps its own message, which names a way out other than
+  installing 'gdtools': giving the font files through `regular`, `bold` and the
+  others.
+- `get_reference_value()` refuses a LaTeX output where it detects it, and says
+  that a LaTeX or PDF output takes its styling from a template. It detected one
+  and refused it four lines below, with a message about formats. A format that is
+  neither LaTeX nor a reference-doc format, such as `"odt"`, no longer gets told
+  about LaTeX templates.
+- `print()` on a presentation that is open in 'PowerPoint', or whose target does
+  not end in `.pptx`, says so the way `print()` on a document already did.
+- `image_to_base64()` names what is wrong with its input instead of raising an
+  error of `cli`, and no longer fails on a file whose name holds a brace.
+- A Base64 element that cannot be decoded is no longer pasted whole into the
+  message: a 400x400 png gave a message of 6416 characters.
+- `from_base64("")` gives `""` as `as_base64("")` does, where it raised, breaking
+  the round trip the documentation promises.
+- `as.matrix()` on a presentation writes the slide and shape ids instead of
+  "No data in slide_id=%s, id=%s199".
+- `ph_remove()` and its family no longer write "label 'Title 1'and with id 5".
+- `check_unit()` no longer prints a stray quote after the value, lists the units
+  it accepts, and checks every value when several are allowed.
+- Two messages were only half printed: the bullets of `resolve_location()` and
+  `slide_visible()` are shown.
+
+## Documentation
+
+- `?body_add_toc` and `?block_toc` say that 'Word' does not find a custom style
+  that has the name of a built-in style in the language of its interface
+  ("Légende" in a French 'Word'): the table is then empty. Other names, accented
+  or not, work.
+- `?prop_section` says that 'Word' uses `header_even` and `footer_even` only with
+  `docx_set_settings(even_and_odd_headers = TRUE)`, and its example sets it.
+- `?fp_tabs` explains how to align numbers with decimal tabs in the cells of a
+  table, where 'Word' follows a particular rule.
 
 # officer 0.7.9
 
