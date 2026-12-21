@@ -32,5 +32,5 @@ base64_to_image(
   data_uri = base64_str,
   output_files = tempfile(fileext = ".jpeg")
 )
-#> [1] "/tmp/RtmpdywnL6/file16ab58c69f49.jpeg"
+#> [1] "/tmp/RtmpMYM5Bh/file167054e4f713.jpeg"
 ```

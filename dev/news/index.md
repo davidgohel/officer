@@ -291,6 +291,16 @@ was given, and names something that answers.
   [`external_img()`](https://davidgohel.github.io/officer/dev/reference/external_img.md)
   keeps accepting several files, as it always did, but placing one of
   those now says that one file is placed at a time.
+- The same holds for the `sheet` argument of
+  [`sheet_select()`](https://davidgohel.github.io/officer/dev/reference/sheet_select.md),
+  [`sheet_remove()`](https://davidgohel.github.io/officer/dev/reference/sheet_remove.md),
+  [`sheet_write_data()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_data.md)
+  and
+  [`sheet_add_drawing()`](https://davidgohel.github.io/officer/dev/reference/sheet_add_drawing.md):
+  `sheet = character(0)` or two sheet names said “argument is of length
+  zero” or “the condition has length \> 1”, and now say that a single
+  string is expected. A sheet that does not exist is reported in the
+  name of the function called.
 - [`layout_properties()`](https://davidgohel.github.io/officer/dev/reference/layout_properties.md)
   says what it expects when given something that is not an `rpptx`,
   where it failed on an internal field with “\$ operator is invalid for
