@@ -1250,13 +1250,17 @@ validate_sheet_name <- function(label) {
   invisible(label)
 }
 
-check_sheet_exists <- function(x, sheet) {
+check_sheet_exists <- function(x, sheet, call = parent.frame()) {
+  stop_if_not_scalar_character(sheet, arg = "sheet", call = call)
   available <- x$worksheets$sheet_names()
   if (!sheet %in% available) {
-    cli::cli_abort(c(
-      "Sheet {.val {sheet}} not found.",
-      "i" = "Available sheets: {.val {available}}."
-    ))
+    cli::cli_abort(
+      c(
+        "Sheet {.val {sheet}} not found.",
+        "i" = "Available sheets: {.val {available}}."
+      ),
+      call = call
+    )
   }
   invisible(sheet)
 }

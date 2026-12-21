@@ -1398,3 +1398,29 @@ test_that("an external_img holding several files says it cannot be placed", {
   ))
   expect_no_error(body_add_fpar(read_docx(), fpar(external_img(img))))
 })
+
+# The sheet named by sheet_*() ----
+
+test_that("a sheet is named by a single string", {
+  x <- read_xlsx()
+  df <- data.frame(a = 1)
+  expect_error(
+    sheet_write_data(x, df, sheet = character(0)),
+    "Expected a single string but got 0 of them"
+  )
+  expect_error(
+    sheet_select(x, sheet = c("Feuil1", "Feuil1")),
+    "Expected a single string but got 2 of them"
+  )
+  expect_error(
+    sheet_add_drawing(
+      x,
+      value = external_img(file.path(R.home("doc"), "html", "logo.jpg")),
+      sheet = 1
+    ),
+    "Expected a single string but got a number"
+  )
+  err <- tryCatch(sheet_remove(x, sheet = "nope"), error = identity)
+  expect_match(conditionMessage(err), "Sheet \"nope\" not found")
+  expect_identical(as.character(err$call[[1]]), "sheet_remove")
+})

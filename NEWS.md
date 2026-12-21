@@ -207,6 +207,11 @@ and names something that answers.
   `read_docx()`, `read_pptx()` and `layout_default()` now say it.
   `external_img()` keeps accepting several files, as it always did, but placing
   one of those now says that one file is placed at a time.
+- The same holds for the `sheet` argument of `sheet_select()`, `sheet_remove()`,
+  `sheet_write_data()` and `sheet_add_drawing()`: `sheet = character(0)` or two
+  sheet names said "argument is of length zero" or "the condition has length
+  > 1", and now say that a single string is expected. A sheet that does not
+  exist is reported in the name of the function called.
 - `layout_properties()` says what it expects when given something that is not an
   `rpptx`, where it failed on an internal field with "$ operator is invalid for
   atomic vectors".
