@@ -74,5 +74,5 @@ x <- add_slide(x, "Title and Content")
 x <- remove_slide(x, index = c(2, 4))
 pptx_file <- print(x, target = tempfile(fileext = ".pptx"))
 pptx_file
-#> [1] "/tmp/RtmpMYM5Bh/file167038d9dd01.pptx"
+#> [1] "/tmp/RtmpcI3GL9/file172383d999d.pptx"
 ```

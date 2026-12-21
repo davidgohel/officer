@@ -84,5 +84,5 @@ doc <- rtf_set_paragraph_style(
 )
 doc <- rtf_add(doc, "Heads up", style = "Callout")
 print(doc, target = tempfile(fileext = ".rtf"))
-#> [1] "/tmp/RtmpMYM5Bh/file1670575e4cef.rtf"
+#> [1] "/tmp/RtmpcI3GL9/file172348a0d681.rtf"
 ```

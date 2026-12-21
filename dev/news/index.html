@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.042</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.043</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,7 +109,9 @@
 <li>
 <code><a href="../reference/docx_summary.html">docx_summary()</a></code> on a document built in the session takes 1 s instead of 63 s for 3000 paragraphs added with <code><a href="../reference/body_add_par.html">body_add_par()</a></code>.</li>
 <li>Writing a ‘Word’ document with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> takes less memory and time: on a 20 MB report, 149 MB instead of 245 MB beyond the document already read, and 1.0 s instead of 1.5 s.</li>
-</ul><p>The files written are unchanged in all three.</p>
+<li>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> reads the body and the other parts of a ‘Word’ document once instead of twice before writing them: the namespace cleanup is done at the first read, and the nodes added afterwards (a final section, the header and footer references of <code>copy_header_refs</code> and <code>copy_footer_refs</code>) are created by name so that they need no cleanup. On a document of 2.6 MB of XML, 41 MB instead of 73 MB beyond the document already read.</li>
+</ul><p>The files written are unchanged in all four, except for one detail: the header and footer references added by <code>copy_header_refs</code> and <code>copy_footer_refs</code> are now empty elements, where they held a line break.</p>
 </div>
 <div class="section level3">
 <h3 id="fixes-error-messages-0-7-10">Fixes: error messages<a class="anchor" aria-label="anchor" href="#fixes-error-messages-0-7-10"></a></h3>

@@ -216,8 +216,17 @@ Most of these lost text or alignment without a word.
   [`print()`](https://rdrr.io/r/base/print.html) takes less memory and
   time: on a 20 MB report, 149 MB instead of 245 MB beyond the document
   already read, and 1.0 s instead of 1.5 s.
+- [`print()`](https://rdrr.io/r/base/print.html) reads the body and the
+  other parts of a ‘Word’ document once instead of twice before writing
+  them: the namespace cleanup is done at the first read, and the nodes
+  added afterwards (a final section, the header and footer references of
+  `copy_header_refs` and `copy_footer_refs`) are created by name so that
+  they need no cleanup. On a document of 2.6 MB of XML, 41 MB instead of
+  73 MB beyond the document already read.
 
-The files written are unchanged in all three.
+The files written are unchanged in all four, except for one detail: the
+header and footer references added by `copy_header_refs` and
+`copy_footer_refs` are now empty elements, where they held a line break.
 
 ### Fixes: error messages
 
