@@ -19,12 +19,31 @@ xml_document_to_chrs <- function(xml_doc) {
   xml_str
 }
 
-# replace body xml object with a new xml stored as a character vector
-replace_xml_body_from_chr <- function(x, xml_str) {
-  tf_xml <- tempfile(fileext = ".txt")
+# The text of a Word part, `xml_str` from xml_document_to_chrs(), gets its
+# references resolved (styles, links, images, empty ids, list markers) and
+# becomes the part again, read once with the namespace cleanup.
+rewrite_wml_part <- function(part, xml_str, x) {
+  xml_str <- convert_custom_styles_in_wml(xml_str, x$styles)
+  xml_str <- fix_hyperlink_refs_in_wml(xml_str, part)
+  xml_str <- fix_img_refs_in_wml(
+    xml_str,
+    part,
+    part$relationship(),
+    x$package_dir
+  )
+  xml_str <- fix_svg_refs_in_wml(
+    xml_str,
+    part,
+    part$relationship(),
+    x$package_dir
+  )
+  xml_str <- fix_empty_ids_in_wml(xml_str)
+  xml_str <- process_list_markers(xml_str, x$package_dir)
+
+  tf_xml <- tempfile(fileext = ".xml")
   writeLines(xml_str, tf_xml, useBytes = TRUE)
-  x$doc_obj$replace_xml(tf_xml)
-  x
+  part$replace_xml(tf_xml, clean = TRUE)
+  invisible(part)
 }
 
 #' @title Fix empty IDs in WML string

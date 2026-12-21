@@ -91,26 +91,7 @@ print.rdocx <- function(
     xml_str
   )
   xml_str <- process_comments_content(x$doc_obj, comments = x$comments, xml_str)
-  xml_str <- convert_custom_styles_in_wml(xml_str, x$styles)
-  xml_str <- fix_hyperlink_refs_in_wml(xml_str, x$doc_obj)
-  xml_str <- fix_img_refs_in_wml(
-    xml_str,
-    x$doc_obj,
-    x$doc_obj$relationship(),
-    x$package_dir
-  )
-  xml_str <- fix_svg_refs_in_wml(
-    xml_str,
-    x$doc_obj,
-    x$doc_obj$relationship(),
-    x$package_dir
-  )
-  # make all id unique for document
-  xml_str <- fix_empty_ids_in_wml(xml_str)
-  # resolve list markers to real numId values
-  xml_str <- process_list_markers(xml_str, x$package_dir)
-
-  x <- replace_xml_body_from_chr(x = x, xml_str = xml_str)
+  rewrite_wml_part(x$doc_obj, xml_str, x)
 
   if (copy_header_refs || copy_footer_refs) {
     x <- copy_hf_references_everywhere(
@@ -138,95 +119,10 @@ print.rdocx <- function(
     package_dir = x$package_dir
   )
 
-  for (header in x$headers) {
-    xml_str <- xml_document_to_chrs(header$get())
-    xml_str <- convert_custom_styles_in_wml(xml_str, x$styles)
-    xml_str <- fix_empty_ids_in_wml(xml_str)
-    xml_str <- process_list_markers(xml_str, x$package_dir)
-    xml_str <- fix_hyperlink_refs_in_wml(xml_str, header)
-    xml_str <- fix_img_refs_in_wml(
-      xml_str,
-      header,
-      header$relationship(),
-      x$package_dir
-    )
-    xml_str <- fix_svg_refs_in_wml(
-      xml_str,
-      header,
-      header$relationship(),
-      x$package_dir
-    )
-    tf_xml <- tempfile(fileext = ".txt")
-    writeLines(xml_str, tf_xml, useBytes = TRUE)
-    header$replace_xml(tf_xml)
+  parts <- c(x$headers, x$footers, list(x$footnotes, x$comments))
+  for (part in parts) {
+    rewrite_wml_part(part, xml_document_to_chrs(part$get()), x)
   }
-  for (footer in x$footers) {
-    xml_str <- xml_document_to_chrs(footer$get())
-    xml_str <- convert_custom_styles_in_wml(xml_str, x$styles)
-    xml_str <- fix_empty_ids_in_wml(xml_str)
-    xml_str <- process_list_markers(xml_str, x$package_dir)
-    xml_str <- fix_hyperlink_refs_in_wml(xml_str, footer)
-    xml_str <- fix_img_refs_in_wml(
-      xml_str,
-      footer,
-      footer$relationship(),
-      x$package_dir
-    )
-    xml_str <- fix_svg_refs_in_wml(
-      xml_str,
-      footer,
-      footer$relationship(),
-      x$package_dir
-    )
-
-    tf_xml <- tempfile(fileext = ".txt")
-    writeLines(xml_str, tf_xml, useBytes = TRUE)
-    footer$replace_xml(tf_xml)
-  }
-
-  xml_str <- xml_document_to_chrs(x$footnotes$get())
-  xml_str <- convert_custom_styles_in_wml(xml_str, x$styles)
-  xml_str <- fix_empty_ids_in_wml(xml_str)
-  xml_str <- process_list_markers(xml_str, x$package_dir)
-  xml_str <- fix_hyperlink_refs_in_wml(xml_str, x$footnotes)
-  xml_str <- fix_img_refs_in_wml(
-    xml_str,
-    x$footnotes,
-    x$footnotes$relationship(),
-    x$package_dir
-  )
-  xml_str <- fix_svg_refs_in_wml(
-    xml_str,
-    x$footnotes,
-    x$footnotes$relationship(),
-    x$package_dir
-  )
-
-  tf_xml <- tempfile(fileext = ".txt")
-  writeLines(xml_str, tf_xml, useBytes = TRUE)
-  x$footnotes$replace_xml(tf_xml)
-
-  xml_str <- xml_document_to_chrs(x$comments$get())
-  xml_str <- convert_custom_styles_in_wml(xml_str, x$styles)
-  xml_str <- fix_empty_ids_in_wml(xml_str)
-  xml_str <- process_list_markers(xml_str, x$package_dir)
-  xml_str <- fix_hyperlink_refs_in_wml(xml_str, x$comments)
-  xml_str <- fix_img_refs_in_wml(
-    xml_str,
-    x$comments,
-    x$comments$relationship(),
-    x$package_dir
-  )
-  xml_str <- fix_svg_refs_in_wml(
-    xml_str,
-    x$comments,
-    x$comments$relationship(),
-    x$package_dir
-  )
-
-  tf_xml <- tempfile(fileext = ".txt")
-  writeLines(xml_str, tf_xml, useBytes = TRUE)
-  x$comments$replace_xml(tf_xml)
 
   int_id <- 1 # unique id identifier
   # make all id unique for footnote
@@ -236,26 +132,17 @@ print.rdocx <- function(
 
   # If body is not ending with an sectPr, create a continuous one append it
   if (!xml_name(xml_child(body, search = xml_length(body))) %in% "sectPr") {
-    str <- paste0(
-      "<w:sectPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\">",
-      "<w:type w:val=\"continuous\"/></w:sectPr>"
-    )
-    xml_add_child(body, as_xml_document(str))
+    # by name, not parsed: the parts are saved without `reparse`
+    sect <- xml_add_child(body, "w:sectPr")
+    xml_add_child(sect, "w:type", "w:val" = "continuous")
   }
 
   renumber_bookmark_ids(x)
 
-  for (header in x$headers) {
-    header$save()
+  for (part in c(list(x$doc_obj), parts)) {
+    part$save(reparse = FALSE)
   }
-  for (footer in x$footers) {
-    footer$save()
-  }
-
-  x$doc_obj$save()
   x$content_type$save()
-  x$footnotes$save()
-  x$comments$save()
 
   x$rel$write(file.path(x$package_dir, "_rels", ".rels"))
   write_docx_settings(x)

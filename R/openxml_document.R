@@ -38,21 +38,26 @@ openxml_document <- R6Class(
     get = function() {
       private$doc
     },
-    replace_xml = function(file) {
-      # dont use `options = "NSCLEAN"` otherwise invalid document as a result
-      private$doc <- read_xml(file, options = "NOBLANKS")
+    # `clean = FALSE` by default: a body may still hold the XML of a section
+    # header as text, extracted later and needing its own namespace
+    # definitions, which NSCLEAN would remove.
+    replace_xml = function(file, clean = FALSE) {
+      opts <- if (clean) c("NSCLEAN", "NOBLANKS") else "NOBLANKS"
+      private$doc <- read_xml(file, options = opts)
     },
     dir_name = function() {
       private$reldir
     },
-    save = function() {
-      # Parse the document again to remove duplicate namespace definitions and
-      # to attach inserted nodes to the namespace of their parent. NOBLANKS
-      # drops the indentation added by as.character().
-      private$doc <- read_xml(
-        as.character(private$doc),
-        options = c("NSCLEAN", "NOBLANKS")
-      )
+    # `reparse = TRUE` removes the namespace definitions that inserted nodes
+    # carry; FALSE only for a part read with `clean = TRUE` and given no
+    # parsed or copied node since.
+    save = function(reparse = TRUE) {
+      if (reparse) {
+        private$doc <- read_xml(
+          as.character(private$doc),
+          options = c("NSCLEAN", "NOBLANKS")
+        )
+      }
       write_xml(private$doc, file = private$filename)
       if (nrow(self$rel_df()) > 0) {
         private$rels_doc$write(private$rels_filename)

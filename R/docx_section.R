@@ -484,26 +484,30 @@ copy_hf_references_everywhere <- function(x, header = TRUE, footer = TRUE) {
   )
   all_sects <- xml_find_all(xml_body, "/w:document/w:body/w:p/w:pPr/w:sectPr")
 
-  for (sect in all_sects) {
-    for (ref_name in ref_names) {
-      existing_types <- xml_attr(
-        xml_find_all(sect, paste0("w:", ref_name)),
-        "type"
-      )
-      default_refs <- xml_find_all(default_sect, paste0("w:", ref_name))
-      for (ref in default_refs) {
-        if (!xml_attr(ref, "type") %in% existing_types) {
-          xml_add_child(sect, ref)
-        }
-      }
-    }
+  default_refs <- xml_find_all(
+    default_sect,
+    paste0("w:", ref_names, collapse = "|")
+  )
+  ref_key <- function(nodes) paste(xml_name(nodes), xml_attr(nodes, "type"))
 
+  for (sect in all_sects) {
     refs <- xml_find_all(sect, "w:headerReference|w:footerReference")
-    refs <- refs[order(xml_name(refs) != "headerReference")]
-    for (i in seq_along(refs)) {
-      xml_add_child(sect, refs[[i]], .where = i - 1)
-    }
+    added <- default_refs[!ref_key(default_refs) %in% ref_key(refs)]
+    name <- c(xml_name(refs), xml_name(added))
+    type <- c(xml_attr(refs, "type"), xml_attr(added, "type"))
+    id <- c(xml_attr(refs, "id"), xml_attr(added, "id"))
+    ord <- order(name != "headerReference")
     xml_remove(refs)
+    for (i in seq_along(ord)) {
+      k <- ord[i]
+      xml_add_child(
+        sect,
+        paste0("w:", name[k]),
+        "r:id" = id[k],
+        "w:type" = type[k],
+        .where = i - 1
+      )
+    }
   }
   x
 }
