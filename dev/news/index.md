@@ -1,5 +1,171 @@
 # Changelog
 
+## officer 0.7.11
+
+### These need a look at your code
+
+- **Date-times are written in the time zone of their column**, the time
+  R shows. ‘Excel’ has no time zone, and the time written was the UTC
+  one, so that 10:30 in Paris showed as 09:30. ‘writexl’ and ‘openxlsx’
+  write the time R shows too. A column in UTC is unchanged.
+- **What a cell cannot hold is left out with a warning, where it stopped
+  with an error.** An equation in a paragraph written into a cell
+  stopped
+  [`sheet_write_data()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_data.md);
+  it is now left out, and a warning names it. An image, a field or a
+  footnote, which failed with an error of R, are left out the same way,
+  a line break and a tab become the characters a cell shows, and a
+  bookmark and a link keep their text. An infinite value of a
+  data.frame, written `<v>Inf</v>`, which is not a number, leaves its
+  cell empty.
+- **Arguments are checked, and what was written into a file ‘Excel’
+  repairs is refused.** `start_row` and `start_col` (`0` wrote `A0`,
+  `1.5` was cut to 1); the columns, rows and sizes of
+  [`sheet_set_widths()`](https://davidgohel.github.io/officer/dev/reference/sheet_set_widths.md),
+  [`sheet_get_widths()`](https://davidgohel.github.io/officer/dev/reference/sheet_get_widths.md)
+  and
+  [`sheet_set_heights()`](https://davidgohel.github.io/officer/dev/reference/sheet_set_heights.md)
+  (a row taller than the 409 points ‘Excel’ takes, a column wider than
+  its 255 digits, a negative size); a merge of a single cell, beyond the
+  last cell of a sheet, or overlapping another merge; a drawing at a
+  negative position or with a size of zero; a sheet name that differs
+  from another only by its case, as ‘Excel’ compares names without case,
+  or “History”, which ‘Excel’ keeps for itself. Each message says what
+  is expected.
+
+### Features: ‘Excel’ workbooks
+
+- New
+  [`xlsx_sheet_ref()`](https://davidgohel.github.io/officer/dev/reference/xlsx_sheet_ref.md),
+  [`xlsx_range_ref()`](https://davidgohel.github.io/officer/dev/reference/xlsx_range_ref.md),
+  [`xlsx_col_letters()`](https://davidgohel.github.io/officer/dev/reference/xlsx_col_letters.md)
+  and
+  [`xlsx_check_sheet_name()`](https://davidgohel.github.io/officer/dev/reference/xlsx_check_sheet_name.md):
+  the references a formula of a workbook holds, in one place, for
+  officer and for the packages that write formulas into a workbook.
+  [`xlsx_sheet_ref()`](https://davidgohel.github.io/officer/dev/reference/xlsx_sheet_ref.md)
+  quotes a sheet name as ‘Excel’ wants it (`'it''s'`),
+  [`xlsx_range_ref()`](https://davidgohel.github.io/officer/dev/reference/xlsx_range_ref.md)
+  forms `'it''s'!$A$2:$A$3`, and
+  [`xlsx_check_sheet_name()`](https://davidgohel.github.io/officer/dev/reference/xlsx_check_sheet_name.md)
+  applies the rules of
+  [`add_sheet()`](https://davidgohel.github.io/officer/dev/reference/add_sheet.md).
+  The text returned is the formula, not escaped for XML.
+- [`sheet_write_data()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_data.md)
+  takes `fp_c`, a
+  [`fp_cell()`](https://davidgohel.github.io/officer/dev/reference/fp_cell.md),
+  for a
+  [`fpar()`](https://davidgohel.github.io/officer/dev/reference/fpar.md)
+  or a
+  [`block_list()`](https://davidgohel.github.io/officer/dev/reference/block_list.md):
+  the background, the borders, the vertical alignment and the text
+  direction of the cell; the horizontal alignment is the one of the
+  paragraph. ‘Excel’ has no border widths, so a width is written as the
+  word ‘Excel’ paints nearest to it: ‘hair’, ‘thin’ (about 0.75 points),
+  ‘medium’ (1.5) or ‘thick’ (2.25).
+- New
+  [`sheet_merge_cells()`](https://davidgohel.github.io/officer/dev/reference/sheet_merge_cells.md),
+  [`sheet_set_widths()`](https://davidgohel.github.io/officer/dev/reference/sheet_set_widths.md),
+  [`sheet_get_widths()`](https://davidgohel.github.io/officer/dev/reference/sheet_get_widths.md)
+  and
+  [`sheet_set_heights()`](https://davidgohel.github.io/officer/dev/reference/sheet_set_heights.md).
+  A width given in inches is written in digits of the font of the Normal
+  style of the workbook, the unit of ‘Excel’: checked in ‘Excel’, a
+  column of 1 inch is 1 inch.
+
+### Fixes: ‘Excel’ workbooks
+
+- A border given to a cell that is then merged runs along the whole
+  merged range: the cells of the range that were not written take the
+  style of its first cell. ‘Excel’ draws each border from the cell it
+  runs along, and the border covered the first column only. A cell
+  written in the range keeps its own style. Written into another sheet,
+  or another sheet removed:
+
+- A sheet is found by its tab, not by the number of its file. Once tabs
+  had been moved in ‘Excel’, the order of the tabs was no longer the
+  order of the files (`sheet1.xml`, `sheet2.xml`):
+  [`sheet_write_data()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_data.md)
+  and
+  [`sheet_add_drawing()`](https://davidgohel.github.io/officer/dev/reference/sheet_add_drawing.md)
+  wrote into another sheet than the one named, and
+  [`sheet_remove()`](https://davidgohel.github.io/officer/dev/reference/sheet_remove.md)
+  deleted the file of another sheet. The drawings of ‘mschart’ and
+  ‘rvg’, which find the sheet the same way, are fixed with them.
+
+- [`add_sheet()`](https://davidgohel.github.io/officer/dev/reference/add_sheet.md)
+  keeps the sheets already in the workbook as they are: it rewrote the
+  list of sheets from their names alone, so that a hidden sheet of a
+  workbook read from a file was shown again.
+
+- [`sheet_select()`](https://davidgohel.github.io/officer/dev/reference/sheet_select.md)
+  makes the right sheet active once a sheet has been removed: the active
+  tab was set from the id of the sheet, not from its position, so that
+  two tabs looked selected, or the active one did not exist.
+  [`sheet_remove()`](https://davidgohel.github.io/officer/dev/reference/sheet_remove.md)
+  keeps the active sheet, or makes active the one taking the place of
+  the removed sheet.
+
+Written in an order or a form the format does not allow:
+
+- The control characters XML does not allow, which made the sheet
+  unreadable, are left out of a text with a warning, and a text longer
+  than the 32767 characters a cell holds is cut, with a warning.
+- A drawing added to a sheet that holds a table of ‘Excel’ or comments
+  is placed before `tableParts` and `legacyDrawing`, where the format
+  wants it.
+- [`sheet_set_widths()`](https://davidgohel.github.io/officer/dev/reference/sheet_set_widths.md)
+  on a column that a range of the sheet already holds, as ‘Excel’ writes
+  `<col min="1" max="5">`, cuts the range around it: it added a second
+  range overlapping the first, which ‘Excel’ repairs.
+- The cells of a row are written in the order of their columns: a cell
+  written to the left of another one of the same row came after it.
+- An image whose file name has no known extension is typed by its first
+  bytes: a JPEG named without an extension was stored as `.png` and
+  declared as a PNG. A file that is none of PNG, JPEG, GIF or BMP is
+  refused.
+
+Lost or changed on the way:
+
+- The spaces that start or end a column name or a text of a data.frame
+  are kept: they were written without `xml:space="preserve"`, and
+  ‘Excel’ dropped them. A character vector already kept them.
+- Writing into a sheet read from a file keeps the attributes of its
+  rows: heights, hidden rows and outline levels were removed.
+- [`sheet_write_data()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_data.md)
+  writes a
+  [`ftext()`](https://davidgohel.github.io/officer/dev/reference/ftext.md)
+  that has no properties: it stopped with “argument is of length zero”.
+
+The same code, the same file, and faster:
+
+- An image added to a sheet is named by its content, as in ‘Word’
+  documents: it was named at random, so that a workbook written twice
+  was not the same file, whatever `options(officer_datetime = )`.
+- A cell format already in the workbook is found again rather than added
+  a second time.
+- Writing into a sheet no longer costs the whole sheet at each call.
+  Cells are kept in a store and written once, by
+  [`print()`](https://rdrr.io/r/base/print.html), as a stream; a sheet
+  was turned into text, parsed and written to disk at each
+  [`sheet_write_data()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_data.md),
+  so that n cells cost n squared, and the XML trees built at each call
+  were not freed. 2000 cells written one by one: 0.42 s and 208 MB
+  instead of 26 s and 6.3 GB; 100 000 cells at once: 0.30 s and 217 MB
+  instead of 0.38 s and 535 MB; ten sheets of 10 000 cells: 0.33 s and
+  204 MB instead of 1.3 s and 1.2 GB.
+
+### Fixes: messages
+
+- The messages about a sheet name say what ‘Excel’ takes, and an `NA`
+  name is refused.
+  [`sheet_merge_cells()`](https://davidgohel.github.io/officer/dev/reference/sheet_merge_cells.md)
+  takes a range in lower case, as an anchor does, and
+  [`sheet_select()`](https://davidgohel.github.io/officer/dev/reference/sheet_select.md)
+  and
+  [`add_sheet()`](https://davidgohel.github.io/officer/dev/reference/add_sheet.md)
+  check that they are given a workbook.
+
 ## officer 0.7.10
 
 ### Breaking changes

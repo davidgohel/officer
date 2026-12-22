@@ -1,7 +1,11 @@
-# Create an 'Excel' document object
+# Read or create an 'Excel' workbook
 
-Read and import an xlsx file as an R object representing the document.
-This function is experimental.
+Read a workbook from an xlsx file, or create a new one when no file is
+given: it then holds one empty sheet, named "Feuil1". Write into it with
+[`sheet_write_data()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_data.md)
+and
+[`sheet_add_drawing()`](https://davidgohel.github.io/officer/dev/reference/sheet_add_drawing.md),
+then save it with `print(x, target = "file.xlsx")`.
 
 ## Usage
 
@@ -19,19 +23,25 @@ print(x, target = NULL, ...)
 
 - path:
 
-  path to the xlsx file to use as base document.
+  path to an xlsx file; `NULL` for a new workbook.
 
 - x:
 
-  an rxlsx object
+  a workbook made with `read_xlsx()`
 
 - target:
 
-  path to the xlsx file to write
+  path to the xlsx file to write; without it,
+  [`print()`](https://rdrr.io/r/base/print.html) lists the sheets of the
+  workbook.
 
 - ...:
 
   unused
+
+## Value
+
+a workbook, an object of class `rxlsx`.
 
 ## Examples
 

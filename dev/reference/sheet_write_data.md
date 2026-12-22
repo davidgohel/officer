@@ -1,25 +1,36 @@
 # Write data to a sheet
 
-Write a content into a sheet of an xlsx workbook. Multiple calls can
-write to different positions on the same sheet.
+Write values into the cells of a sheet, from the cell at `start_row` and
+`start_col`. Several calls can write to different places of the same
+sheet; a cell written twice keeps the last value.
 
-This is a generic function dispatching on `value`. Supported inputs:
+What can be written:
 
-- `data.frame`: written as a table (header in row `start_row`, data
-  starting at `start_row + 1`).
+- a `data.frame`: its names in the first row, then its rows. Numbers,
+  dates, date-times and logical values are written as such, so that
+  'Excel' can compute with them; the rest as text.
 
-- `character`: each element in its own cell. The `character` method
-  accepts a `direction` argument (`"vertical"` – default – or
-  `"horizontal"`) to stack elements in a column or a row.
+- a `character` vector: one cell per element, down a column, or along a
+  row with `direction = "horizontal"`.
 
-- [`fpar()`](https://davidgohel.github.io/officer/dev/reference/fpar.md):
-  richtext paragraph written into a single cell at
-  `(start_row, start_col)`. Font, size, colour, bold, italic, underline,
-  strikethrough and sub/superscript chunks are honoured.
+- a paragraph made with
+  [`fpar()`](https://davidgohel.github.io/officer/dev/reference/fpar.md):
+  one cell of formatted text (font, size, colour, bold, italic,
+  underline, strikethrough, superscript and subscript).
 
-- [`block_list()`](https://davidgohel.github.io/officer/dev/reference/block_list.md):
-  one cell per `fpar` item. Also accepts `direction = "vertical"`
-  (default) or `"horizontal"`.
+- a
+  [`block_list()`](https://davidgohel.github.io/officer/dev/reference/block_list.md)
+  of paragraphs: one cell per paragraph, down a column or along a row.
+
+A missing value gives an empty cell. A date-time is written as R shows
+it, in the time zone of its column: 'Excel' has no time zone.
+
+A cell of 'Excel' holds text only. In a paragraph, a line break and a
+tab are written as the characters a cell shows, a link and a bookmark
+keep their text, and an image, an equation, a field or a footnote are
+left out, with a warning; put an image or an equation in a drawing with
+[`sheet_add_drawing()`](https://davidgohel.github.io/officer/dev/reference/sheet_add_drawing.md).
+An infinite value is left out the same way.
 
 ## Usage
 
@@ -31,33 +42,49 @@ sheet_write_data(x, value, sheet, start_row = 1L, start_col = 1L, ...)
 
 - x:
 
-  rxlsx object
+  a workbook made with
+  [`read_xlsx()`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)
 
 - value:
 
-  a `data.frame`, `character` vector,
+  what to write: a `data.frame`, a `character` vector, a
   [`fpar()`](https://davidgohel.github.io/officer/dev/reference/fpar.md)
-  or
+  or a
   [`block_list()`](https://davidgohel.github.io/officer/dev/reference/block_list.md)
 
 - sheet:
 
-  sheet name (must already exist)
+  the name of a sheet of the workbook
 
-- start_row:
+- start_row, start_col:
 
-  row index where the header / first cell will be written (default 1)
-
-- start_col:
-
-  column index where the first column / first cell will be written
-  (default 1)
+  the row and the column of the first cell, from 1, as in 'Excel'.
 
 - ...:
 
   method-specific arguments. In particular, `direction = "vertical"`
   (default) or `"horizontal"` is honoured by the `character` and
-  `block_list` methods.
+  `block_list` methods, and `fp_c`, a
+  [`fp_cell()`](https://davidgohel.github.io/officer/dev/reference/fp_cell.md),
+  by the `fpar` and `block_list` methods: the background, the borders,
+  the vertical alignment and the text direction of the cell. The
+  horizontal alignment is the one of the paragraph
+  ([`fp_par()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md)).
+  A border is written as one of the words of 'Excel', which has no
+  widths: 'hair', 'thin' (about 0.75 points), 'medium' (1.5) or 'thick'
+  (2.25), 'dashed' or 'mediumDashed', 'dotted' or 'double'.
+
+## Value
+
+the workbook
+
+## See also
+
+[`sheet_merge_cells()`](https://davidgohel.github.io/officer/dev/reference/sheet_merge_cells.md),
+[`sheet_set_widths()`](https://davidgohel.github.io/officer/dev/reference/sheet_set_widths.md)
+and
+[`sheet_set_heights()`](https://davidgohel.github.io/officer/dev/reference/sheet_set_heights.md)
+to lay out what was written.
 
 ## Examples
 

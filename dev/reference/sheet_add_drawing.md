@@ -1,7 +1,6 @@
 # Add a drawing to an Excel sheet
 
-Add a graphical element into a sheet of an xlsx workbook. This is a
-generic function dispatching on `value`. Supported inputs include:
+Add a picture, a plot or a text box to a sheet. What can be added:
 
 - [`external_img()`](https://davidgohel.github.io/officer/dev/reference/external_img.md):
   an image file (PNG, JPEG, GIF, ...) copied into the workbook and

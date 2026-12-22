@@ -598,19 +598,35 @@ floating element.
 - [`read_xlsx()`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)
   [`length(`*`<rxlsx>`*`)`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)
   [`print(`*`<rxlsx>`*`)`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)
-  : Create an 'Excel' document object
+  : Read or create an 'Excel' workbook
 - [`add_sheet()`](https://davidgohel.github.io/officer/dev/reference/add_sheet.md)
   : Add a sheet
 - [`sheet_names()`](https://davidgohel.github.io/officer/dev/reference/sheet_names.md)
   : Sheet names of an xlsx workbook
 - [`sheet_select()`](https://davidgohel.github.io/officer/dev/reference/sheet_select.md)
-  : Select sheet
+  : Select a sheet
 - [`sheet_remove()`](https://davidgohel.github.io/officer/dev/reference/sheet_remove.md)
   : Remove a sheet
 - [`sheet_write_data()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_data.md)
   : Write data to a sheet
+- [`sheet_merge_cells()`](https://davidgohel.github.io/officer/dev/reference/sheet_merge_cells.md)
+  : Merge cells of a sheet
+- [`sheet_set_widths()`](https://davidgohel.github.io/officer/dev/reference/sheet_set_widths.md)
+  : Set the widths of columns of a sheet
+- [`sheet_get_widths()`](https://davidgohel.github.io/officer/dev/reference/sheet_get_widths.md)
+  : Get the widths of columns of a sheet
+- [`sheet_set_heights()`](https://davidgohel.github.io/officer/dev/reference/sheet_set_heights.md)
+  : Set the heights of rows of a sheet
 - [`sheet_add_drawing()`](https://davidgohel.github.io/officer/dev/reference/sheet_add_drawing.md)
   : Add a drawing to an Excel sheet
+- [`xlsx_sheet_ref()`](https://davidgohel.github.io/officer/dev/reference/xlsx_sheet_ref.md)
+  : A sheet name as a formula refers to it
+- [`xlsx_range_ref()`](https://davidgohel.github.io/officer/dev/reference/xlsx_range_ref.md)
+  : A cell or a range as a formula refers to it
+- [`xlsx_col_letters()`](https://davidgohel.github.io/officer/dev/reference/xlsx_col_letters.md)
+  : The letters of columns
+- [`xlsx_check_sheet_name()`](https://davidgohel.github.io/officer/dev/reference/xlsx_check_sheet_name.md)
+  : Check a sheet name
 
 ## Utilities
 

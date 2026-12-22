@@ -1,6 +1,17 @@
 # Add a sheet
 
-Add a sheet into an xlsx worksheet.
+Add a sheet at the end of a workbook. The new sheet becomes the selected
+one.
+
+A new workbook made with
+[`read_xlsx()`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)
+already holds a sheet, "Feuil1": it is kept. Remove it with
+[`sheet_remove()`](https://davidgohel.github.io/officer/dev/reference/sheet_remove.md)
+if it is not wanted.
+
+The name follows the rules of 'Excel' (see
+[`xlsx_check_sheet_name()`](https://davidgohel.github.io/officer/dev/reference/xlsx_check_sheet_name.md)),
+and cannot be the name of a sheet of the workbook, whatever its case.
 
 ## Usage
 
@@ -12,25 +23,22 @@ add_sheet(x, label)
 
 - x:
 
-  rxlsx object
+  a workbook made with
+  [`read_xlsx()`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)
 
 - label:
 
-  sheet label
+  the name of the sheet
 
-## Details
+## Value
 
-[`read_xlsx()`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)
-returns a workbook that already contains one default sheet shipped with
-the template (named `"Sheet1"` or `"Feuil1"` depending on the locale).
-`add_sheet()` is purely additive: the default sheet is kept as-is.
-Remove it explicitly with
-[`sheet_remove()`](https://davidgohel.github.io/officer/dev/reference/sheet_remove.md)
-if it is not wanted.
+the workbook
 
 ## Examples
 
 ``` r
-my_ws <- read_xlsx()
-my_pres <- add_sheet(my_ws, label = "new sheet")
+x <- read_xlsx()
+x <- add_sheet(x, label = "new sheet")
+sheet_names(x)
+#> [1] "Feuil1"    "new sheet"
 ```

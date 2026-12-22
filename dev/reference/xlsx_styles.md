@@ -11,6 +11,8 @@ and available for extensions.
 
 - [`xlsx_styles$new()`](#method-xlsx_styles-initialize)
 
+- [`xlsx_styles$normal_font()`](#method-xlsx_styles-normal_font)
+
 - [`xlsx_styles$get_font_id()`](#method-xlsx_styles-get_font_id)
 
 - [`xlsx_styles$get_fill_id()`](#method-xlsx_styles-get_fill_id)
@@ -40,6 +42,16 @@ Initialize styles from an xlsx package directory.
 - `package_dir`:
 
   path to the unpacked xlsx directory
+
+------------------------------------------------------------------------
+
+### `xlsx_styles$normal_font()`
+
+The font of the Normal cell style: its name and size.
+
+#### Usage
+
+    xlsx_styles$normal_font()
 
 ------------------------------------------------------------------------
 

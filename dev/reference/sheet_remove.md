@@ -1,7 +1,8 @@
 # Remove a sheet
 
-Remove a sheet from an xlsx workbook, deleting the worksheet XML, its
-relationship file and the content-type override.
+Remove a sheet, and what it holds, from a workbook. The selected sheet
+stays selected; when it is the one removed, the sheet that takes its
+place is selected.
 
 ## Usage
 
@@ -13,15 +14,16 @@ sheet_remove(x, sheet)
 
 - x:
 
-  rxlsx object
+  a workbook made with
+  [`read_xlsx()`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)
 
 - sheet:
 
-  name of the sheet to remove
+  the name of the sheet to remove
 
 ## Value
 
-the rxlsx object (invisibly)
+the workbook, invisibly
 
 ## Examples
 

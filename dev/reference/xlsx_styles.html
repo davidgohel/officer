@@ -11,7 +11,7 @@ by sheet_write_data() and available for extensions."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.046</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.073</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,7 +32,7 @@ by sheet_write_data() and available for extensions."><meta property="og:image" c
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Style manager for xlsx workbooks</h1>
-      <small class="dont-index">Source: <a href="https://github.com/davidgohel/officer/blob/main/R/read_xlsx.R" class="external-link"><code>R/read_xlsx.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/davidgohel/officer/blob/main/R/xlsx_styles.R" class="external-link"><code>R/xlsx_styles.R</code></a></small>
       <div class="d-none name"><code>xlsx_styles.Rd</code></div>
     </div>
 
@@ -49,6 +49,7 @@ by <code><a href="sheet_write_data.html">sheet_write_data()</a></code> and avail
 <div class="section">
 <h3 id="public-methods">Public methods<a class="anchor" aria-label="anchor" href="#public-methods"></a></h3>
 <p></p><ul><li><p><a href="#method-xlsx_styles-initialize"><code>xlsx_styles$new()</code></a></p></li>
+<li><p><a href="#method-xlsx_styles-normal_font"><code>xlsx_styles$normal_font()</code></a></p></li>
 <li><p><a href="#method-xlsx_styles-get_font_id"><code>xlsx_styles$get_font_id()</code></a></p></li>
 <li><p><a href="#method-xlsx_styles-get_fill_id"><code>xlsx_styles$get_fill_id()</code></a></p></li>
 <li><p><a href="#method-xlsx_styles-get_border_id"><code>xlsx_styles$get_border_id()</code></a></p></li>
@@ -72,10 +73,19 @@ by <code><a href="sheet_write_data.html">sheet_write_data()</a></code> and avail
 
 </div>
 
+<p></p><hr><a id="method-xlsx_styles-normal_font"></a><div class="section">
+<h3 id="xlsx-styles-normal-font-"><code>xlsx_styles$normal_font()</code><a class="anchor" aria-label="anchor" href="#xlsx-styles-normal-font-"></a></h3>
+<p>The font of the Normal cell style: its name and size.</p><div class="section">
+<h4 id="usage-1">Usage<a class="anchor" aria-label="anchor" href="#usage-1"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">xlsx_styles</span><span class="op">$</span><span class="fu">normal_font</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div>
+
+</div>
+
 <p></p><hr><a id="method-xlsx_styles-get_font_id"></a><div class="section">
 <h3 id="xlsx-styles-get-font-id-"><code>xlsx_styles$get_font_id()</code><a class="anchor" aria-label="anchor" href="#xlsx-styles-get-font-id-"></a></h3>
 <p>Get or create a font index.</p><div class="section">
-<h4 id="usage-1">Usage<a class="anchor" aria-label="anchor" href="#usage-1"></a></h4>
+<h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">xlsx_styles</span><span class="op">$</span><span class="fu">get_font_id</span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="st">"Calibri"</span>,</span>
 <span>  size <span class="op">=</span> <span class="fl">11</span>,</span>
@@ -113,7 +123,7 @@ by <code><a href="sheet_write_data.html">sheet_write_data()</a></code> and avail
 <p></p><hr><a id="method-xlsx_styles-get_fill_id"></a><div class="section">
 <h3 id="xlsx-styles-get-fill-id-"><code>xlsx_styles$get_fill_id()</code><a class="anchor" aria-label="anchor" href="#xlsx-styles-get-fill-id-"></a></h3>
 <p>Get or create a fill index.</p><div class="section">
-<h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
+<h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">xlsx_styles</span><span class="op">$</span><span class="fu">get_fill_id</span><span class="op">(</span>bg_color <span class="op">=</span> <span class="st">"FFFFFF"</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a></h4>
@@ -129,7 +139,7 @@ by <code><a href="sheet_write_data.html">sheet_write_data()</a></code> and avail
 <p></p><hr><a id="method-xlsx_styles-get_border_id"></a><div class="section">
 <h3 id="xlsx-styles-get-border-id-"><code>xlsx_styles$get_border_id()</code><a class="anchor" aria-label="anchor" href="#xlsx-styles-get-border-id-"></a></h3>
 <p>Get or create a border index.</p><div class="section">
-<h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
+<h4 id="usage-4">Usage<a class="anchor" aria-label="anchor" href="#usage-4"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">xlsx_styles</span><span class="op">$</span><span class="fu">get_border_id</span><span class="op">(</span></span>
 <span>  top_style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  top_color <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -175,7 +185,7 @@ by <code><a href="sheet_write_data.html">sheet_write_data()</a></code> and avail
 <p></p><hr><a id="method-xlsx_styles-get_style_id"></a><div class="section">
 <h3 id="xlsx-styles-get-style-id-"><code>xlsx_styles$get_style_id()</code><a class="anchor" aria-label="anchor" href="#xlsx-styles-get-style-id-"></a></h3>
 <p>Get or create a cell format (xf) index.</p><div class="section">
-<h4 id="usage-4">Usage<a class="anchor" aria-label="anchor" href="#usage-4"></a></h4>
+<h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">xlsx_styles</span><span class="op">$</span><span class="fu">get_style_id</span><span class="op">(</span></span>
 <span>  font_id <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>  fill_id <span class="op">=</span> <span class="fl">0L</span>,</span>
@@ -221,7 +231,7 @@ by <code><a href="sheet_write_data.html">sheet_write_data()</a></code> and avail
 <p></p><hr><a id="method-xlsx_styles-get_xf_id"></a><div class="section">
 <h3 id="xlsx-styles-get-xf-id-"><code>xlsx_styles$get_xf_id()</code><a class="anchor" aria-label="anchor" href="#xlsx-styles-get-xf-id-"></a></h3>
 <p>Get or create a cell format index for a number format.</p><div class="section">
-<h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
+<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">xlsx_styles</span><span class="op">$</span><span class="fu">get_xf_id</span><span class="op">(</span><span class="va">num_fmt_id</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-5">Arguments<a class="anchor" aria-label="anchor" href="#arguments-5"></a></h4>
@@ -237,7 +247,7 @@ by <code><a href="sheet_write_data.html">sheet_write_data()</a></code> and avail
 <p></p><hr><a id="method-xlsx_styles-save"></a><div class="section">
 <h3 id="xlsx-styles-save-"><code>xlsx_styles$save()</code><a class="anchor" aria-label="anchor" href="#xlsx-styles-save-"></a></h3>
 <p>Save styles.xml to disk.</p><div class="section">
-<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
+<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">xlsx_styles</span><span class="op">$</span><span class="fu">save</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
@@ -246,7 +256,7 @@ by <code><a href="sheet_write_data.html">sheet_write_data()</a></code> and avail
 <p></p><hr><a id="method-xlsx_styles-clone"></a><div class="section">
 <h3 id="xlsx-styles-clone-"><code>xlsx_styles$clone()</code><a class="anchor" aria-label="anchor" href="#xlsx-styles-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
+<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">xlsx_styles</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-6">Arguments<a class="anchor" aria-label="anchor" href="#arguments-6"></a></h4>

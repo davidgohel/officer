@@ -1,6 +1,6 @@
-# Select sheet
+# Select a sheet
 
-Set a particular sheet selected when workbook will be edited.
+Make a sheet the one selected, and shown, when the workbook is opened.
 
 ## Usage
 
@@ -12,17 +12,23 @@ sheet_select(x, sheet)
 
 - x:
 
-  rxlsx object
+  a workbook made with
+  [`read_xlsx()`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)
 
 - sheet:
 
-  sheet name
+  the name of the sheet
+
+## Value
+
+the workbook
 
 ## Examples
 
 ``` r
-my_ws <- read_xlsx()
-my_pres <- add_sheet(my_ws, label = "new sheet")
-my_pres <- sheet_select(my_ws, sheet = "new sheet")
-print(my_ws, target = tempfile(fileext = ".xlsx") )
+x <- read_xlsx()
+first <- sheet_names(x)[1]
+x <- add_sheet(x, label = "new sheet")
+x <- sheet_select(x, sheet = first)
+print(x, target = tempfile(fileext = ".xlsx"))
 ```

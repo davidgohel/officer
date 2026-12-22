@@ -13,8 +13,8 @@ sheet_names(x)
 
 - x:
 
-  an rxlsx object (created by
-  [`read_xlsx()`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)).
+  a workbook made with
+  [`read_xlsx()`](https://davidgohel.github.io/officer/dev/reference/read_xlsx.md)
 
 ## Value
 
