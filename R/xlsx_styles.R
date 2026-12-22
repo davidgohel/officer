@@ -451,6 +451,21 @@ xlsx_border_style <- function(b) {
 
 # A cell format (an index of cellXfs) for a fp_cell, and the horizontal
 # alignment of the paragraph it holds.
+# The format of a paragraph written without fp_c: what the paragraph says
+# is still shown, its line breaks, which Excel draws only in a cell that
+# wraps, and its alignment. NULL when it says nothing a plain cell would not
+# show.
+xlsx_text_style <- function(styles, cell_xml, text_align = NA) {
+  halign <- unname(c(right = "right", center = "center", justify = "justify")[
+    text_align
+  ])
+  wrap <- grepl("\n", cell_xml, fixed = TRUE)
+  if (!wrap && is.na(halign)) {
+    return(NULL)
+  }
+  styles$get_style_id(halign = halign, wrap_text = wrap)
+}
+
 xlsx_cell_style <- function(styles, fp_c, text_align = NA) {
   bg <- fp_c$background.color
   transparent <- is.na(bg) || col2rgb(bg, alpha = TRUE)[4] == 0

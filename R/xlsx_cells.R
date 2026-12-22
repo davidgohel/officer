@@ -109,12 +109,19 @@ sheet_write_data.data.frame <- function(
     }
   }
 
+  texts <- c(
+    list(names(value)),
+    lapply(value, function(col) {
+      if (is.character(col) || is.factor(col)) as.character(col) else NULL
+    })
+  )
   new_cells <- df_to_cells(
     value,
     start_row,
     start_col,
     date_xf = date_xf,
-    datetime_xf = datetime_xf
+    datetime_xf = datetime_xf,
+    wrap_xf = wrap_xf_for(x$styles, texts)
   )
 
   write_cells_into_sheet(
@@ -140,7 +147,8 @@ df_to_cells <- function(
   start_row = 1L,
   start_col = 1L,
   date_xf = NULL,
-  datetime_xf = NULL
+  datetime_xf = NULL,
+  wrap_xf = NULL
 ) {
   nr <- nrow(data)
   nc <- ncol(data)
@@ -152,7 +160,8 @@ df_to_cells <- function(
   # header cells
   header_cells <- text_cells(
     sprintf("%s%d", col_letters, header_row),
-    names(data)
+    names(data),
+    wrap_xf
   )
 
   # data cells: matrix (nr x nc)
@@ -195,7 +204,7 @@ df_to_cells <- function(
       left_out <- is.na(col) | is.infinite(col)
       cells[left_out] <- empty_cells(refs[left_out])
     } else {
-      cells <- text_cells(refs, as.character(col))
+      cells <- text_cells(refs, as.character(col), wrap_xf)
     }
     cell_matrix[, j] <- cells
   }
@@ -218,6 +227,18 @@ cell_positions <- function(start_row, start_col, n, direction) {
     cols <- seq(start_col, length.out = n)
   }
   list(rows = rows, cols = cols, refs = sprintf("%s%d", int_to_col(cols), rows))
+}
+
+# The format of a cell of text that wraps, created only when a text needs
+# it: without it, Excel shows a line break as nothing (measured in Excel,
+# 2026-12-22).
+wrap_xf_for <- function(styles, texts) {
+  has_break <- any(vapply(
+    texts,
+    function(t) any(grepl("\n", t, fixed = TRUE), na.rm = TRUE),
+    logical(1L)
+  ))
+  if (has_break) styles$get_style_id(wrap_text = TRUE) else NULL
 }
 
 # A cell with no value, where a value is missing.
@@ -254,12 +275,21 @@ xlsx_cell_text <- function(text) {
 
 # Cells of text, written inline; a missing value gives an empty cell. The
 # spaces are kept: without xml:space="preserve", Excel drops those that
-# start or end the text (measured, 2026-12-22).
-text_cells <- function(refs, text) {
+# start or end the text (measured, 2026-12-22). A text holding a line break
+# takes `wrap_xf`, a format that wraps: Excel draws the break only there.
+text_cells <- function(refs, text, wrap_xf = NULL) {
   text <- xlsx_cell_text(text)
+  style <- rep("", length(text))
+  if (!is.null(wrap_xf)) {
+    style[!is.na(text) & grepl("\n", text, fixed = TRUE)] <- sprintf(
+      " s=\"%d\"",
+      wrap_xf
+    )
+  }
   cells <- sprintf(
-    "<c r=\"%s\" t=\"inlineStr\"><is><t xml:space=\"preserve\">%s</t></is></c>",
+    "<c r=\"%s\"%s t=\"inlineStr\"><is><t xml:space=\"preserve\">%s</t></is></c>",
     refs,
+    style,
     htmlEscapeCopy(text)
   )
   missing <- is.na(text)
@@ -439,7 +469,7 @@ sheet_write_data.character <- function(
   cols <- at$cols
   refs <- at$refs
 
-  cells <- text_cells(refs, value)
+  cells <- text_cells(refs, value, wrap_xf_for(x$styles, list(value)))
 
   write_cells_into_sheet(x, sheet, rows, cols, cells)
 }
@@ -467,6 +497,12 @@ sheet_write_data.fpar <- function(
     style <- xlsx_cell_style(x$styles, fp_c, value$fp_p$text.align)
   }
   cell <- fpar_to_cell_xml(value, ref, style)
+  if (is.null(fp_c)) {
+    style <- xlsx_text_style(x$styles, cell, value$fp_p$text.align)
+    if (!is.null(style)) {
+      cell <- fpar_to_cell_xml(value, ref, style)
+    }
+  }
   warn_left_out_of_cells(attr(cell, "lost"))
 
   write_cells_into_sheet(x, sheet, start_row, start_col, as.vector(cell))
@@ -525,12 +561,13 @@ sheet_write_data.block_list <- function(
   cells <- lapply(
     seq_len(n),
     function(i) {
-      style <- if (is.null(fp_c)) {
-        NULL
-      } else {
-        xlsx_cell_style(x$styles, fp_c, fpars[[i]]$fp_p$text.align)
+      if (!is.null(fp_c)) {
+        style <- xlsx_cell_style(x$styles, fp_c, fpars[[i]]$fp_p$text.align)
+        return(fpar_to_cell_xml(fpars[[i]], refs[i], style))
       }
-      fpar_to_cell_xml(fpars[[i]], refs[i], style)
+      cell <- fpar_to_cell_xml(fpars[[i]], refs[i], NULL)
+      style <- xlsx_text_style(x$styles, cell, fpars[[i]]$fp_p$text.align)
+      if (is.null(style)) cell else fpar_to_cell_xml(fpars[[i]], refs[i], style)
     }
   )
   warn_left_out_of_cells(unlist(lapply(cells, attr, "lost")))

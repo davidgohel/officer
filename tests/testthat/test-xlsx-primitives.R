@@ -62,6 +62,54 @@ test_that("cells are merged, the mergeCells element at its place", {
   )
 })
 
+test_that("a line break and an alignment show without fp_c", {
+  x <- sheet_write_data(
+    read_xlsx(),
+    fpar("centred", fp_p = fp_par(text.align = "center")),
+    sheet = "Feuil1"
+  )
+  x <- sheet_write_data(x, c("a\nb", "c"), sheet = "Feuil1", start_row = 2)
+  x <- sheet_write_data(
+    x,
+    fpar(ftext("before"), run_linebreak(), ftext("after")),
+    sheet = "Feuil1",
+    start_row = 4
+  )
+  x <- sheet_write_data(
+    x,
+    block_list(fpar(ftext("one"), run_linebreak(), ftext("two"))),
+    sheet = "Feuil1",
+    start_row = 5
+  )
+  x <- sheet_write_data(
+    x,
+    data.frame(v = c("x\ny", "z")),
+    sheet = "Feuil1",
+    start_row = 6
+  )
+  x <- sheet_write_data(x, fpar("plain"), sheet = "Feuil1", start_row = 9)
+  xml <- sheet_xml(x)
+  styles <- sheet_xml(x, "xl/styles.xml")
+  s_of <- function(ref) {
+    m <- regmatches(xml, regexpr(sprintf('<c r="%s"( s="[0-9]+")?', ref), xml))
+    sub('.* s="([0-9]+)"', "\\1", if (grepl(" s=", m)) m else NA)
+  }
+  xfs <- regmatches(
+    styles,
+    gregexpr("<xf [^>]*>(\\s*<alignment[^>]*/>)?", styles)
+  )[[1]]
+  xfs <- xfs[-seq_len(length(gregexpr("<cellStyleXfs", styles)[[1]]))]
+  xf <- function(ref) xfs[as.integer(s_of(ref)) + 1L]
+  expect_match(xf("A1"), 'horizontal="center"', fixed = TRUE)
+  for (ref in c("A2", "A4", "A5", "A7")) {
+    expect_match(xf(ref), 'wrapText="1"', fixed = TRUE)
+  }
+  # a text that says nothing more gets no format
+  for (ref in c("A3", "A6", "A8", "A9")) {
+    expect_true(is.na(s_of(ref)))
+  }
+})
+
 test_that("the cells of a merge take the style of its first cell", {
   x <- sheet_write_data(
     read_xlsx(),
