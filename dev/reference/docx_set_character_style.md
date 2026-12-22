@@ -60,5 +60,5 @@ paragraph <- fpar(
 doc <- body_add_fpar(doc, value = paragraph)
 docx_file <- print(doc, target = tempfile(fileext = ".docx"))
 docx_file
-#> [1] "/tmp/Rtmpd7kWUS/file180414a83f2d.docx"
+#> [1] "/tmp/RtmppRDlAX/file17b32322f580.docx"
 ```
