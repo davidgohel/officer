@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.044</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.045</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,6 +94,8 @@
 <div class="section level3">
 <h3 id="fixes-powerpoint-presentations-0-7-10">Fixes: ‘PowerPoint’ presentations<a class="anchor" aria-label="anchor" href="#fixes-powerpoint-presentations-0-7-10"></a></h3>
 <ul><li>
+<code><a href="../reference/pptx_summary.html">pptx_summary()</a></code> reads the merged cells of a table written by ‘flextable’. <code>hMerge</code> and <code>vMerge</code> are XML booleans, which ‘flextable’ writes <code>"true"</code>; they were read as integers, so that a cell covered by a merge was taken for a cell of its own, with a warning “NAs introduced by coercion” for each: its <code>col_span</code> and <code>row_span</code> were 1, the vertical merge above it was cut into rows of one, and its text was not set to <code>NA</code>. <code>"false"</code> and <code>"0"</code>, which say a cell is not merged, were taken for a merge.</li>
+<li>
 <code><a href="../reference/pptx_summary.html">pptx_summary()</a></code> returns a zero-row data.frame instead of <code>NULL</code> when the presentation holds no content, so its type no longer depends on what it finds. As a consequence <code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix()</a></code> on a presentation without tables says “No tables to extract” rather than dying with “argument is of length zero”.</li>
 <li>
 <code><a href="../reference/layout_properties.html">layout_properties()</a></code> names what the presentation holds when given a layout or master name it does not have, where it yielded zero rows – which read as “this layout has no placeholder” rather than as a misspelling. A layout that genuinely carries no placeholder still answers with zero rows.</li>
