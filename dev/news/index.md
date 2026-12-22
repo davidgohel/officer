@@ -75,6 +75,11 @@
 
 ### Fixes: ‘Excel’ workbooks
 
+- A line break written without `fp_c` shows in ‘Excel’: a text, a column
+  of a data.frame or a `fpar` that holds one gets a cell format that
+  wraps, and ‘Excel’ drew the break only in such a cell. The alignment
+  of a `fpar` written without `fp_c` is kept too.
+
 - A border given to a cell that is then merged runs along the whole
   merged range: the cells of the range that were not written take the
   style of its first cell. ‘Excel’ draws each border from the cell it

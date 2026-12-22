@@ -59,7 +59,7 @@ doc <- add_slide(doc, "Title and Content")
 doc <- ph_with(x = doc, "Un titre 1", location = loc_manual)
 slide_summary(doc) # read column ph_label here
 #>   type                                   id ph_label offx offy cx cy rotation
-#> 1 body ebf3bf95-9b3a-40aa-ad90-b6e2bd9c0d0b  mytitle    1    1  4  3       NA
+#> 1 body b9d99a85-fc1b-47d7-8b28-6f6ee2bc2ff7  mytitle    1    1  4  3       NA
 #>   fld_id fld_type       text
 #> 1   <NA>     <NA> Un titre 1
 doc <- ph_hyperlink(

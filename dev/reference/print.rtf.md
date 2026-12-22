@@ -34,5 +34,5 @@ print(x, target = NULL, ...)
 # write a rdocx object in a rtf file ----
 doc <- rtf_doc()
 print(doc, target = tempfile(fileext = ".rtf"))
-#> [1] "/tmp/RtmpGwgM5l/file17707cabb5ea.rtf"
+#> [1] "/tmp/RtmpeU9dol/file17ae3fb74a13.rtf"
 ```

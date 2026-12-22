@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.073</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.074</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-excel-workbooks-0-7-11">Fixes: ‘Excel’ workbooks<a class="anchor" aria-label="anchor" href="#fixes-excel-workbooks-0-7-11"></a></h3>
-<ul><li><p>A border given to a cell that is then merged runs along the whole merged range: the cells of the range that were not written take the style of its first cell. ‘Excel’ draws each border from the cell it runs along, and the border covered the first column only. A cell written in the range keeps its own style. Written into another sheet, or another sheet removed:</p></li>
+<ul><li><p>A line break written without <code>fp_c</code> shows in ‘Excel’: a text, a column of a data.frame or a <code>fpar</code> that holds one gets a cell format that wraps, and ‘Excel’ drew the break only in such a cell. The alignment of a <code>fpar</code> written without <code>fp_c</code> is kept too.</p></li>
+<li><p>A border given to a cell that is then merged runs along the whole merged range: the cells of the range that were not written take the style of its first cell. ‘Excel’ draws each border from the cell it runs along, and the border covered the first column only. A cell written in the range keeps its own style. Written into another sheet, or another sheet removed:</p></li>
 <li><p>A sheet is found by its tab, not by the number of its file. Once tabs had been moved in ‘Excel’, the order of the tabs was no longer the order of the files (<code>sheet1.xml</code>, <code>sheet2.xml</code>): <code><a href="../reference/sheet_write_data.html">sheet_write_data()</a></code> and <code><a href="../reference/sheet_add_drawing.html">sheet_add_drawing()</a></code> wrote into another sheet than the one named, and <code><a href="../reference/sheet_remove.html">sheet_remove()</a></code> deleted the file of another sheet. The drawings of ‘mschart’ and ‘rvg’, which find the sheet the same way, are fixed with them.</p></li>
 <li><p><code><a href="../reference/add_sheet.html">add_sheet()</a></code> keeps the sheets already in the workbook as they are: it rewrote the list of sheets from their names alone, so that a hidden sheet of a workbook read from a file was shown again.</p></li>
 <li><p><code><a href="../reference/sheet_select.html">sheet_select()</a></code> makes the right sheet active once a sheet has been removed: the active tab was set from the id of the sheet, not from its position, so that two tabs looked selected, or the active one did not exist. <code><a href="../reference/sheet_remove.html">sheet_remove()</a></code> keeps the active sheet, or makes active the one taking the place of the removed sheet.</p></li>
