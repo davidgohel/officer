@@ -218,6 +218,7 @@ on the current slide.
   [`ph_with.fpar()`](https://davidgohel.github.io/officer/dev/reference/ph_with.md)
   [`ph_with.empty_content()`](https://davidgohel.github.io/officer/dev/reference/ph_with.md)
   [`ph_with.xml_document()`](https://davidgohel.github.io/officer/dev/reference/ph_with.md)
+  [`ph_with.default()`](https://davidgohel.github.io/officer/dev/reference/ph_with.md)
   : Add objects on the current slide
 - [`phs_with()`](https://davidgohel.github.io/officer/dev/reference/phs_with.md)
   : Add several shapes using key value syntax

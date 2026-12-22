@@ -310,6 +310,19 @@ was given, and names something that answers.
   zero” or “the condition has length \> 1”, and now say that a single
   string is expected. A sheet that does not exist is reported in the
   name of the function called.
+- [`ph_with()`](https://davidgohel.github.io/officer/dev/reference/ph_with.md)
+  given an object of ‘flextable’, ‘mschart’ or ‘rvg’ while that package
+  is not loaded – a table read back with
+  [`readRDS()`](https://rdrr.io/r/base/readRDS.html), say – names the
+  package to load, where R said “no applicable method for ‘ph_with’
+  applied to an object of class”flextable”“.
+  [`body_add()`](https://davidgohel.github.io/officer/dev/reference/body_add.md)
+  given one of them names the function that adds it,
+  `flextable::body_add_flextable()`,
+  [`mschart::body_add_chart()`](https://ardata-fr.github.io/mschart/reference/body_add_chart.html)
+  or `rvg::body_add_vg()`: none of the three packages adds a
+  [`body_add()`](https://davidgohel.github.io/officer/dev/reference/body_add.md)
+  method. Any other object is refused by name.
 - [`layout_properties()`](https://davidgohel.github.io/officer/dev/reference/layout_properties.md)
   says what it expects when given something that is not an `rpptx`,
   where it failed on an internal field with “\$ operator is invalid for

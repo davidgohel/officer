@@ -11,7 +11,7 @@ section Methods (by class) to see supported outputs."><meta property="og:image" 
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.043</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.044</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,7 +32,7 @@ section Methods (by class) to see supported outputs."><meta property="og:image" 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Add objects on the current slide</h1>
-      <small class="dont-index">Source: <a href="https://github.com/davidgohel/officer/blob/main/R/ppt_ph_with_methods.R" class="external-link"><code>R/ppt_ph_with_methods.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/davidgohel/officer/blob/main/R/ppt_ph_with_methods.R" class="external-link"><code>R/ppt_ph_with_methods.R</code></a>, <a href="https://github.com/davidgohel/officer/blob/main/R/companion_methods.R" class="external-link"><code>R/companion_methods.R</code></a></small>
       <div class="d-none name"><code>ph_with.Rd</code></div>
     </div>
 
@@ -82,7 +82,9 @@ section <strong>Methods (by class)</strong> to see supported outputs.</p>
 <span></span>
 <span><span class="fu">ph_with.empty_content</span><span class="op">(</span><span class="va">x</span>, <span class="va">value</span>, <span class="va">location</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ph_with.xml_document</span><span class="op">(</span><span class="va">x</span>, <span class="va">value</span>, <span class="va">location</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">ph_with.xml_document</span><span class="op">(</span><span class="va">x</span>, <span class="va">value</span>, <span class="va">location</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ph_with.default</span><span class="op">(</span><span class="va">x</span>, <span class="va">value</span>, <span class="va">location</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -200,6 +202,9 @@ on the current slide as a single paragraph in a <code><a href="block_list.html">
 on the current slide.</p></li>
 <li><p><code>ph_with.xml_document()</code>: add an xml_document object to a new shape on the
 current slide. This function is to be used to add custom openxml code.</p></li>
+<li><p><code>ph_with.default()</code>: the objects <code>ph_with()</code> cannot place. An object of a
+companion package ('flextable', 'mschart', 'rvg') is placed by a method of
+that package, which has to be loaded: the error says which one.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a></h2>

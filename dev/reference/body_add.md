@@ -84,6 +84,9 @@ body_add(x, value, ...)
 
 # S3 method for class 'block_section'
 body_add(x, value, ...)
+
+# Default S3 method
+body_add(x, value, ...)
 ```
 
 ## Arguments
@@ -216,6 +219,10 @@ body_add(x, value, ...)
 - `body_add(block_section)`: ends a section with a
   [block_section](https://davidgohel.github.io/officer/dev/reference/block_section.md)
   object
+
+- `body_add(default)`: the objects `body_add()` cannot add. A table of
+  'flextable', a chart of 'mschart' and a graphic of 'rvg' are added
+  with the function of their package: the error names it.
 
 ## Illustrations
 

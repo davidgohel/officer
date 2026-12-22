@@ -11,7 +11,7 @@ of the cursor. To add content at the cursor, use the body_add_* functions."><met
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.043</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.044</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,7 +32,7 @@ of the cursor. To add content at the cursor, use the body_add_* functions."><met
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Add content into a Word document</h1>
-      <small class="dont-index">Source: <a href="https://github.com/davidgohel/officer/blob/main/R/docx_add.R" class="external-link"><code>R/docx_add.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/davidgohel/officer/blob/main/R/docx_add.R" class="external-link"><code>R/docx_add.R</code></a>, <a href="https://github.com/davidgohel/officer/blob/main/R/companion_methods.R" class="external-link"><code>R/companion_methods.R</code></a></small>
       <div class="d-none name"><code>body_add.Rd</code></div>
     </div>
 
@@ -119,6 +119,9 @@ of the cursor. To add content at the cursor, use the <code>body_add_*</code> fun
 <span><span class="fu">body_add</span><span class="op">(</span><span class="va">x</span>, <span class="va">value</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'block_section'</span></span>
+<span><span class="fu">body_add</span><span class="op">(</span><span class="va">x</span>, <span class="va">value</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Default S3 method</span></span>
 <span><span class="fu">body_add</span><span class="op">(</span><span class="va">x</span>, <span class="va">value</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -213,6 +216,9 @@ and does not allow to insert elements at a specific position.</p></li>
 <li><p><code>body_add(plot_instr)</code>: add a base plot with a <a href="plot_instr.html">plot_instr</a> object.</p></li>
 <li><p><code>body_add(block_pour_docx)</code>: pour content of an external docx file with with a <a href="block_pour_docx.html">block_pour_docx</a> object</p></li>
 <li><p><code>body_add(block_section)</code>: ends a section with a <a href="block_section.html">block_section</a> object</p></li>
+<li><p><code>body_add(default)</code>: the objects <code>body_add()</code> cannot add. A table of
+'flextable', a chart of 'mschart' and a graphic of 'rvg' are added with
+the function of their package: the error names it.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="illustrations">Illustrations<a class="anchor" aria-label="anchor" href="#illustrations"></a></h2>

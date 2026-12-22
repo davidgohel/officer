@@ -46,6 +46,8 @@ ph_with.fpar(x, value, location, ...)
 ph_with.empty_content(x, value, location, ...)
 
 ph_with.xml_document(x, value, location, ...)
+
+ph_with.default(x, value, location, ...)
 ```
 
 ## Arguments
@@ -187,6 +189,11 @@ ph_with.xml_document(x, value, location, ...)
 - `ph_with.xml_document()`: add an xml_document object to a new shape on
   the current slide. This function is to be used to add custom openxml
   code.
+
+- `ph_with.default()`: the objects `ph_with()` cannot place. An object
+  of a companion package ('flextable', 'mschart', 'rvg') is placed by a
+  method of that package, which has to be loaded: the error says which
+  one.
 
 ## How it works
 

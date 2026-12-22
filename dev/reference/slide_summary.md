@@ -52,14 +52,14 @@ my_pres <- ph_with(my_pres, iris[1:2,],
   location = ph_location_type(type="body"))
 slide_summary(my_pres)
 #>   type                                   id              ph_label offx offy cx
-#> 1 body f55229be-ecb3-417d-a894-cf24e2cc25bc Content Placeholder 2   NA   NA NA
+#> 1 body adfee015-e6bc-4b6b-9c4a-c7af6128d183 Content Placeholder 2   NA   NA NA
 #>   cy rotation fld_id fld_type
 #> 1 NA       NA   <NA>     <NA>
 #>                                                                                                                              text
 #> 1 {5C22544A-7EE6-4342-B048-85BDC9FD1C3A}Sepal.LengthSepal.WidthPetal.LengthPetal.WidthSpecies5.13.51.40.2setosa4.93.01.40.2setosa
 slide_summary(my_pres, index = 1)
 #>   type                                   id           ph_label offx     offy
-#> 1   dt 32e3daa7-9732-40c5-86b5-85b44e73630f Date Placeholder 3  0.5 6.951389
+#> 1   dt d41ef75c-0605-48ab-96a9-29a448514334 Date Placeholder 3  0.5 6.951389
 #>         cx        cy rotation fld_id fld_type       text
-#> 1 2.333333 0.3993056       NA   <NA>     <NA> 2026-12-21
+#> 1 2.333333 0.3993056       NA   <NA>     <NA> 2026-12-22
 ```
