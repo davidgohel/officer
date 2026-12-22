@@ -1,3 +1,9 @@
+# `hMerge` and `vMerge` of a DrawingML cell are xsd:boolean, written "true" or
+# "1" (flextable writes "true"), and "false" or "0" says the cell is not merged.
+xml_attr_is_true <- function(x, name) {
+  xml_attr(x, name) %in% c("true", "1")
+}
+
 unfold_row_pml <- function(node, row_id, preserve = FALSE) {
   children_ <- xml_children(node)
   cell_nodes <- children_[vapply(
@@ -26,20 +32,13 @@ unfold_row_pml <- function(node, row_id, preserve = FALSE) {
     },
     integer(1)
   )
-  h_merge <- vapply(
-    cell_nodes,
-    function(x) {
-      as.integer(xml_attr(x, "hMerge"))
-    },
-    integer(1)
-  ) %in%
-    c(1)
+  h_merge <- vapply(cell_nodes, xml_attr_is_true, logical(1), name = "hMerge")
   col_span[is.na(col_span)] <- 1L
   col_span[h_merge] <- 0L
 
   row_span <- lapply(cell_nodes, function(x) {
     row_span <- as.integer(xml_attr(x, "rowSpan"))
-    v_merged <- as.integer(xml_attr(x, "vMerge"))
+    v_merged <- xml_attr_is_true(x, "vMerge")
     data.frame(
       v_merged = v_merged,
       row_span = row_span,
@@ -47,9 +46,9 @@ unfold_row_pml <- function(node, row_id, preserve = FALSE) {
     )
   })
   row_span <- rbind_match_columns(row_span)
-  row_span$row_merge <- !is.na(row_span$v_merged) | !is.na(row_span$row_span)
+  row_span$row_merge <- row_span$v_merged | !is.na(row_span$row_span)
   row_span$first <- !is.na(row_span$row_span)
-  row_span$row_span[!is.na(row_span$v_merged)] <- 0L
+  row_span$row_span[row_span$v_merged] <- 0L
   row_span$row_span[!row_span$row_merge] <- 1L
   row_span <- row_span[, c("row_merge", "first", "row_span")]
 

@@ -138,6 +138,13 @@ Most of these lost text or alignment without a word.
 
 ## Fixes: 'PowerPoint' presentations
 
+- `pptx_summary()` reads the merged cells of a table written by 'flextable'.
+  `hMerge` and `vMerge` are XML booleans, which 'flextable' writes `"true"`;
+  they were read as integers, so that a cell covered by a merge was taken for a
+  cell of its own, with a warning "NAs introduced by coercion" for each: its
+  `col_span` and `row_span` were 1, the vertical merge above it was cut into
+  rows of one, and its text was not set to `NA`. `"false"` and `"0"`, which
+  say a cell is not merged, were taken for a merge.
 - `pptx_summary()` returns a zero-row data.frame instead of `NULL` when the
   presentation holds no content, so its type no longer depends on what it finds.
   As a consequence `as.matrix()` on a presentation without tables says "No tables
