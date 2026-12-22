@@ -203,7 +203,15 @@ reference:
     - sheet_select
     - sheet_remove
     - sheet_write_data
+    - sheet_merge_cells
+    - sheet_set_widths
+    - sheet_get_widths
+    - sheet_set_heights
     - starts_with("sheet_add_drawing")
+    - xlsx_sheet_ref
+    - xlsx_range_ref
+    - xlsx_col_letters
+    - xlsx_check_sheet_name
   - title: Utilities
     contents:
     - officer

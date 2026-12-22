@@ -1,3 +1,31 @@
+# The format of an image read from the first bytes of the file: "png",
+# "jpeg", "gif" or "bmp", NA when it is none of them. For a file whose name
+# says nothing of what it holds.
+image_format_from_header <- function(path) {
+  header <- readBin(path, "raw", n = 8L)
+  if (
+    length(header) >= 8L &&
+      identical(
+        header[1:8],
+        as.raw(c(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a))
+      )
+  ) {
+    return("png")
+  }
+  if (
+    length(header) >= 3L && identical(header[1:3], as.raw(c(0xff, 0xd8, 0xff)))
+  ) {
+    return("jpeg")
+  }
+  if (length(header) >= 3L && identical(header[1:3], charToRaw("GIF"))) {
+    return("gif")
+  }
+  if (length(header) >= 2L && identical(header[1:2], charToRaw("BM"))) {
+    return("bmp")
+  }
+  NA_character_
+}
+
 # Dimensions in pixels read from the header of the file, or NULL if the format
 # is not recognised or the file is malformed: the image is not decoded.
 image_dims_from_header <- function(path) {

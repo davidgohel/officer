@@ -18,12 +18,13 @@ test_that("sheet_select sets the active tab", {
   doc <- add_sheet(doc, label = "sheet1")
   doc <- sheet_select(doc, sheet = "sheet1")
 
-  sheet_id <- doc$worksheets$get_sheet_id("sheet1")
+  # activeTab is the position of the tab, from 0, not its sheetId
+  position <- match("sheet1", sheet_names(doc))
   wb_view <- xml_find_first(
     doc$worksheets$get(),
     "d1:bookViews/d1:workbookView"
   )
-  expect_equal(as.integer(xml_attr(wb_view, "activeTab")), sheet_id - 1)
+  expect_equal(as.integer(xml_attr(wb_view, "activeTab")), position - 1)
 })
 
 test_that("sheet_remove removes sheet + files + content-type", {
@@ -762,8 +763,36 @@ test_that("sheet_add_drawing(.external_img) embeds images", {
   unpack_dir <- tempfile()
   unpack_folder(out, unpack_dir)
 
+  # the same image twice is one file, named by its content, that both
+  # drawings reference
   media <- list.files(file.path(unpack_dir, "xl/media"))
-  expect_length(media, 2)
+  expect_length(media, 1)
+  rels <- paste(
+    readLines(list.files(
+      file.path(unpack_dir, "xl/drawings/_rels"),
+      full.names = TRUE
+    )[1]),
+    collapse = ""
+  )
+  expect_identical(
+    lengths(regmatches(rels, gregexpr(media, rels, fixed = TRUE))),
+    1L
+  )
+  # and every r:embed of the drawing is a declared relationship
+  embeds <- regmatches(
+    drawing_xml_all <- paste(
+      readLines(list.files(
+        file.path(unpack_dir, "xl/drawings"),
+        pattern = "\\.xml$",
+        full.names = TRUE
+      )[1]),
+      collapse = ""
+    ),
+    gregexpr("r:embed=\"[^\"]+\"", drawing_xml_all)
+  )[[1]]
+  ids <- unique(gsub("r:embed=|\"", "", embeds))
+  expect_length(embeds, 2)
+  expect_true(all(vapply(ids, grepl, NA, x = rels, fixed = TRUE)))
 
   drawings <- list.files(
     file.path(unpack_dir, "xl/drawings"),
@@ -781,4 +810,67 @@ test_that("sheet_add_drawing(.external_img) embeds images", {
     gregexpr("<xdr:absoluteAnchor", drawing_xml, perl = TRUE)
   )[[1]]
   expect_length(anchors, 2)
+})
+
+active_tab_and_selected <- function(x) {
+  f <- print(x, target = tempfile(fileext = ".xlsx"))
+  d <- tempfile()
+  unpack_folder(f, d)
+  wb <- paste(
+    readLines(file.path(d, "xl/workbook.xml"), warn = FALSE),
+    collapse = ""
+  )
+  y <- read_xlsx(f)
+  selected <- vapply(
+    seq_len(y$sheets$length()),
+    function(i) {
+      sv <- xml2::xml_find_first(
+        y$sheets$get_sheet(i)$get(),
+        "d1:sheetViews/d1:sheetView",
+        ns = c(d1 = "http://schemas.openxmlformats.org/spreadsheetml/2006/main")
+      )
+      identical(xml2::xml_attr(sv, "tabSelected"), "1")
+    },
+    logical(1)
+  )
+  list(
+    active = as.integer(sub('.*activeTab="([0-9]+)".*', "\\1", wb)),
+    selected = sheet_names(y)[selected]
+  )
+}
+
+test_that("the active tab is a position, after a sheet is removed", {
+  x <- read_xlsx()
+  x <- add_sheet(x, label = "a")
+  x <- add_sheet(x, label = "b")
+  x <- sheet_remove(x, sheet = "Feuil1")
+  x <- sheet_select(x, sheet = "a")
+  expect_identical(
+    active_tab_and_selected(x),
+    list(active = 0L, selected = "a")
+  )
+  x <- sheet_select(x, sheet = "b")
+  expect_identical(
+    active_tab_and_selected(x),
+    list(active = 1L, selected = "b")
+  )
+})
+
+test_that("removing the active sheet selects the one taking its place", {
+  x <- read_xlsx()
+  x <- add_sheet(x, label = "a")
+  x <- sheet_select(x, sheet = "a")
+  x <- sheet_remove(x, sheet = "a")
+  expect_identical(
+    active_tab_and_selected(x),
+    list(active = 0L, selected = "Feuil1")
+  )
+  x <- add_sheet(x, label = "b")
+  x <- add_sheet(x, label = "c")
+  x <- sheet_select(x, sheet = "c")
+  x <- sheet_remove(x, sheet = "Feuil1")
+  expect_identical(
+    active_tab_and_selected(x),
+    list(active = 1L, selected = "c")
+  )
 })

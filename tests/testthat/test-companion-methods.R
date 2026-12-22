@@ -19,7 +19,8 @@ test_that("ph_with() says it cannot place an unknown object", {
 test_that("the default does not hide the method of a loaded package", {
   # a companion package registers its method when it is loaded, as here
   registerS3method(
-    "ph_with", "officer_test_companion",
+    "ph_with",
+    "officer_test_companion",
     function(x, value, location, ...) "placed by the companion",
     envir = globalenv()
   )

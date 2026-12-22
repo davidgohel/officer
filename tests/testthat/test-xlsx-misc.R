@@ -283,3 +283,110 @@ test_that("sheet_add_drawing(external_img) without anchor stays absolute", {
     "xml_missing"
   ))
 })
+
+test_that("a ftext without properties is written in a cell", {
+  x <- sheet_write_data(read_xlsx(), fpar(ftext(" plain")), sheet = "Feuil1")
+  f <- print(x, target = tempfile(fileext = ".xlsx"))
+  d <- tempfile()
+  unpack_folder(f, d)
+  sheet_xml <- paste(
+    readLines(file.path(d, "xl/worksheets/sheet1.xml"), warn = FALSE),
+    collapse = ""
+  )
+  expect_match(sheet_xml, "<t xml:space=\"preserve\"> plain</t>", fixed = TRUE)
+})
+
+test_that("an image of a workbook is named by its content", {
+  img <- file.path(R.home("doc"), "html", "logo.jpg")
+  build <- function() {
+    x <- read_xlsx()
+    x <- sheet_add_drawing(
+      x,
+      value = external_img(img, width = 1, height = 1),
+      sheet = "Feuil1"
+    )
+    f <- print(x, target = tempfile(fileext = ".xlsx"))
+    d <- tempfile()
+    unpack_folder(f, d)
+    list.files(file.path(d, "xl", "media"))
+  }
+  first <- build()
+  expect_identical(first, build())
+  expect_identical(
+    first,
+    paste0(as.character(openssl::sha1(file(img))), ".jpg")
+  )
+})
+
+test_that("a drawing is placed in the order of the schema", {
+  img <- file.path(R.home("doc"), "html", "logo.jpg")
+  for (el in c("tableParts", "legacyDrawing")) {
+    x <- read_xlsx()
+    sheet <- sheet_names(x)[1]
+    officer:::worksheet_child(officer:::sheet_object(x, sheet)$get(), el)
+    x <- sheet_add_drawing(
+      x,
+      external_img(img, width = 1, height = 1),
+      sheet = sheet
+    )
+    kids <- xml2::xml_name(xml2::xml_children(officer:::sheet_object(
+      x,
+      sheet
+    )$get()))
+    expect_false(
+      is.unsorted(match(kids, officer:::worksheet_children_order)),
+      label = el
+    )
+    expect_lt(match("drawing", kids), match(el, kids))
+  }
+})
+
+test_that("an image whose name says nothing is typed by its first bytes", {
+  jpg <- file.path(R.home("doc"), "html", "logo.jpg")
+  noext <- tempfile("image_")
+  file.copy(jpg, noext)
+  x <- sheet_add_drawing(
+    read_xlsx(),
+    external_img(noext, width = 1, height = 1),
+    sheet = "Feuil1"
+  )
+  expect_equal(
+    tools::file_ext(list.files(file.path(x$package_dir, "xl", "media"))),
+    "jpeg"
+  )
+  unknown <- tempfile("unknown_")
+  writeBin(as.raw(1:20), unknown)
+  expect_error(
+    sheet_add_drawing(
+      read_xlsx(),
+      external_img(unknown, width = 1, height = 1),
+      sheet = "Feuil1"
+    ),
+    "not recognised"
+  )
+})
+
+test_that("a drawing is not placed at a negative position or size", {
+  jpg <- file.path(R.home("doc"), "html", "logo.jpg")
+  expect_error(
+    sheet_add_drawing(
+      read_xlsx(),
+      external_img(jpg, width = -1, height = 1),
+      sheet = "Feuil1"
+    ),
+    "cannot be placed"
+  )
+  expect_error(
+    sheet_add_drawing(
+      read_xlsx(),
+      external_img(jpg, width = 1, height = 1),
+      sheet = "Feuil1",
+      left = -1
+    ),
+    "left = -1"
+  )
+  expect_error(
+    sheet_add_drawing(read_xlsx(), fpar("t"), sheet = "Feuil1", width = 0),
+    "cannot be placed"
+  )
+})

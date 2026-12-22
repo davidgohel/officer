@@ -352,9 +352,13 @@ export(set_doc_properties)
 export(set_notes)
 export(shape_properties_tags)
 export(sheet_add_drawing)
+export(sheet_get_widths)
+export(sheet_merge_cells)
 export(sheet_names)
 export(sheet_remove)
 export(sheet_select)
+export(sheet_set_heights)
+export(sheet_set_widths)
 export(sheet_write_data)
 export(shortcuts)
 export(slide_size)
@@ -379,7 +383,11 @@ export(unpack_folder)
 export(uuid_generate)
 export(wml_link_images)
 export(write_elements_to_context)
+export(xlsx_check_sheet_name)
+export(xlsx_col_letters)
 export(xlsx_drawing)
+export(xlsx_range_ref)
+export(xlsx_sheet_ref)
 export(xlsx_styles)
 import(graphics)
 importFrom(R6,R6Class)
@@ -466,6 +474,7 @@ importFrom(xml2,
   xml_replace,
   xml_set_attr,
   xml_set_attrs,
+  xml_set_namespace,
   xml_set_text,
   xml_text
 )

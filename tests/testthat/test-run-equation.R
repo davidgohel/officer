@@ -188,9 +188,10 @@ test_that("Excel: text boxes only contain paragraphs, cells no equations", {
     ),
     "paragraphs made with"
   )
-  expect_error(
+  # left out of the cell, with a warning naming the way out
+  expect_warning(
     sheet_write_data(x, fpar(run_equation("x")), sheet = "Feuil1"),
-    "can not be written in the cells"
+    "equation \\(1\\)"
   )
 })
 
