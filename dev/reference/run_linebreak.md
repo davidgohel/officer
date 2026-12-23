@@ -1,7 +1,7 @@
-# Page break for 'Word'
+# Line break
 
-Object representing a line break for a Word document. The result must be
-used within a call to
+Object representing a line break for a Word document or a PowerPoint
+slide. The result must be used within a call to
 [fpar](https://davidgohel.github.io/officer/dev/reference/fpar.md).
 
 ## Usage

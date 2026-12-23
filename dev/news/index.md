@@ -25,6 +25,15 @@
 
 ### New features
 
+- PowerPoint:
+  [`fp_tabs()`](https://davidgohel.github.io/officer/dev/reference/fp_tabs.md)
+  tab stops now apply on slides, and
+  [`run_tab()`](https://davidgohel.github.io/officer/dev/reference/run_tab.md)
+  and
+  [`run_linebreak()`](https://davidgohel.github.io/officer/dev/reference/run_linebreak.md)
+  can be used there (they made
+  [`ph_with()`](https://davidgohel.github.io/officer/dev/reference/ph_with.md)
+  fail).
 - Workbooks:
   [`sheet_write_cells()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_cells.md)
   writes many paragraphs, each into its own cell, in one call; new

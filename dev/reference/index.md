@@ -368,13 +368,13 @@ footnotes and Word fields.
 - [`run_footnoteref()`](https://davidgohel.github.io/officer/dev/reference/run_footnoteref.md)
   : Word footnote reference
 - [`run_linebreak()`](https://davidgohel.github.io/officer/dev/reference/run_linebreak.md)
-  : Page break for 'Word'
+  : Line break
 - [`run_pagebreak()`](https://davidgohel.github.io/officer/dev/reference/run_pagebreak.md)
   : Page break for 'Word'
 - [`run_reference()`](https://davidgohel.github.io/officer/dev/reference/run_reference.md)
   : Cross reference
 - [`run_tab()`](https://davidgohel.github.io/officer/dev/reference/run_tab.md)
-  : Tab for 'Word'
+  : Tab
 - [`run_word_field()`](https://davidgohel.github.io/officer/dev/reference/run_word_field.md)
   : 'Word' computed field
 - [`run_wordtext()`](https://davidgohel.github.io/officer/dev/reference/run_wordtext.md)

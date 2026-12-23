@@ -1,14 +1,14 @@
-# Tab for 'Word'
+# Tab
 
-Object representing a tab in a Word document. The result must be used
-within a call to
-[fpar](https://davidgohel.github.io/officer/dev/reference/fpar.md). It
-will only have effects in Word output.
+Object representing a tab in a Word document or a PowerPoint slide. The
+result must be used within a call to
+[fpar](https://davidgohel.github.io/officer/dev/reference/fpar.md).
 
 Tabulation marks settings can be defined with
 [`fp_tabs()`](https://davidgohel.github.io/officer/dev/reference/fp_tabs.md)
 in paragraph settings defined with
-[`fp_par()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md).
+[`fp_par()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md);
+without them, the tab moves the text to the next default tab stop.
 
 ## Usage
 
