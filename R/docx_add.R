@@ -373,6 +373,7 @@ body_add_gg <- function(
 #' @family functions for adding content
 body_add_blocks <- function(x, blocks, pos = "after") {
   stop_if_not_class(blocks, "block_list", arg = "blocks")
+  warn_transparency_left_out("a Word document", blocks)
 
   if (length(blocks) > 0) {
     pos_vector <- rep("after", length(blocks))
@@ -505,6 +506,7 @@ body_add_par <- function(x, value, style = NULL, pos = "after") {
 #' @seealso [fpar()]
 #' @family functions for adding content
 body_add_fpar <- function(x, value, style = NULL, pos = "after") {
+  warn_transparency_left_out("a Word document", value)
   if (!is.null(style)) {
     style_id <- get_style_id(data = x$styles, style = style, type = "paragraph")
   } else {
@@ -1050,6 +1052,7 @@ body_add.factor <- function(
 #' the creation of formatted paragraphs made of formatted chunks of text.
 body_add.fpar <- function(x, value, style = NULL, ...) {
   chkDots(...)
+  warn_transparency_left_out("a Word document", value)
   img_src <- sapply(value$chunks, function(x) {
     if (inherits(x, "external_img")) {
       as.character(x)
@@ -1130,6 +1133,7 @@ body_add.block_caption <- function(x, value, ...) {
 #' and does not allow to insert elements at a specific position.
 body_add.block_list <- function(x, value, ...) {
   chkDots(...)
+  warn_transparency_left_out("a Word document", value)
   x <- cursor_end(x)
   cursor_elt <- docx_current_block_xml(x)
   for (i in rev(seq_along(value))) {

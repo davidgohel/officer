@@ -786,30 +786,24 @@ test_that("an unknown RTF style lists the styles the document holds", {
   expect_error(rtf_add(doc, fpar("x"), style = "titre"), NA)
 })
 
-test_that("an unsupported highlight names the colour that was asked for", {
-  # The message showed "%ftshading:orange%", an internal marker the caller
-  # never wrote, where they had written fp_text(shading.color = "orange").
-  e <- tryCatch(
-    print(
-      rtf_add(rtf_doc(), fpar(ftext("x", fp_text(shading.color = "orange")))),
-      target = tempfile(fileext = ".rtf")
-    ),
-    error = function(e) e
+test_that("any colour shades a text in RTF, written exactly", {
+  # The shading went through \highlight, which Word rounds to 16 colours, so
+  # a colour outside a list was refused, and "#FFFF00" with it while
+  # "yellow" passed. It is written as character shading now, the colour in
+  # the colour table and its index in \chcbpat and \cb.
+  path <- tempfile(fileext = ".rtf")
+  doc <- rtf_add(
+    rtf_doc(),
+    fpar(
+      ftext("a", fp_text(shading.color = "#FFCC99")),
+      ftext("b", fp_text(shading.color = "orange"))
+    )
   )
-  expect_match(conditionMessage(e), 'highlight colour "orange"')
-  expect_false(grepl("ftshading", conditionMessage(e)))
-  # The way out, measured on the written file: a free colour on the text is
-  # written, entering the colour table with a \cf applied.
-  expect_match(conditionMessage(e), "fp_text(color", fixed = TRUE)
-
-  # "#8B8000" is in the list because RTF has no name for that dark yellow.
-  expect_error(
-    print(
-      rtf_add(rtf_doc(), fpar(ftext("x", fp_text(shading.color = "#8B8000")))),
-      target = tempfile(fileext = ".rtf")
-    ),
-    NA
-  )
+  expect_no_error(print(doc, target = path))
+  rtf <- paste(readLines(path, warn = FALSE), collapse = "")
+  expect_match(rtf, "\\red255\\green204\\blue153;", fixed = TRUE)
+  expect_match(rtf, "{\\chshdng0\\chcbpat5\\cb5 a}", fixed = TRUE)
+  expect_match(rtf, "{\\chshdng0\\chcbpat6\\cb6 b}", fixed = TRUE)
 })
 
 # The anchor of a drawing in a sheet ----

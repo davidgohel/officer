@@ -203,6 +203,7 @@ reference:
     - sheet_select
     - sheet_remove
     - sheet_write_data
+    - sheet_write_cells
     - sheet_merge_cells
     - sheet_set_widths
     - sheet_get_widths

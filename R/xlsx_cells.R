@@ -21,8 +21,9 @@
 #' A missing value gives an empty cell. A date-time is written as R shows it,
 #' in the time zone of its column: 'Excel' has no time zone.
 #'
-#' A cell of 'Excel' holds text only. In a paragraph, a line break and a tab
-#' are written as the characters a cell shows, a link and a bookmark keep
+#' A cell of 'Excel' holds text only. In a paragraph, a line break is written
+#' as the character a cell shows, and a tab as a character the cell keeps and
+#' does not show, 'Excel' having no tab stops; a link and a bookmark keep
 #' their text, and an image, an equation, a field or a footnote are left out,
 #' with a warning; put an image or an equation in a drawing with
 #' [sheet_add_drawing()]. An infinite value is left out the same way.
@@ -89,7 +90,7 @@ sheet_write_data.data.frame <- function(
     numeric(1L)
   ))
   if (infinite > 0) {
-    cli::cli_warn(c(
+    warn_left_out(c(
       "{infinite} infinite value{?s} left out of the workbook: a cell of
        'Excel' holds no infinity.",
       "i" = "{cli::qty(infinite)}The cell{?s} {?is/are} left empty. Replace
@@ -229,9 +230,6 @@ cell_positions <- function(start_row, start_col, n, direction) {
   list(rows = rows, cols = cols, refs = sprintf("%s%d", int_to_col(cols), rows))
 }
 
-# The format of a cell of text that wraps, created only when a text needs
-# it: without it, Excel shows a line break as nothing (measured in Excel,
-# 2026-12-22).
 wrap_xf_for <- function(styles, texts) {
   has_break <- any(vapply(
     texts,
@@ -257,7 +255,7 @@ xlsx_cell_text <- function(text) {
   has_bad <- !is.na(text) & grepl(bad, text, perl = TRUE)
   if (any(has_bad)) {
     text[has_bad] <- gsub(bad, "", text[has_bad], perl = TRUE)
-    cli::cli_warn(c(
+    warn_left_out(c(
       "{sum(has_bad)} text{?s} held control characters, left out of the workbook.",
       "i" = "XML, the format of a workbook, does not allow them."
     ))
@@ -265,7 +263,7 @@ xlsx_cell_text <- function(text) {
   too_long <- !is.na(text) & nchar(text) > xlsx_max_chars
   if (any(too_long)) {
     text[too_long] <- substr(text[too_long], 1L, xlsx_max_chars)
-    cli::cli_warn(c(
+    warn_left_out(c(
       "{sum(too_long)} text{?s} cut to {xlsx_max_chars} characters.",
       "i" = "It is the most a cell of 'Excel' holds."
     ))
@@ -273,10 +271,6 @@ xlsx_cell_text <- function(text) {
   text
 }
 
-# Cells of text, written inline; a missing value gives an empty cell. The
-# spaces are kept: without xml:space="preserve", Excel drops those that
-# start or end the text (measured, 2026-12-22). A text holding a line break
-# takes `wrap_xf`, a format that wraps: Excel draws the break only there.
 text_cells <- function(refs, text, wrap_xf = NULL) {
   text <- xlsx_cell_text(text)
   style <- rep("", length(text))
@@ -403,7 +397,7 @@ warn_left_out_of_cells <- function(lost) {
   }
   counts <- table(lost)
   kinds <- sprintf("%s (%d)", names(counts), as.integer(counts))
-  cli::cli_warn(c(
+  warn_left_out(c(
     "Left out of the cells of the workbook: {kinds}.",
     "i" = "A cell of 'Excel' holds text.",
     "i" = if (any(lost %in% c("image", "equation"))) {
@@ -485,6 +479,8 @@ sheet_write_data.fpar <- function(
   ...
 ) {
   chkDots(...)
+  warn_transparency_left_out("a workbook", value, fp_c)
+  warn_text_background_left_out("a workbook", value)
   check_write_target(x, sheet)
   at <- check_cell_start(start_row, start_col)
   start_row <- at$row
@@ -520,6 +516,8 @@ sheet_write_data.block_list <- function(
   ...
 ) {
   chkDots(...)
+  warn_transparency_left_out("a workbook", value, fp_c)
+  warn_text_background_left_out("a workbook", value)
   check_write_target(x, sheet)
   direction <- match.arg(direction)
   vertical <- direction == "vertical"
@@ -536,7 +534,7 @@ sheet_write_data.block_list <- function(
   # only fpar items are rendered -- skip non-fpar blocks with a warning
   is_fpar <- vapply(value, inherits, logical(1), what = "fpar")
   if (!all(is_fpar)) {
-    cli::cli_warn(c(
+    warn_left_out(c(
       paste0(
         "{.fn sheet_write_data} writes only the {.cls fpar} items of a ",
         "{.cls block_list}: {sum(!is_fpar)} item{?s} left out."
@@ -570,6 +568,92 @@ sheet_write_data.block_list <- function(
       if (is.null(style)) cell else fpar_to_cell_xml(fpars[[i]], refs[i], style)
     }
   )
+  warn_left_out_of_cells(unlist(lapply(cells, attr, "lost")))
+
+  write_cells_into_sheet(x, sheet, rows, cols, vapply(cells, as.vector, ""))
+}
+
+#' @export
+#' @title Write paragraphs into cells of a sheet
+#' @description Write paragraphs made with [fpar()], each into the cell at its
+#' own row and column, in one call. It writes what [sheet_write_data()] writes
+#' for one paragraph, and is much faster than one call per cell when there
+#' are many: a table of thousands of cells.
+#'
+#' A cell of 'Excel' holds text only: what a paragraph holds that a cell
+#' cannot is left out, with one warning for the call, as with
+#' [sheet_write_data()].
+#' @param x a workbook made with [read_xlsx()]
+#' @param value a list of paragraphs made with [fpar()], or a [block_list()]
+#' of them: one per cell
+#' @param sheet the name of a sheet of the workbook
+#' @param rows,cols the row and the column of each cell, from 1, as in
+#' 'Excel': as many as there are paragraphs.
+#' @param fp_c `NULL`, one [fp_cell()] for every cell, or a list of them, one
+#' per cell: the background, the borders, the vertical alignment and the text
+#' direction of the cell. The horizontal alignment is the one of the
+#' paragraph ([fp_par()]).
+#' @return the workbook
+#' @seealso [sheet_write_data()], [sheet_merge_cells()]
+#' @example inst/examples/example-sheet_write_cells.R
+sheet_write_cells <- function(x, value, sheet, rows, cols, fp_c = NULL) {
+  check_write_target(x, sheet)
+  value <- unclass(value)
+  if (!is.list(value) || !all(vapply(value, inherits, NA, what = "fpar"))) {
+    cli::cli_abort(c(
+      "Incorrect input for {.arg value}.",
+      "x" = "{.arg value} must be a list of paragraphs made with {.fn fpar}.",
+      "i" = "Write a {.cls data.frame} or a {.cls character} vector with {.fn sheet_write_data}."
+    ))
+  }
+  n <- length(value)
+  rows <- check_indexes(rows, xlsx_max_rows, "rows")
+  cols <- check_indexes(cols, xlsx_max_cols, "cols")
+  if (length(rows) != n || length(cols) != n) {
+    cli::cli_abort(c(
+      "{.arg rows} and {.arg cols} must have one value per paragraph.",
+      "x" = "There are {n} paragraph{?s}, {length(rows)} row{?s} and {length(cols)} column{?s}."
+    ))
+  }
+  if (inherits(fp_c, "fp_cell")) {
+    fp_c <- rep(list(fp_c), n)
+  }
+  if (!is.null(fp_c)) {
+    if (!is.list(fp_c) || length(fp_c) != n ||
+      !all(vapply(fp_c, inherits, NA, what = "fp_cell"))) {
+      cli::cli_abort(c(
+        "Incorrect input for {.arg fp_c}.",
+        "x" = "{.arg fp_c} must be one {.fn fp_cell} or a list of {n}, one per paragraph."
+      ))
+    }
+  }
+  distinct_cells <- unique(fp_c)
+  do.call(
+    warn_transparency_left_out,
+    c(list("a workbook", structure(value, class = "block_list")), distinct_cells)
+  )
+  warn_text_background_left_out("a workbook", structure(value, class = "block_list"))
+
+  refs <- sprintf("%s%d", int_to_col(cols), rows)
+  aligns <- vapply(value, function(p) as.character(p$fp_p$text.align %||% NA), "")
+  styles <- NULL
+  if (!is.null(fp_c)) {
+    which_cell <- match(fp_c, distinct_cells)
+    key <- paste(which_cell, aligns)
+    first <- !duplicated(key)
+    ids <- vapply(which(first), function(i) {
+      as.integer(xlsx_cell_style(x$styles, fp_c[[i]], aligns[i]))
+    }, 1L)
+    styles <- ids[match(key, key[first])]
+  }
+  cells <- lapply(seq_len(n), function(i) {
+    if (!is.null(styles)) {
+      return(fpar_to_cell_xml(value[[i]], refs[i], styles[i]))
+    }
+    cell <- fpar_to_cell_xml(value[[i]], refs[i], NULL)
+    style <- xlsx_text_style(x$styles, cell, aligns[i])
+    if (is.null(style)) cell else fpar_to_cell_xml(value[[i]], refs[i], style)
+  })
   warn_left_out_of_cells(unlist(lapply(cells, attr, "lost")))
 
   write_cells_into_sheet(x, sheet, rows, cols, vapply(cells, as.vector, ""))

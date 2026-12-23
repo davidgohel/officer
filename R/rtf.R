@@ -85,15 +85,7 @@ to_rtf.ftext <- function(x, ...) {
   if (!is.null(x$pr)) {
     rtf_fp_strings <- rpr_rtf(x$pr)
     if (!is.na(x$pr$shading.color) && !is_transparent(x$pr$shading.color)) {
-      # The trailing space delimits \\highlight0: without it the next run's own
-      # leading space is taken as that delimiter and two words come out joined.
-      value <- paste0(
-        "%ftshading:",
-        x$pr$shading.color,
-        "%",
-        value,
-        "\\highlight0 "
-      )
+      value <- paste0("{%ftshading:", x$pr$shading.color, "%", value, "}")
     }
   }
 
@@ -897,8 +889,8 @@ tcpr_rtf <- function(x) {
   vertical.align <- vertalign[x$vertical.align]
 
   text.direction <- ""
-  text.direction[x$text.direction %in% "btlr"] <- "\\stextflow2"
-  text.direction[x$text.direction %in% "tbrl"] <- "\\stextflow3"
+  text.direction[x$text.direction %in% "btlr"] <- "\\cltxbtlr"
+  text.direction[x$text.direction %in% "tbrl"] <- "\\cltxtbrl"
 
   bb <- border_rtf(x$border.bottom, side = "bottom")
   bt <- border_rtf(x$border.top, side = "top")
@@ -1225,6 +1217,7 @@ rtf_add.double <- function(x, value, formatter = formatC, style = NULL, ...) {
 #' @describeIn rtf_add add an [fpar()]
 rtf_add.fpar <- function(x, value, style = NULL, ...) {
   chkDots(...)
+  warn_transparency_left_out("an RTF document", value)
   styled <- resolve_rtf_style(x, style)
   x$content[[length(x$content) + 1]] <- apply_rtf_style(value, styled)
   x
@@ -1234,6 +1227,7 @@ rtf_add.fpar <- function(x, value, style = NULL, ...) {
 #' @describeIn rtf_add add an [block_list()]
 rtf_add.block_list <- function(x, value, style = NULL, ...) {
   chkDots(...)
+  warn_transparency_left_out("an RTF document", value)
   styled <- resolve_rtf_style(x, style)
   items <- lapply(as.list(value), apply_rtf_style, style = styled)
   x$content <- append(x$content, items)
@@ -1429,31 +1423,12 @@ print.rtf <- function(x, target = NULL, ...) {
   )
   ftparbg <- unlist(regmatches(txt_to_scan, m))
 
-  supported_highlight <- c(
-    "black",
-    "blue",
-    "cyan",
-    "green",
-    "magenta",
-    "red",
-    "yellow",
-    "darkblue",
-    "darkcyan",
-    "darkgreen",
-    "darkmagenta",
-    "darkred",
-    "#8B8000",
-    "darkgrey",
-    "lightgray"
-  )
-
   colors <- unique(c(
     ftcolor,
     ftshading,
     ftlinecolor,
     ftbgcolor,
-    ftparbg,
-    supported_highlight
+    ftparbg
   ))
   colors <- gsub(
     "(^%(ftcolor|ftshading|ftlinecolor|ftbgcolor|ftparbg):|%$)",
@@ -1612,55 +1587,15 @@ fix_par_bg_color <- function(x, color_tbl) {
   x
 }
 fix_font_shading <- function(x, color_tbl) {
-  supported_highlight <- c(
-    "black",
-    "blue",
-    "cyan",
-    "green",
-    "magenta",
-    "red",
-    "yellow",
-    "darkblue",
-    "darkcyan",
-    "darkgreen",
-    "darkmagenta",
-    "darkred",
-    "#8B8000",
-    "darkgrey",
-    "lightgray"
-  )
-
-  supported_highlight <-
-    data.frame(
-      colors = supported_highlight,
-      index = seq_along(supported_highlight),
-      match_ftshading = sprintf("%%ftshading:%s%%", supported_highlight)
-    )
-
   for (i in seq_len(nrow(color_tbl))) {
     m <- gregexec(pattern = color_tbl$match_ftshading[i], text = x)
-    matches <- Filter(function(x) x > -1, m)
-    if (length(matches) > 0) {
-      used_shading <- unique(unlist(regmatches(x, m)))
-      if (
-        !used_shading %in%
-          c(supported_highlight$match_ftshading, "%ftshading:transparent%")
-      ) {
-        demandee <- gsub("^%ftshading:|%$", "", used_shading)
-        cli::cli_abort(
-          c(
-            "RTF has no highlight colour {.val {demandee}}.",
-            "x" = "Its highlight table is fixed, and {.val {demandee}} is not in it.",
-            "i" = "One of {.or {.val {supported_highlight$colors}}}.",
-            "i" = "A free colour can be set on the text itself, with {.code fp_text(color = ...)}."
-          )
-        )
-      }
-    }
-
     # the space ends the control word: without it, the text that follows
     # is read as part of it (a space is lost, a digit changes the index)
-    regmatches(x, m) <- sprintf("\\highlight%.0f ", color_tbl$index[i])
+    regmatches(x, m) <- sprintf(
+      "\\chshdng0\\chcbpat%.0f\\cb%.0f ",
+      color_tbl$index[i],
+      color_tbl$index[i]
+    )
   }
   x <- gsub("%ftshading:transparent%", "", x, fixed = TRUE)
   x

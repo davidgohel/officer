@@ -64,7 +64,7 @@ unfold_row_pml <- function(node, row_id, preserve = FALSE) {
   out
 }
 
-globalVariables(c(".", "src", "width", "height"))
+utils::globalVariables(c(".", "src", "width", "height"))
 
 pptxtable_as_tibble <- function(node, preserve = FALSE) {
   tbl <- xml_child(node, "/a:graphic/a:graphicData/a:tbl")

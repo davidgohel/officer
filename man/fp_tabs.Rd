@@ -12,7 +12,9 @@ fp_tabs(...)
 \description{
 create a set of tabulation mark properties object for Word or RTF.
 Results can be used as arguments \code{tabs} of \code{\link[=fp_par]{fp_par()}} and will only have
-effects in Word or RTF outputs.
+effects in Word or RTF outputs. A slide uses its default tab stops, and a
+workbook has none: in a cell of 'Excel', a tab is kept as a character and
+is not shown.
 
 Once a set of tabulation marks settings is defined, tabulation marks can
 be added with \code{\link[=run_tab]{run_tab()}} inside a call to \code{\link[=fpar]{fpar()}} or

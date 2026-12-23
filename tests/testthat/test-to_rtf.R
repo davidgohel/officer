@@ -8,7 +8,7 @@ test_that("to_rtf works with default strings and ftext", {
   ft <- ftext("Some text", properties2)
   expect_equal(
     to_rtf(ft),
-    "{%font:Arial%\\b\\fs20%ftcolor:black% %ftshading:yellow%Some text\\highlight0 }"
+    "{%font:Arial%\\b\\fs20%ftcolor:black% {%ftshading:yellow%Some text}}"
   )
 })
 
@@ -316,10 +316,10 @@ test_that("rtf bookmarks and their references share a name Word reads", {
   expect_identical(names[["tab_ventes"]], "tab_ventes")
 })
 
-test_that("rtf highlight ends its control word and skips transparent", {
-  # without a space after \\highlightN, the text that follows is read as
-  # part of the control word: a leading space is lost, a digit changes the
-  # index; a transparent shading writes no highlight at all
+test_that("rtf text shading ends its control word and skips transparent", {
+  # without a space after \\cbN, the text that follows is read as part of
+  # the control word: a leading space is lost, a digit changes the index; a
+  # transparent shading writes no shading at all
   p <- fpar(
     ftext("A", fp_text(shading.color = "yellow")),
     ftext("5 kg", fp_text(shading.color = "yellow")),
@@ -328,10 +328,11 @@ test_that("rtf highlight ends its control word and skips transparent", {
   path <- withr::local_tempfile(fileext = ".rtf")
   print(rtf_add(rtf_doc(), p), target = path)
   rtf <- paste(readLines(path, warn = FALSE), collapse = "")
-  expect_match(rtf, "\\\\highlight[0-9]+ 5 kg\\\\highlight0")
+  expect_match(rtf, "\\\\chshdng0\\\\chcbpat([0-9]+)\\\\cb\\1 5 kg}")
   expect_match(rtf, "\\\\cf[0-9]+  after}")
   expect_no_match(rtf, "%ftshading", fixed = TRUE)
-  expect_false(grepl("highlight[0-9]+ after", rtf))
+  expect_no_match(rtf, "highlight", fixed = TRUE)
+  expect_false(grepl("chcbpat[0-9]+\\\\cb[0-9]+ after", rtf))
 })
 
 test_that("rtf field switches of run_autonum are escaped", {
@@ -502,18 +503,13 @@ test_that("fp_par(shading.color) shades the paragraph", {
 test_that("a highlighted run does not eat the next run's leading space", {
   # RTF consumes the space that follows a control word as its delimiter, so
   # \highlight0 used to take the next run's own leading space with it and Word
-  # rendered two words joined -- measured as "jaunea l'interieur". It only
-  # showed when the run carried no other property, a group's closing brace
-  # being a delimiter of its own.
+  # rendered two words joined -- measured as "jaunea l'interieur". The
+  # background is now a group of its own, whose closing brace delimits.
   jaune <- fp_text_lite(shading.color = "yellow")
 
-  # The delimiter is there, and the run's own space survives it.
-  expect_match(
-    to_rtf(ftext("mot", jaune)),
-    "\\\\highlight0 $"
-  )
+  expect_match(to_rtf(ftext("mot", jaune)), "\\}$")
   p <- fpar(ftext("mot", jaune), ftext(" apres"))
-  expect_match(to_rtf(p), "\\highlight0  apres", fixed = TRUE)
+  expect_match(to_rtf(p), "mot} apres", fixed = TRUE)
 
   # Two highlighted runs in a row keep both spaces.
   p2 <- fpar(
@@ -523,19 +519,28 @@ test_that("a highlighted run does not eat the next run's leading space", {
     ftext(" fin")
   )
   rtf <- to_rtf(p2)
-  expect_match(rtf, "\\highlight0  et ", fixed = TRUE)
-  expect_match(rtf, "\\highlight0  fin", fixed = TRUE)
+  expect_match(rtf, "un} et ", fixed = TRUE)
+  expect_match(rtf, "deux} fin", fixed = TRUE)
 
-  # Nothing is added where the caller did not ask for a space: Word rendered
-  # "surlignecolle" as one word, as written.
+  # Nothing is added where the caller did not ask for a space.
   p3 <- fpar(ftext("mot", jaune), ftext("colle"))
-  expect_match(to_rtf(p3), "\\highlight0 colle", fixed = TRUE)
+  expect_match(to_rtf(p3), "mot}colle", fixed = TRUE)
 
-  # A run that carries another property is wrapped in a group, and that path
-  # is unchanged apart from the delimiter.
+  # A run that carries another property keeps its own group around it.
   p4 <- fpar(
     ftext("mot", fp_text_lite(shading.color = "yellow", bold = TRUE)),
     ftext(" apres")
   )
-  expect_match(to_rtf(p4), "\\highlight0 } apres", fixed = TRUE)
+  expect_match(to_rtf(p4), "mot}} apres", fixed = TRUE)
+})
+
+test_that("the text flow of a cell is a cell property", {
+  # \stextflow is a section property, which Word ignores in a cell
+  rtf <- paste(
+    officer:::tcpr_rtf(fp_cell(text.direction = "btlr")),
+    officer:::tcpr_rtf(fp_cell(text.direction = "tbrl"))
+  )
+  expect_match(rtf, "\\cltxbtlr", fixed = TRUE)
+  expect_match(rtf, "\\cltxtbrl", fixed = TRUE)
+  expect_no_match(rtf, "stextflow", fixed = TRUE)
 })

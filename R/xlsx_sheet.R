@@ -221,11 +221,6 @@ sheet <- R6Class(
   )
 )
 
-# The cells of a merged range that were not written take the style of its top
-# left cell. Excel draws the fill of a merge from that cell, but each border
-# from the cell it runs along: without this, a border given to the merge
-# covers its first column only (seen in Excel, 2026-12-22). A cell written in
-# the range keeps its own style, as flextable gives each cell its borders.
 merged_cells_styled <- function(doc, rows, cols, cells) {
   none <- list(rows = integer(0), cols = integer(0), cells = character(0))
   refs <- xml_attr(xml_find_all(doc, "//*[local-name()='mergeCell']"), "ref")

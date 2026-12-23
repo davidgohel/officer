@@ -1,404 +1,112 @@
-# officer 0.7.11
-
-## These need a look at your code
-
-- **Date-times are written in the time zone of their column**, the time R
-  shows. 'Excel' has no time zone, and the time written was the UTC one, so
-  that 10:30 in Paris showed as 09:30. 'writexl' and 'openxlsx' write the time
-  R shows too. A column in UTC is unchanged.
-- **What a cell cannot hold is left out with a warning, where it stopped with
-  an error.** An equation in a paragraph written into a cell stopped
-  `sheet_write_data()`; it is now left out, and a warning names it. An image,
-  a field or a footnote, which failed with an error of R, are left out the
-  same way, a line break and a tab become the characters a cell shows, and a
-  bookmark and a link keep their text. An infinite value of a data.frame,
-  written `<v>Inf</v>`, which is not a number, leaves its cell empty.
-- **Arguments are checked, and what was written into a file 'Excel' repairs
-  is refused.** `start_row` and `start_col` (`0` wrote `A0`, `1.5` was cut to
-  1); the columns, rows and sizes of `sheet_set_widths()`,
-  `sheet_get_widths()` and `sheet_set_heights()` (a row taller than the 409
-  points 'Excel' takes, a column wider than its 255 digits, a negative size);
-  a merge of a single cell, beyond the last cell of a sheet, or overlapping
-  another merge; a drawing at a negative position or with a size of zero; a
-  sheet name that differs from another only by its case, as 'Excel' compares
-  names without case, or "History", which 'Excel' keeps for itself. Each
-  message says what is expected.
-
-## Features: 'Excel' workbooks
-
-- New `xlsx_sheet_ref()`, `xlsx_range_ref()`, `xlsx_col_letters()` and
-  `xlsx_check_sheet_name()`: the references a formula of a workbook holds, in
-  one place, for officer and for the packages that write formulas into a
-  workbook. `xlsx_sheet_ref()` quotes a sheet name as 'Excel' wants it
-  (`'it''s'`), `xlsx_range_ref()` forms `'it''s'!$A$2:$A$3`, and
-  `xlsx_check_sheet_name()` applies the rules of `add_sheet()`. The text
-  returned is the formula, not escaped for XML.
-- `sheet_write_data()` takes `fp_c`, a `fp_cell()`, for a `fpar()` or a
-  `block_list()`: the background, the borders, the vertical alignment and the
-  text direction of the cell; the horizontal alignment is the one of the
-  paragraph. 'Excel' has no border widths, so a width is written as the word
-  'Excel' paints nearest to it: 'hair', 'thin' (about 0.75 points), 'medium'
-  (1.5) or 'thick' (2.25).
-- New `sheet_merge_cells()`, `sheet_set_widths()`, `sheet_get_widths()` and
-  `sheet_set_heights()`. A width given in inches is written in digits
-  of the font of the Normal style of the workbook, the unit of 'Excel':
-  checked in 'Excel', a column of 1 inch is 1 inch.
-
-## Fixes: 'Excel' workbooks
-
-- A line break written without `fp_c` shows in 'Excel': a text, a column of
-  a data.frame or a `fpar` that holds one gets a cell format that wraps, and
-  'Excel' drew the break only in such a cell. The alignment of a `fpar`
-  written without `fp_c` is kept too.
-- A border given to a cell that is then merged runs along the whole merged
-  range: the cells of the range that were not written take the style of its
-  first cell. 'Excel' draws each border from the cell it runs along, and the
-  border covered the first column only. A cell written in the range keeps its
-  own style.
-Written into another sheet, or another sheet removed:
-
-- A sheet is found by its tab, not by the number of its file. Once tabs
-  had been moved in 'Excel', the order of the tabs was no longer the order
-  of the files (`sheet1.xml`, `sheet2.xml`): `sheet_write_data()` and
-  `sheet_add_drawing()` wrote into another sheet than the one named, and
-  `sheet_remove()` deleted the file of another sheet. The drawings of
-  'mschart' and 'rvg', which find the sheet the same way, are fixed with
-  them.
-- `add_sheet()` keeps the sheets already in the workbook as they are: it
-  rewrote the list of sheets from their names alone, so that a hidden sheet
-  of a workbook read from a file was shown again.
-- `sheet_select()` makes the right sheet active once a sheet has been
-  removed: the active tab was set from the id of the sheet, not from its
-  position, so that two tabs looked selected, or the active one did not
-  exist. `sheet_remove()` keeps the active sheet, or makes active the one
-  taking the place of the removed sheet.
-
-Written in an order or a form the format does not allow:
-
-- The control characters XML does not allow, which made the sheet
-  unreadable, are left out of a text with a warning, and a text longer than
-  the 32767 characters a cell holds is cut, with a warning.
-- A drawing added to a sheet that holds a table of 'Excel' or comments is
-  placed before `tableParts` and `legacyDrawing`, where the format wants it.
-- `sheet_set_widths()` on a column that a range of the sheet already holds,
-  as 'Excel' writes `<col min="1" max="5">`, cuts the range around it: it
-  added a second range overlapping the first, which 'Excel' repairs.
-- The cells of a row are written in the order of their columns: a cell
-  written to the left of another one of the same row came after it.
-- An image whose file name has no known extension is typed by its first
-  bytes: a JPEG named without an extension was stored as `.png` and declared
-  as a PNG. A file that is none of PNG, JPEG, GIF or BMP is refused.
-
-Lost or changed on the way:
-
-- The spaces that start or end a column name or a text of a data.frame are
-  kept: they were written without `xml:space="preserve"`, and 'Excel'
-  dropped them. A character vector already kept them.
-- Writing into a sheet read from a file keeps the attributes of its rows:
-  heights, hidden rows and outline levels were removed.
-- `sheet_write_data()` writes a `ftext()` that has no properties: it stopped
-  with "argument is of length zero".
-
-The same code, the same file, and faster:
-
-- An image added to a sheet is named by its content, as in 'Word' documents:
-  it was named at random, so that a workbook written twice was not the same
-  file, whatever `options(officer_datetime = )`.
-- A cell format already in the workbook is found again rather than added a
-  second time.
-- Writing into a sheet no longer costs the whole sheet at each call. Cells
-  are kept in a store and written once, by `print()`, as a stream; a sheet was
-  turned into text, parsed and written to disk at each `sheet_write_data()`,
-  so that n cells cost n squared, and the XML trees built at each call were
-  not freed. 2000 cells written one by one: 0.42 s and 208 MB instead of
-  26 s and 6.3 GB; 100 000 cells at once: 0.30 s and 217 MB instead of 0.38 s
-  and 535 MB; ten sheets of 10 000 cells: 0.33 s and 204 MB instead of 1.3 s
-  and 1.2 GB.
-
-## Fixes: messages
-
-- The messages about a sheet name say what 'Excel' takes, and an `NA` name is
-  refused. `sheet_merge_cells()` takes a range in lower case, as an anchor
-  does, and `sheet_select()` and `add_sheet()` check that they are given a
-  workbook.
-
 # officer 0.7.10
 
 ## Breaking changes
 
-These four need a look at your code.
+- RTF: the default and even headers and footers were swapped. If you swapped
+  `header_default` and `header_even` (or the footers) to compensate, swap
+  them back.
+- `docx_summary()` returns a row for every table cell, empty ones included
+  (`""`, or `NA` for a cell covered by a merge), returns its rows in the order
+  of the document, and its `col_span` is an integer.
+- `sheet_write_data()` writes a date-time in the time zone of its column, the
+  time R shows; it wrote the UTC time.
+- `sheet_write_data()` leaves out what a cell cannot hold (an image, an
+  equation, a field, a footnote, an infinite value) with a warning, where it
+  stopped with an error.
+- The `sheet_*()` functions refuse with a message what wrote a file 'Excel'
+  had to repair: a cell outside the sheet, a size out of range, a merge of one
+  cell or overlapping another, a sheet name differing only by its case.
 
-- **RTF documents: the even header and footer were swapped.** `header_default`
-  was written for the left pages of RTF, which are the even pages, so the
-  default header went to the even pages and `header_even` to the odd ones. If
-  you swapped `header_default` and `header_even` (or the footers) to get the
-  right pages, **swap them back**.
+## New features
 
-- **`docx_summary()` returns more rows for tables that hold empty cells.** It
-  now returns a row for every table cell, including a cell written as empty by
-  'Word' -- those were lost before, and with them the shape of the table (10
-  cells out of 742 in a test document). An empty cell has the text `""`, a cell
-  covered by a merge has `NA`. Code that counts the rows of a table, or indexes
-  them, will see different numbers. The rows that were already returned are
-  unchanged, and an empty paragraph outside a table still has no row.
+- Workbooks: `sheet_write_cells()` writes many paragraphs, each into its own
+  cell, in one call; new `sheet_merge_cells()`, `sheet_set_widths()`,
+  `sheet_get_widths()` and `sheet_set_heights()`; `sheet_write_data()` takes
+  `fp_c`, the format of the cell, for a `fpar()` or a `block_list()`.
+- New `xlsx_sheet_ref()`, `xlsx_range_ref()`, `xlsx_col_letters()` and
+  `xlsx_check_sheet_name()`, to build the references of a formula.
+- What a format cannot write is left out with a warning of class
+  `officer_left_out`, which `options(officer.left_out_warnings = FALSE)`
+  silences: see `?officer`. Transparency in 'Word', RTF and 'Excel', and the
+  background of a text in a cell of 'Excel', are said this way.
+- `fp_text()` and `fp_text_lite()` gain `hidden`, `fpar()` gains `fp_mark`
+  (the properties of the paragraph mark) and `fp_par()` gains
+  `page_break_before`.
+- `docx_dim()` also returns the size of the body of the page.
 
-- **`docx_summary()`: `col_span` is an integer**, as `row_span` already was. It
-  was text, so `col_span > 1` compared strings. The values themselves are
-  unchanged.
+## Changes
 
-- **`docx_summary()` returns its rows in the order of the document** with
-  `detailed = FALSE`, the default. Paragraphs and table cells were summarised
-  apart and bound paragraphs first, so a paragraph after a table came before
-  that table's cells. `detailed = TRUE` was not affected. Only the order
-  changes.
+- RTF: a text shading of any colour is written as given; colours other than
+  the 16 highlight colours of 'Word' were refused or rounded.
+- RTF: `fp_par(shading.color = )` is written, `padding.top` and
+  `padding.bottom` are no longer swapped, and the properties of a run no
+  longer apply to the runs after it.
+- RTF: cells that are not merged are no longer marked as merged; rows are
+  slightly lower, and page breaks can move.
+- RTF: JPEG images are written as they are, no longer converted to PNG.
+- 'Word': bookmarks are numbered, so that the same document gives the same
+  file.
 
-## Your documents will look slightly different
+## Fixes
 
-Nothing to do here, but a rendering you have already checked may move.
+- RTF: text holding `\`, `{` or `}` is no longer lost.
+- RTF: a decimal, right or centred tab stop applies to its own paragraph; a
+  digit after a line or page break, and the first character or space after a
+  shaded run, are kept.
+- RTF: a reference to a bookmark whose name holds `:` or `-` works, and
+  `run_autonum(start_at = , tnd = )` gives the right number.
+- RTF: a first-page header no longer removes the default header of the next
+  pages, a section added first no longer leaves a blank page, and the text
+  direction of a cell is applied.
+- 'Word': links and images whose relationship id is not `rIdN` are kept, and
+  an image found by its path is found whatever comes before `r:embed`.
+- `docx_summary()` no longer changes the document it summarises.
+- `body_remove()` works after a block inserted anywhere but at the end.
+- `update()` on a `fp_border()` keeps a decimal `width`.
+- Images in BMP are measured, and a paragraph made with `fp_par_lite()` is
+  written in HTML.
+- 'PowerPoint': the East Asian font of a text is applied.
+- `pptx_summary()` reads the merged cells of a table and returns an empty
+  data.frame for an empty presentation; `layout_properties()` says when a
+  layout or a master does not exist; `shape_properties_tags()` works without
+  arguments; `slide_visible()` refuses a slide given to both `hide` and
+  `show`.
+- Workbooks: a sheet is found by its tab, so that writing goes to the sheet
+  named even after tabs were moved; `add_sheet()` keeps hidden sheets hidden,
+  and `sheet_select()` and `sheet_remove()` keep a valid active sheet.
+- Workbooks: a line break shows and the alignment of a paragraph is kept
+  without `fp_c`; a border given to a merged range covers the whole range.
+- Workbooks: control characters are left out and texts too long for a cell
+  are cut, with a warning; what 'Excel' had to repair (drawings, column
+  ranges, the order of cells, images without an extension) is written as the
+  format wants.
+- Workbooks: spaces around a text, the row attributes of a sheet read from a
+  file, and a `ftext()` without properties are kept; the same workbook gives
+  the same file.
 
-- `fp_par(shading.color = )` is now written to RTF. It was accepted and silently
-  dropped before, so a paragraph you meant to shade was not, and now is.
-- RTF: the space before a paragraph is `padding.top` and the space after is
-  `padding.bottom`, as in 'Word'. The two were swapped.
-- RTF: a table cell that is not merged is no longer marked as the start of a
-  vertical merge. 'Word' drew the rows of such tables slightly too tall; they
-  now match the docx rendering, and **page breaks after them can move**.
-- RTF: the text properties of a run no longer apply to the runs after it. A run
-  with `bold = FALSE` after a bold one was still bold. This affected `rtf_add()`
-  with `fpar()`, `run_word_field()` and the captions of 'flextable' tables; the
-  cells of those tables were not affected.
-- RTF: JPEG images are written as they are instead of being converted to PNG.
-  The file is smaller -- a third of the size for a photograph -- and the image
-  is not re-encoded. Other formats are still converted.
-- The bookmarks of a 'Word' document are numbered when it is written, where
-  their id was a UUID. The same document now gives the same file twice.
-  Bookmarks written by 'Word' or by a template keep their id.
+## Performance
 
-## Features
+- `body_add_*()` no longer slows down as the document grows (#738), and
+  `docx_summary()` and `print()` are faster and take less memory.
+- Writing into a sheet no longer costs the whole sheet at each call: 2000 cells
+  written one by one take 0.4 s instead of 26 s.
 
-- `fp_text()`, `fp_text_lite()` and `update.fp_text()` gain `hidden`: hidden
-  text keeps its other properties but is neither displayed nor printed by
-  'Word' (`w:vanish`), `\v` in RTF, `display:none` in HTML. 'PowerPoint' has
-  no hidden text, the property is ignored there. Nothing is written when the
-  text is not hidden, so that existing documents do not change.
-- `fpar()` gains `fp_mark`, the text properties of the paragraph mark (the
-  end of the paragraph) in 'Word' and RTF documents. The paragraph mark gives
-  its height to an empty paragraph and to the last line of a paragraph:
-  `fpar(fp_mark = fp_text_lite(font.size = 1, hidden = TRUE))` is an empty
-  paragraph that takes no room. `NULL` (default) changes nothing.
-- `fp_par()`, `fp_par_lite()` and `update.fp_par()` gain
-  `page_break_before`: the paragraph starts a new page ('Word' option "Page
-  break before", `\pagebb` in RTF, `break-before:page` in HTML). Unlike a
-  page break added with `run_pagebreak()`, it takes no room, so that a
-  paragraph after a table filling its page does not leave a blank page.
-- `docx_dim()` also returns `body`, the width and height of the body of the
-  page (the page without its margins and gutter), the room that a table split
-  into pages can take. It also measures a section made with `prop_section()`
-  and the default section of an RTF document made with `rtf_doc()`.
+## Messages
 
-## Fixes: RTF documents
-
-Most of these lost text or alignment without a word.
-
-- Text holding a `\`, a `{` or a `}` is no longer lost. These three characters
-  are the syntax of RTF and were written as they were: a `{` made the file
-  unreadable, a `}` dropped everything after it and a `\` ate the next word, all
-  silently. A path, a laboratory code or a formula coming from your data could
-  disappear from a report. This affected `rtf_add()` and the cells of
-  'flextable' tables alike.
-- A decimal, right or centered tab stop now applies to its own paragraph. The
-  first line of a column of numbers aligned on a decimal tab was not aligned
-  with the others.
-- A digit right after `run_linebreak()` or `run_pagebreak()` is no longer lost:
-  "12 rue du Port" after a line break came out as "rue du Port".
-- Text after a highlighted or a transparent shading no longer loses its first
-  character, and a highlighted run no longer eats the next run's leading space,
-  which rendered two words joined.
-- A reference to a bookmark whose name holds a `:` or a `-` is no longer empty.
-  'Word' reads only letters, digits and `_` in the name of a bookmark of an RTF
-  document, so the bookmark was not created and `run_reference()` gave nothing,
-  silently. These are the labels of 'bookdown' (`tab:x`) and of 'Quarto'
-  (`tbl-x`). Such a name is now written with `_` in place of those characters,
-  shortened and followed by a short hash, so that two different names never give
-  the same one. Names 'Word' already reads, and docx documents, are unchanged.
-- `run_autonum(start_at = )` no longer writes "Error! Bookmark not defined.",
-  and `run_autonum(tnd = )` writes the number of the heading instead of its whole
-  text.
-- A section with a header or a footer for its first page no longer loses the
-  default header and footer on the pages after it.
-- A document no longer starts with a blank page when a `block_section` is added
-  before any content, the pattern of `?rtf_add`. Such a section now defines the
-  first section of the document.
-- A picture that is neither PNG nor JPEG needs package 'magick' to be converted;
-  the error now says so when the package is missing.
-
-## Fixes: 'Word' documents
-
-- A document read and written again no longer loses links and images whose
-  relationship id is not of the form `rIdN`, such as "Ra88d5b3b687d4616", which
-  'Word' and 'PowerPoint' write in some cases and which the format allows. The
-  link was sent to the id itself, and the image was deleted as unused, silently.
-  The warning "relationship file contains invalid id(s)" is gone with the bug.
-- An image whose `<a:blip>` holds a file path is now found whatever comes before
-  `r:embed`, such as a namespace declaration. Raw XML written by another tool --
-  a Python library, copied as it is by 'pandoc' in a 'Quarto' document -- was
-  left with an unresolved image that `flextable::repair_docx()` could not repair.
-- `docx_summary()` summarises the document as it is written, and no longer
-  damages it. With `remove_fields = TRUE` it removed the fields from the document
-  itself, so a document written afterwards had lost its page numbers; and it left
-  index attributes in the document. For a document built in the session, links
-  and images are now reported -- they get their relationships only when the
-  document is written.
-- `body_remove()` no longer fails with "x$nodes_names[x$which] == what is not
-  TRUE" after a block was inserted anywhere but at the end of the document.
-- `update()` on a `fp_border()` keeps the decimals of `width`: it truncated them,
-  so `update(border, width = 0.75)` gave a border of width 0, which is not drawn.
-  The thin line between the header rows of a 'flextable' made with
-  `theme_booktabs()` was lost this way; it is drawn again.
-- `external_img(guess_size = TRUE)` and the other users of the size of an image
-  no longer fail on BMP files such as those of `grDevices::bmp()`.
-- HTML: a paragraph made with `fp_par_lite()` no longer fails with "missing value
-  where TRUE/FALSE needed".
-
-## Fixes: 'PowerPoint' presentations
-
-- `pptx_summary()` reads the merged cells of a table written by 'flextable'.
-  `hMerge` and `vMerge` are XML booleans, which 'flextable' writes `"true"`;
-  they were read as integers, so that a cell covered by a merge was taken for a
-  cell of its own, with a warning "NAs introduced by coercion" for each: its
-  `col_span` and `row_span` were 1, the vertical merge above it was cut into
-  rows of one, and its text was not set to `NA`. `"false"` and `"0"`, which
-  say a cell is not merged, were taken for a merge.
-- `pptx_summary()` returns a zero-row data.frame instead of `NULL` when the
-  presentation holds no content, so its type no longer depends on what it finds.
-  As a consequence `as.matrix()` on a presentation without tables says "No tables
-  to extract" rather than dying with "argument is of length zero".
-- `layout_properties()` names what the presentation holds when given a layout or
-  master name it does not have, where it yielded zero rows -- which read as "this
-  layout has no placeholder" rather than as a misspelling. A layout that genuinely
-  carries no placeholder still answers with zero rows.
-- `shape_properties_tags()` can be called with no argument at all. Its default
-  was `linecmpd = "solid"`, which is not one of its values, and would have
-  written something DrawingML does not allow.
-- `slide_visible()` refuses an index given to both `hide` and `show`. The check
-  accepted one overlapping index and `show` silently won, so
-  `slide_visible(x, hide = 1, show = 1)` left slide 1 visible where `hide = 1`
-  alone hides it.
-
-## Fixes: performance
-
-- `body_add_*()` no longer slows down as the document grows (#738). 2000
-  paragraphs added one by one take 0.3 s instead of 3.5 s, and the cost per block
-  no longer grows with the size of the document.
-- `docx_summary()` on a document built in the session takes 1 s instead of 63 s
-  for 3000 paragraphs added with `body_add_par()`.
-- Writing a 'Word' document with `print()` takes less memory and time: on a 20 MB
-  report, 149 MB instead of 245 MB beyond the document already read, and 1.0 s
-  instead of 1.5 s.
-- `print()` reads the body and the other parts of a 'Word' document once instead
-  of twice before writing them: the namespace cleanup is done at the first
-  read, and the nodes added afterwards (a final section, the header and footer
-  references of `copy_header_refs` and `copy_footer_refs`) are created by name
-  so that they need no cleanup. On a document of 2.6 MB of XML, 41 MB instead
-  of 73 MB beyond the document already read.
-
-The files written are unchanged in all four, except for one detail: the header
-and footer references added by `copy_header_refs` and `copy_footer_refs` are
-now empty elements, where they held a line break.
-
-## Fixes: error messages
-
-The aim of this pass is that a message says what was expected and what was given,
-and names something that answers.
-
-- Arguments of the wrong class, type or length are refused with a message that
-  says the argument, what was expected and what was given, in place of the source
-  code of the check: `body_add_blocks(x, 3)` says "Incorrect input for `blocks` /
-  Expected <block_list> but got <numeric>" where it said
-  "inherits(blocks, \"block_list\") is not TRUE". 48 checks are concerned, across
-  `body_add_*()`, `body_replace_*()`, `sheet_*()`, `block_table()`,
-  `unordered_list()`, `image_dims()`, `run_autonum()`, `rtf_styles_info()`,
-  `rtf_set_paragraph_style()`, `as.matrix()` on a presentation and the `format()`
-  methods of `fp_text()`, `fp_par()` and `fp_cell()`.
-- An error raised by an argument check names the function that was called: "Error
-  in body_add_blocks(x, 3) :" instead of "Error :". This also applies to the
-  checks that were already in place, such as those of `remove_slide()` and
-  `ph_with()`.
-- Eleven messages were written at two or more places, and each duplicate was a
-  check that was missing somewhere. They now share one message, which says what
-  the duplicate had no room for: a missing bookmark lists the bookmarks the
-  document holds and names `docx_bookmarks()`; an empty presentation names
-  `add_slide()`; a document with no text names `body_add_par()`; a refused colour
-  shows the value and how to write one; a refused `style_id` names the character
-  it refuses, where it said "ascii characters" and a space is one. Three messages
-  covered two causes each and now tell them apart: `additional_ns` distinguishes
-  the wrong type from missing names, a cell reference distinguishes a shape it
-  cannot read from a row number below 1, and `pack_folder()` says which zip entry
-  and which signature.
-- Errors of `ph_location_type()`, `ph_location_id()` and `as_ph_location()` name
-  a function that answers: `layout_properties()` for the types, the ids and the
-  columns expected, `plot_layout_properties()` and `layout_summary()` for a layout
-  without placeholders.
-- Several functions that take one path checked its value without checking its
-  shape, so a vector reached an `if` and R answered "the condition has length
-  > 1" or "argument is of length zero" -- neither of which says what was
-  expected. `body_add_img()`, `body_add_docx()`, `unpack_folder()`,
-  `read_docx()`, `read_pptx()` and `layout_default()` now say it.
-  `external_img()` keeps accepting several files, as it always did, but placing
-  one of those now says that one file is placed at a time.
-- The same holds for the `sheet` argument of `sheet_select()`, `sheet_remove()`,
-  `sheet_write_data()` and `sheet_add_drawing()`: `sheet = character(0)` or two
-  sheet names said "argument is of length zero" or "the condition has length
-  > 1", and now say that a single string is expected. A sheet that does not
-  exist is reported in the name of the function called.
-- `ph_with()` given an object of 'flextable', 'mschart' or 'rvg' while that
-  package is not loaded -- a table read back with `readRDS()`, say -- names the
-  package to load, where R said "no applicable method for 'ph_with' applied to
-  an object of class "flextable"". `body_add()` given one of them names the
-  function that adds it, `flextable::body_add_flextable()`,
-  `mschart::body_add_chart()` or `rvg::body_add_vg()`: none of the three
-  packages adds a `body_add()` method. Any other object is refused by name.
-- `layout_properties()` says what it expects when given something that is not an
-  `rpptx`, where it failed on an internal field with "$ operator is invalid for
-  atomic vectors".
-- A missing optional package is reported once instead of three times, and offers
-  to install it in an interactive session. The 13 checks of 'rsvg', 'ggplot2',
-  'magick', 'equatags', 'rmarkdown', 'knitr', 'dplyr' and 'tidyr' go through
-  `rlang::check_installed()`, which also compares the version where one is needed.
-  `docx_embed_font()` keeps its own message, which names a way out other than
-  installing 'gdtools': giving the font files through `regular`, `bold` and the
-  others.
-- `get_reference_value()` refuses a LaTeX output where it detects it, and says
-  that a LaTeX or PDF output takes its styling from a template. It detected one
-  and refused it four lines below, with a message about formats. A format that is
-  neither LaTeX nor a reference-doc format, such as `"odt"`, no longer gets told
-  about LaTeX templates.
-- `print()` on a presentation that is open in 'PowerPoint', or whose target does
-  not end in `.pptx`, says so the way `print()` on a document already did.
-- `image_to_base64()` names what is wrong with its input instead of raising an
-  error of `cli`, and no longer fails on a file whose name holds a brace.
-- A Base64 element that cannot be decoded is no longer pasted whole into the
-  message: a 400x400 png gave a message of 6416 characters.
-- `from_base64("")` gives `""` as `as_base64("")` does, where it raised, breaking
-  the round trip the documentation promises.
-- `as.matrix()` on a presentation writes the slide and shape ids instead of
-  "No data in slide_id=%s, id=%s199".
-- `ph_remove()` and its family no longer write "label 'Title 1'and with id 5".
-- `check_unit()` no longer prints a stray quote after the value, lists the units
-  it accepts, and checks every value when several are allowed.
-- Two messages were only half printed: the bullets of `resolve_location()` and
-  `slide_visible()` are shown.
+- A wrong argument says what was expected and what was given, and names the
+  function called.
+- Messages name a function that answers: `docx_bookmarks()` for a missing
+  bookmark, `layout_properties()` for a placeholder, the package to load for
+  a 'flextable', 'mschart' or 'rvg' object.
+- A missing optional package is reported once, with an offer to install it.
+- Messages that were cut, repeated, or printed an internal value are fixed.
 
 ## Documentation
 
-- `?body_add_toc` and `?block_toc` say that 'Word' does not find a custom style
-  that has the name of a built-in style in the language of its interface
-  ("Légende" in a French 'Word'): the table is then empty. Other names, accented
-  or not, work.
-- `?prop_section` says that 'Word' uses `header_even` and `footer_even` only with
-  `docx_set_settings(even_and_odd_headers = TRUE)`, and its example sets it.
-- `?fp_tabs` explains how to align numbers with decimal tabs in the cells of a
-  table, where 'Word' follows a particular rule.
+- `?body_add_toc`, `?prop_section` and `?fp_tabs` say what 'Word' requires: a
+  style name not shared with a built-in one, `even_and_odd_headers`, and the
+  rule of decimal tabs in a cell. `?fp_tabs` and `?sheet_write_data` say what
+  a tab does in a slide and in a workbook.
 
 # officer 0.7.9
 

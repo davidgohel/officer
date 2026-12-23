@@ -65,6 +65,19 @@
 #' text, [fp_text()] and [fp_par()] for their properties, [block_list()] for a
 #' sequence of blocks.
 #'
+#' @section What a format cannot write:
+#'
+#' A format has no place for some content: a cell of 'Excel' holds no
+#' infinity, no field and no image. Such content is left out, the rest is
+#' written, and a warning says what was left out. The transparency of a
+#' colour (`"#00000080"`) is kept on a slide; 'Word', RTF and 'Excel' have no
+#' place for it, so the colour is written opaque, and a warning says so. These warnings, and only
+#' these, have the class `officer_left_out`; 'flextable' gives the same class
+#' to its own. Silence them for the session with
+#' `options(officer.left_out_warnings = FALSE)`, or around one call with
+#' `withCallingHandlers(..., officer_left_out = function(w)
+#' invokeRestart("muffleWarning"))`.
+#'
 #' @section Copy an officer object:
 #'
 #' 'officer' objects of class `rdocx` or `rpptx` use R6 classes with reference

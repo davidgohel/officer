@@ -52,8 +52,9 @@ along a row.
 A missing value gives an empty cell. A date-time is written as R shows it,
 in the time zone of its column: 'Excel' has no time zone.
 
-A cell of 'Excel' holds text only. In a paragraph, a line break and a tab
-are written as the characters a cell shows, a link and a bookmark keep
+A cell of 'Excel' holds text only. In a paragraph, a line break is written
+as the character a cell shows, and a tab as a character the cell keeps and
+does not show, 'Excel' having no tab stops; a link and a bookmark keep
 their text, and an image, an equation, a field or a footnote are left out,
 with a warning; put an image or an equation in a drawing with
 \code{\link[=sheet_add_drawing]{sheet_add_drawing()}}. An infinite value is left out the same way.
