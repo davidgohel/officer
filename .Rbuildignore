@@ -15,3 +15,5 @@
 ^tests/testthat/_snaps$
 ^LICENSE\.md$
 ^\.positai$
+^tests/testthat/_problems$
+^tests/testthat/testthat-problems\.rds$
