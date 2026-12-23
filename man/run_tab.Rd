@@ -2,18 +2,18 @@
 % Please edit documentation in R/ooxml_run_objects.R
 \name{run_tab}
 \alias{run_tab}
-\title{Tab for 'Word'}
+\title{Tab}
 \usage{
 run_tab()
 }
 \description{
 Object representing a tab
-in a Word document. The result must be used
-within a call to \link{fpar}. It will only have
-effects in Word output.
+in a Word document or a PowerPoint slide. The result must be used
+within a call to \link{fpar}.
 
 Tabulation marks settings can be defined with \code{\link[=fp_tabs]{fp_tabs()}} in
-paragraph settings defined with \code{\link[=fp_par]{fp_par()}}.
+paragraph settings defined with \code{\link[=fp_par]{fp_par()}}; without them, the
+tab moves the text to the next default tab stop.
 }
 \section{usage}{
 

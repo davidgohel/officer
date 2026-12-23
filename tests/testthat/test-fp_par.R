@@ -317,3 +317,30 @@ test_that("css of a paragraph only writes the properties that are set", {
     expect_match(css, prop, fixed = TRUE)
   }
 })
+
+test_that("ppr_pml writes the tab stops of a paragraph", {
+  tabs <- fp_tabs(fp_tab(1, "left"), fp_tab(2.5, "decimal"), fp_tab(4, "right"), fp_tab(5, "center"))
+  x <- ppr_pml(fp_par(tabs = tabs))
+  expect_match(
+    x,
+    paste0(
+      "<a:buNone/><a:tabLst><a:tab pos=\"914400\" algn=\"l\"/>",
+      "<a:tab pos=\"2286000\" algn=\"dec\"/><a:tab pos=\"3657600\" algn=\"r\"/>",
+      "<a:tab pos=\"4572000\" algn=\"ctr\"/></a:tabLst></a:pPr>"
+    ),
+    fixed = TRUE
+  )
+  expect_no_match(ppr_pml(fp_par()), "tabLst", fixed = TRUE)
+})
+
+test_that("a tab and a line break are written on a slide", {
+  p <- fpar("a", run_tab(), "b", run_linebreak(), "c")
+  x <- to_pml(p)
+  expect_match(x, "<a:r><a:t>\t</a:t></a:r>", fixed = TRUE)
+  expect_match(x, "<a:br/>", fixed = TRUE)
+
+  doc <- add_slide(read_pptx(), "Title and Content")
+  doc <- ph_with(doc, p, location = ph_location_type("body"))
+  xml <- doc$slide$get_slide(id = 1)$get()
+  expect_length(xml_find_all(xml, "//a:br"), 1)
+})

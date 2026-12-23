@@ -650,9 +650,9 @@ to_wml.run_columnbreak <- function(x, add_ns = FALSE, ...) {
 }
 
 #' @export
-#' @title Page break for 'Word'
+#' @title Line break
 #' @description Object representing a line break
-#' for a Word document. The result must be used
+#' for a Word document or a PowerPoint slide. The result must be used
 #' within a call to [fpar].
 #' @inheritSection ftext usage
 #' @examples
@@ -677,14 +677,19 @@ to_wml.run_linebreak <- function(x, add_ns = FALSE, ...) {
 }
 
 #' @export
-#' @title Tab for 'Word'
+to_pml.run_linebreak <- function(x, add_ns = FALSE, ...) {
+  "<a:br/>"
+}
+
+#' @export
+#' @title Tab
 #' @description Object representing a tab
-#' in a Word document. The result must be used
-#' within a call to [fpar]. It will only have
-#' effects in Word output.
+#' in a Word document or a PowerPoint slide. The result must be used
+#' within a call to [fpar].
 #'
 #' Tabulation marks settings can be defined with [fp_tabs()] in
-#' paragraph settings defined with [fp_par()].
+#' paragraph settings defined with [fp_par()]; without them, the
+#' tab moves the text to the next default tab stop.
 #' @inheritSection ftext usage
 #' @examples
 #' z <- fp_tabs(
@@ -721,6 +726,11 @@ run_tab <- function() {
 to_wml.run_tab <- function(x, add_ns = FALSE, ...) {
   out <- "<w:r><w:tab/></w:r>"
   out
+}
+
+#' @export
+to_pml.run_tab <- function(x, add_ns = FALSE, ...) {
+  "<a:r><a:t>\t</a:t></a:r>"
 }
 
 # sections ----

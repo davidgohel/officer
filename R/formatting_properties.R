@@ -781,11 +781,11 @@ as.character.fp_tab <- function(x, ...) {
 #' @export
 #' @title Tabs properties object
 #'
-#' @description create a set of tabulation mark properties object for Word or RTF.
-#' Results can be used as arguments `tabs` of [fp_par()] and will only have
-#' effects in Word or RTF outputs. A slide uses its default tab stops, and a
-#' workbook has none: in a cell of 'Excel', a tab is kept as a character and
-#' is not shown.
+#' @description create a set of tabulation mark properties object for Word,
+#' RTF or PowerPoint. Results can be used as arguments `tabs` of [fp_par()]
+#' and will only have effects in Word, RTF or PowerPoint outputs. A workbook
+#' has none: in a cell of 'Excel', a tab is kept as a character and is not
+#' shown.
 #'
 #' Once a set of tabulation marks settings is defined, tabulation marks can
 #' be added with [run_tab()] inside a call to [fpar()] or
@@ -802,7 +802,11 @@ as.character.fp_tab <- function(x, ...) {
 #' - if the cell has several tabs, add one tabulation mark per tab, as in a
 #' paragraph: `"\t12.5\t(3.25)"` for two decimal tabs.
 #'
-#' In both cases the paragraph must be left aligned. This matters for a
+#' 'PowerPoint' always needs the tabulation mark, in a table cell as in a
+#' paragraph: a number without one is not aligned. With a single decimal tab,
+#' the same content cannot be right in both 'Word' and 'PowerPoint'.
+#'
+#' In all cases the paragraph must be left aligned. This matters for a
 #' 'flextable', where numeric columns are right aligned by default.
 #'
 #' In a paragraph of the body, a tabulation mark is always needed.

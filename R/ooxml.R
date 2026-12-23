@@ -396,8 +396,25 @@ ppr_pml <- function(x) {
     top_padding,
     bottom_padding,
     "<a:buNone/>",
+    tablst_pml(x$tabs),
     "</a:pPr>"
   )
+}
+
+tablst_pml <- function(tabs) {
+  if (is.null(tabs) || isFALSE(tabs) || length(tabs) < 1) {
+    return("")
+  }
+  algn <- c(left = "l", center = "ctr", right = "r", decimal = "dec")
+  tabs <- utils::head(unclass(tabs), 32)
+  stops <- vapply(
+    tabs,
+    function(tab) {
+      sprintf("<a:tab pos=\"%.0f\" algn=\"%s\"/>", tab$pos * 914400, algn[[tab$style]])
+    },
+    character(1)
+  )
+  paste0("<a:tabLst>", paste0(stops, collapse = ""), "</a:tabLst>")
 }
 
 ppr_css <- function(x) {
