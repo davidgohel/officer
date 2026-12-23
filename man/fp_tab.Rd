@@ -7,7 +7,10 @@
 fp_tab(pos, style = "decimal")
 }
 \arguments{
-\item{pos}{Specifies the position of the tab stop (in inches).}
+\item{pos}{position of the tab stop, in inches, measured from the left
+edge of the text: the left margin of the page in 'Word', the inside of the
+text box on a slide, the left border of a table cell. The indentation of the
+paragraph does not move it. A decimal tab puts the decimal mark there.}
 
 \item{style}{style of the tab. Possible values are:
 "decimal", "left", "right" or "center".}
