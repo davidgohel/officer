@@ -49,6 +49,10 @@
 
 ## Fixes
 
+- 'PowerPoint': a text without a colour, such as one made with
+  `fp_text_lite()`, keeps its size, bold, italic and other properties, and a
+  text shading is written without a text colour; a transparent text is
+  written invisible with its other properties. All of them were lost.
 - RTF: text holding `\`, `{` or `}` is no longer lost.
 - RTF: a decimal, right or centred tab stop applies to its own paragraph; a
   digit after a line or page break, and the first character or space after a

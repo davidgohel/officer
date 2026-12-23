@@ -576,10 +576,14 @@ ppr_wml <- function(x) {
 # rpr ----
 
 rpr_pml <- function(x) {
-  if (is_transparent(x$color)) {
+  fonts <- c(x$font.family, x$eastasia.family, x$cs.family, x$hansi.family)
+  nothing <- is.na(x$font.size) && is.na(x$italic) && is.na(x$bold) &&
+    is.na(x$underlined) && (is.null(x$strike) || is.na(x$strike)) &&
+    !x$vertical.align %in% c("superscript", "subscript") &&
+    is.na(x$color) && is_transparent(x$shading.color) && all(is.na(fonts))
+  if (nothing) {
     return("")
   }
-
   out <- "<a:rPr cap=\"none\""
 
   if (!is.na(x$font.size)) {
@@ -612,35 +616,31 @@ rpr_pml <- function(x) {
     }
   }
 
-  has_strike <- !is.null(x$strike) && !is.na(x$strike) && x$strike
-  if (has_strike) {
-    out <- paste0(out, " strike=\"sngStrike\"")
-  } else {
-    out <- paste0(out, " strike=\"noStrike\"")
+  if (!is.null(x$strike) && !is.na(x$strike)) {
+    out <- paste0(out, if (x$strike) " strike=\"sngStrike\"" else " strike=\"noStrike\"")
   }
 
-  if (x$vertical.align == "superscript") {
+  if (x$vertical.align %in% "superscript") {
     out <- paste0(out, " baseline=\"40000\"")
-  } else if (x$vertical.align == "subscript") {
+  } else if (x$vertical.align %in% "subscript") {
     out <- paste0(out, " baseline=\"-40000\"")
   }
   out <- paste0(out, ">")
 
   if (!is.na(x$color)) {
     out <- paste0(out, solid_fill(x$color))
-
-    if (!is_transparent(x$shading.color)) {
-      shad <- sprintf(
-        paste0(
-          "<a:highlight><a:srgbClr val=\"%s\">",
-          "<a:alpha val=\"%.0f\"/>",
-          "</a:srgbClr></a:highlight>"
-        ),
-        hex_color(x$shading.color),
-        colalpha(x$shading.color) * 100000
-      )
-      out <- paste0(out, shad)
-    }
+  }
+  if (!is_transparent(x$shading.color)) {
+    shad <- sprintf(
+      paste0(
+        "<a:highlight><a:srgbClr val=\"%s\">",
+        "<a:alpha val=\"%.0f\"/>",
+        "</a:srgbClr></a:highlight>"
+      ),
+      hex_color(x$shading.color),
+      colalpha(x$shading.color) * 100000
+    )
+    out <- paste0(out, shad)
   }
 
   out <- paste0(
