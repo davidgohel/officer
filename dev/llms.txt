@@ -609,6 +609,8 @@ floating element.
   : Remove a sheet
 - [`sheet_write_data()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_data.md)
   : Write data to a sheet
+- [`sheet_write_cells()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_cells.md)
+  : Write paragraphs into cells of a sheet
 - [`sheet_merge_cells()`](https://davidgohel.github.io/officer/dev/reference/sheet_merge_cells.md)
   : Merge cells of a sheet
 - [`sheet_set_widths()`](https://davidgohel.github.io/officer/dev/reference/sheet_set_widths.md)

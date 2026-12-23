@@ -3,7 +3,9 @@
 create a set of tabulation mark properties object for Word or RTF.
 Results can be used as arguments `tabs` of
 [`fp_par()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md)
-and will only have effects in Word or RTF outputs.
+and will only have effects in Word or RTF outputs. A slide uses its
+default tab stops, and a workbook has none: in a cell of 'Excel', a tab
+is kept as a character and is not shown.
 
 Once a set of tabulation marks settings is defined, tabulation marks can
 be added with

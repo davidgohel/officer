@@ -37,7 +37,7 @@ reporting as run_autonum() and block_caption()."><meta property="og:image" conte
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.074</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.082</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -135,6 +135,21 @@ other, at the end of the document, and an existing RTF file cannot be read.</p>
 <p>These objects work with several formats: <code><a href="fpar.html">fpar()</a></code> and <code><a href="ftext.html">ftext()</a></code> for formatted
 text, <code><a href="fp_text.html">fp_text()</a></code> and <code><a href="fp_par.html">fp_par()</a></code> for their properties, <code><a href="block_list.html">block_list()</a></code> for a
 sequence of blocks.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-a-format-cannot-write">What a format cannot write<a class="anchor" aria-label="anchor" href="#what-a-format-cannot-write"></a></h2>
+
+
+
+<p>A format has no place for some content: a cell of 'Excel' holds no
+infinity, no field and no image. Such content is left out, the rest is
+written, and a warning says what was left out. The transparency of a
+colour (<code>"#00000080"</code>) is kept on a slide; 'Word', RTF and 'Excel' have no
+place for it, so the colour is written opaque, and a warning says so. These warnings, and only
+these, have the class <code>officer_left_out</code>; 'flextable' gives the same class
+to its own. Silence them for the session with
+<code>options(officer.left_out_warnings = FALSE)</code>, or around one call with
+<code>withCallingHandlers(..., officer_left_out = function(w) invokeRestart("muffleWarning"))</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="copy-an-officer-object">Copy an officer object<a class="anchor" aria-label="anchor" href="#copy-an-officer-object"></a></h2>

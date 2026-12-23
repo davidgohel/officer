@@ -25,10 +25,12 @@ What can be written:
 A missing value gives an empty cell. A date-time is written as R shows
 it, in the time zone of its column: 'Excel' has no time zone.
 
-A cell of 'Excel' holds text only. In a paragraph, a line break and a
-tab are written as the characters a cell shows, a link and a bookmark
-keep their text, and an image, an equation, a field or a footnote are
-left out, with a warning; put an image or an equation in a drawing with
+A cell of 'Excel' holds text only. In a paragraph, a line break is
+written as the character a cell shows, and a tab as a character the cell
+keeps and does not show, 'Excel' having no tab stops; a link and a
+bookmark keep their text, and an image, an equation, a field or a
+footnote are left out, with a warning; put an image or an equation in a
+drawing with
 [`sheet_add_drawing()`](https://davidgohel.github.io/officer/dev/reference/sheet_add_drawing.md).
 An infinite value is left out the same way.
 
