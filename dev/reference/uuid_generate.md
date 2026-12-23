@@ -24,9 +24,9 @@ uuid_generate(n = 1, ...)
 
 ``` r
 uuid_generate(n = 5)
-#> [1] "7f28a986-1adb-4003-b095-c730af0a93ee"
-#> [2] "7785a498-ace1-4b00-96d7-af8055cc0cc2"
-#> [3] "76daa5ef-ea0e-46ed-906c-ca2de1bd9c6f"
-#> [4] "fd6b5f13-7363-4ee2-9916-f01c330521a0"
-#> [5] "a95130c6-fa40-4209-82e2-0ee6c3d6d2ef"
+#> [1] "944c75bd-7cd6-4bc9-af5a-9f825eebd2ec"
+#> [2] "5864e3ba-b6fb-4a30-b6a8-d6bc3aed94db"
+#> [3] "58af8da4-3345-403d-a0ea-daf268b58b0e"
+#> [4] "c99b61cb-d4e4-413d-b356-511463a41ac7"
+#> [5] "137019e9-5f84-468c-b649-b0e07b8b72ad"
 ```
