@@ -372,3 +372,12 @@ test_that("Word runs without any lost request say nothing on a slide", {
   x <- add_slide(read_pptx(), layout = "Blank", master = "Office Theme")
   expect_no_warning(ph_with(x, p, location = ph_location(left = 1, top = 1, width = 6, height = 2)))
 })
+
+test_that("a high ANSI font is said left out of a slide", {
+  x <- add_slide(read_pptx(), layout = "Blank", master = "Office Theme")
+  loc <- ph_location(left = 1, top = 1, width = 6, height = 2)
+  p <- fpar(ftext("été", fp_text_lite(font.family = "Arial", hansi.family = "Courier New")))
+  expect_warning(ph_with(x, p, location = loc), "high ANSI font", class = "officer_left_out_style")
+  same <- fpar(ftext("été", fp_text(font.family = "Arial", hansi.family = "Arial")))
+  expect_no_warning(ph_with(x, same, location = loc))
+})

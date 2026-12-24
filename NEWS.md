@@ -57,6 +57,8 @@
 
 ## Fixes
 
+- PowerPoint: `hansi.family` is no longer written as the symbol font of a
+  slide, where it changed nothing; it is left out with a warning.
 - PowerPoint: `padding.left` of `fp_par()` now indents the first line too, and
   a tab reaches its tab stop; on some layouts the slide's hanging indent was
   applied instead.

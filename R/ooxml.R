@@ -668,10 +668,7 @@ rpr_pml <- function(x) {
     if (!is.na(x$eastasia.family)) {
       sprintf("<a:ea typeface=\"%s\"/>", x$eastasia.family)
     },
-    if (!is.na(x$cs.family)) sprintf("<a:cs typeface=\"%s\"/>", x$cs.family),
-    if (!is.na(x$hansi.family)) {
-      sprintf("<a:sym typeface=\"%s\"/>", x$hansi.family)
-    }
+    if (!is.na(x$cs.family)) sprintf("<a:cs typeface=\"%s\"/>", x$cs.family)
   )
 
   out <- paste0(out, "</a:rPr>")

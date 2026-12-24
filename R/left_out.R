@@ -122,3 +122,20 @@ warn_word_runs_left_out <- function(where, value) {
   )
 }
 
+warn_hansi_left_out <- function(where, value) {
+  pars <- if (inherits(value, "fpar")) list(value) else value
+  chunks <- unlist(lapply(pars, function(p) if (inherits(p, "fpar")) p$chunks), recursive = FALSE)
+  asked <- vapply(chunks, function(chunk) {
+    pr <- if (is.list(chunk)) chunk$pr
+    !is.null(pr) && !is.na(pr$hansi.family) &&
+      !identical(pr$hansi.family, pr$font.family)
+  }, logical(1))
+  if (!any(asked)) {
+    return(invisible())
+  }
+  warn_left_out(
+    "Left out of {where}: high ANSI font, which {where} has no place for.",
+    class = "officer_left_out_style"
+  )
+}
+

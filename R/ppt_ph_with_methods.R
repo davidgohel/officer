@@ -244,6 +244,7 @@ ph_with.block_list <- function(
   location <- fortify_location(location, doc = x)
 
   warn_word_runs_left_out("a slide", value)
+  warn_hansi_left_out("a slide", value)
   pars <- vapply(value, to_pml, character(1))
 
   if (length(level_list) > 0) {
