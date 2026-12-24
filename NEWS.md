@@ -53,6 +53,8 @@
 
 ## Fixes
 
+- Word: the sides of cell borders, cell margins and paragraph borders are
+  written in the order of the schema.
 - PowerPoint: `padding.left` of `fp_par()` now indents the first line too, and
   a tab reaches its tab stop; on some layouts the slide's hanging indent was
   applied instead.

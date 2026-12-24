@@ -32,3 +32,13 @@ test_that("a lite cell writes only what it is given", {
   expect_no_match(format(x, type = "html"), "vertical-align|margin|border")
   expect_no_match(format(x, type = "rtf"), "NA|clvertal")
 })
+
+test_that("cell and paragraph sides are written in the order of the schema", {
+  b <- fp_border(width = 1)
+  wml <- format(fp_cell(border = b, margin = 2), type = "wml")
+  sides <- regmatches(wml, gregexpr("<w:(top|left|bottom|right) ", wml))[[1]]
+  expect_equal(gsub("<w:| ", "", sides), rep(c("top", "left", "bottom", "right"), 2))
+  ppr <- format(fp_par(border = b), type = "wml")
+  sides <- regmatches(ppr, gregexpr("<w:(top|left|bottom|right) w:val", ppr))[[1]]
+  expect_equal(gsub("<w:| w:val", "", sides), c("top", "left", "bottom", "right"))
+})

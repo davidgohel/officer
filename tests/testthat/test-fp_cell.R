@@ -101,9 +101,8 @@ test_that("wml fp_border", {
 
   node <- wml_cell_node(fp_cell(margin = 2, margin.bottom = 0))
   margins <- xml_children(xml_child(node, "w:tcMar"))
-  margins <- sapply(margins, function(x) xml_attr(x, "w"))
-  margins <- as.integer(margins)
-  expect_equal(margins, c(40, 0, 40, 40))
+  margins <- stats::setNames(as.integer(sapply(margins, function(x) xml_attr(x, "w"))), xml_name(margins))
+  expect_equal(margins, c(top = 40L, left = 40L, bottom = 0L, right = 40L))
 
   node <- wml_cell_node(fp_cell(border = fp_border()))
   border_nodes <- xml_find_all(

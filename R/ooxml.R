@@ -527,9 +527,9 @@ ppr_wml <- function(x) {
   ) {
     borders_ <- paste0(
       "<w:pBdr>",
-      border_wml(x$border.bottom, "bottom"),
       border_wml(x$border.top, "top"),
       border_wml(x$border.left, "left"),
+      border_wml(x$border.bottom, "bottom"),
       border_wml(x$border.right, "right"),
       "</w:pBdr>"
     )
@@ -968,9 +968,9 @@ tcpr_wml <- function(x) {
     "<w:tcPr>",
     rowspan,
     colspan,
-    wrap_if_any("w:tcBorders", paste0(bb, bt, bl, br)),
+    wrap_if_any("w:tcBorders", paste0(bt, bl, bb, br)),
     background.color,
-    wrap_if_any("w:tcMar", paste0(margin.top, margin.bottom, margin.left, margin.right)),
+    wrap_if_any("w:tcMar", paste0(margin.top, margin.left, margin.bottom, margin.right)),
     text.direction,
     vertical.align,
     "</w:tcPr>"
