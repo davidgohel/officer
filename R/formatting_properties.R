@@ -1380,6 +1380,67 @@ fp_cell <- function(
   out
 }
 
+#' @export
+#' @title Cell formatting properties that set only what they are given
+#' @description Create a [fp_cell()] object where nothing is set by default:
+#' what is not given is left as it was. Used in `flextable::style()`, it
+#' changes only the properties given, where [fp_cell()] also resets the others
+#' to its defaults.
+#' @inheritParams fp_cell
+#' @family functions for defining formatting properties
+#' @seealso [fp_text_lite()], [fp_par_lite()]
+#' @examples
+#' fp_cell_lite(background.color = "yellow")
+fp_cell_lite <- function(
+  border = NULL,
+  border.bottom = NULL,
+  border.left = NULL,
+  border.top = NULL,
+  border.right = NULL,
+  vertical.align = NA,
+  margin = NA,
+  margin.bottom = NA,
+  margin.top = NA,
+  margin.left = NA,
+  margin.right = NA,
+  background.color = NA,
+  text.direction = NA
+) {
+  out <- list()
+  given <- list(
+    bottom = border.bottom,
+    top = border.top,
+    left = border.left,
+    right = border.right
+  )
+  for (side in names(given)) {
+    b <- given[[side]] %||% border
+    stop_if_not_class(b, "fp_border", arg = paste0("border.", side), null_ok = TRUE)
+    out[paste0("border.", side)] <- list(b)
+  }
+  out <- check_set_choice(out, vertical.align, choices = vertical.align.styles)
+  out <- check_set_choice(out, text.direction, choices = text.directions)
+  out <- check_set_color(out, background.color)
+  margins <- list(
+    margin.bottom = margin.bottom,
+    margin.top = margin.top,
+    margin.left = margin.left,
+    margin.right = margin.right
+  )
+  for (name in names(margins)) {
+    m <- margins[[name]]
+    if (is_na_scalar(m)) m <- margin
+    if (!is_na_scalar(m) && !(is.numeric(m) && length(m) == 1 && m >= 0)) {
+      stop_not_positive_scalar(name, m, "integer")
+    }
+    out[[name]] <- as.integer(m)
+  }
+  out$rowspan <- 1L
+  out$colspan <- 1L
+  class(out) <- "fp_cell"
+  out
+}
+
 
 #' @export
 #' @rdname fp_cell

@@ -876,7 +876,7 @@ border_rtf <- function(x, side) {
 }
 
 tcpr_rtf <- function(x) {
-  if (colalpha(x$background.color) > 0) {
+  if (!is.na(x$background.color) && colalpha(x$background.color) > 0) {
     background.color <- paste0("%ftbgcolor:", x$background.color, "%")
   } else {
     background.color <- ""
@@ -886,16 +886,16 @@ tcpr_rtf <- function(x) {
     "top" = "\\clvertalt",
     "bottom" = "\\clvertalb"
   )
-  vertical.align <- vertalign[x$vertical.align]
+  vertical.align <- if (is.na(x$vertical.align)) "" else vertalign[[x$vertical.align]]
 
   text.direction <- ""
   text.direction[x$text.direction %in% "btlr"] <- "\\cltxbtlr"
   text.direction[x$text.direction %in% "tbrl"] <- "\\cltxtbrl"
 
-  bb <- border_rtf(x$border.bottom, side = "bottom")
-  bt <- border_rtf(x$border.top, side = "top")
-  bl <- border_rtf(x$border.left, side = "left")
-  br <- border_rtf(x$border.right, side = "right")
+  bb <- cell_border(border_rtf, x$border.bottom, side = "bottom")
+  bt <- cell_border(border_rtf, x$border.top, side = "top")
+  bl <- cell_border(border_rtf, x$border.left, side = "left")
+  br <- cell_border(border_rtf, x$border.right, side = "right")
 
   rowspan <- ""
   if (x$rowspan > 1) {

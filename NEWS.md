@@ -19,6 +19,8 @@
 
 ## New features
 
+- `fp_cell_lite()`, as `fp_text_lite()` and `fp_par_lite()`: cell properties
+  that set only what they are given.
 - PowerPoint: `fp_tabs()` tab stops now apply on slides, and `run_tab()` and
   `run_linebreak()` can be used there (they made `ph_with()` fail).
 - Workbooks: `sheet_write_cells()` writes many paragraphs, each into its own

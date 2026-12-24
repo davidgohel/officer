@@ -848,6 +848,14 @@ rpr_css <- function(x) {
 }
 # tcpr ----
 
+cell_border <- function(writer, border, side) {
+  if (is.null(border)) "" else writer(border, side = side)
+}
+
+wrap_if_any <- function(tag, content) {
+  if (nzchar(content)) paste0("<", tag, ">", content, "</", tag, ">") else ""
+}
+
 tcpr_pml <- function(x) {
   text.direction <-
     if (x$text.direction %in% "btlr") {
@@ -859,7 +867,9 @@ tcpr_pml <- function(x) {
     }
 
   vertical.align <-
-    if (x$vertical.align %in% "center") {
+    if (is.na(x$vertical.align)) {
+      ""
+    } else if (x$vertical.align %in% "center") {
       " anchor=\"ctr\""
     } else if (x$vertical.align %in% "top") {
       " anchor=\"t\""
@@ -867,27 +877,27 @@ tcpr_pml <- function(x) {
       " anchor=\"b\""
     }
 
-  margins <- sprintf(
-    " marB=\"%.0f\" marT=\"%.0f\" marR=\"%.0f\" marL=\"%.0f\"",
-    x$margin.bottom * 12700,
-    x$margin.top * 12700,
-    x$margin.right * 12700,
-    x$margin.left * 12700
-  )
+  sides <- c(marB = "margin.bottom", marT = "margin.top", marR = "margin.right", marL = "margin.left")
+  margins <- paste0(unlist(Map(function(attr, name) {
+    if (is.na(x[[name]])) "" else sprintf(" %s=\"%.0f\"", attr, x[[name]] * 12700)
+  }, names(sides), sides)), collapse = "")
 
-  background.color <- paste0(
-    sprintf(
-      "<a:solidFill><a:srgbClr val=\"%s\">",
-      hex_color(x$background.color)
-    ),
-    sprintf("<a:alpha val=\"%.0f\"/>", colalpha(x$background.color) * 100000),
-    "</a:srgbClr></a:solidFill>"
-  )
+  background.color <- ""
+  if (!is.na(x$background.color)) {
+    background.color <- paste0(
+      sprintf(
+        "<a:solidFill><a:srgbClr val=\"%s\">",
+        hex_color(x$background.color)
+      ),
+      sprintf("<a:alpha val=\"%.0f\"/>", colalpha(x$background.color) * 100000),
+      "</a:srgbClr></a:solidFill>"
+    )
+  }
 
-  bb <- border_pml(x$border.bottom, side = "B")
-  bt <- border_pml(x$border.top, side = "T")
-  bl <- border_pml(x$border.left, side = "L")
-  br <- border_pml(x$border.right, side = "R")
+  bb <- cell_border(border_pml, x$border.bottom, side = "B")
+  bt <- cell_border(border_pml, x$border.top, side = "T")
+  bl <- cell_border(border_pml, x$border.left, side = "L")
+  br <- cell_border(border_pml, x$border.right, side = "R")
 
   pml_attrs <- paste0(text.direction, vertical.align, margins)
   paste0(
@@ -904,14 +914,21 @@ tcpr_pml <- function(x) {
 }
 
 tcpr_wml <- function(x) {
-  background.color <- sprintf(
-    "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"%s\"/>",
-    hex_color(x$background.color)
-  )
+  background.color <- ""
+  if (!is.na(x$background.color)) {
+    background.color <- sprintf(
+      "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"%s\"/>",
+      hex_color(x$background.color)
+    )
+  }
   vertical.align <- ifelse(
-    x$vertical.align %in% c("center", "top"),
-    sprintf("<w:vAlign w:val=\"%s\"/>", x$vertical.align),
-    "<w:vAlign w:val=\"bottom\"/>"
+    is.na(x$vertical.align),
+    "",
+    ifelse(
+      x$vertical.align %in% c("center", "top"),
+      sprintf("<w:vAlign w:val=\"%s\"/>", x$vertical.align),
+      "<w:vAlign w:val=\"bottom\"/>"
+    )
   )
   text.direction <- ifelse(
     x$text.direction %in% "btlr",
@@ -923,27 +940,18 @@ tcpr_wml <- function(x) {
     )
   )
 
-  bb <- border_wml(x$border.bottom, side = "bottom")
-  bt <- border_wml(x$border.top, side = "top")
-  bl <- border_wml(x$border.left, side = "left")
-  br <- border_wml(x$border.right, side = "right")
+  bb <- cell_border(border_wml, x$border.bottom, side = "bottom")
+  bt <- cell_border(border_wml, x$border.top, side = "top")
+  bl <- cell_border(border_wml, x$border.left, side = "left")
+  br <- cell_border(border_wml, x$border.right, side = "right")
 
-  margin.bottom <- sprintf(
-    "<w:bottom w:w=\"%.0f\" w:type=\"dxa\"/>",
-    x$margin.bottom * 20
-  )
-  margin.top <- sprintf(
-    "<w:top w:w=\"%.0f\" w:type=\"dxa\"/>",
-    x$margin.top * 20
-  )
-  margin.left <- sprintf(
-    "<w:left w:w=\"%.0f\" w:type=\"dxa\"/>",
-    x$margin.left * 20
-  )
-  margin.right <- sprintf(
-    "<w:right w:w=\"%.0f\" w:type=\"dxa\"/>",
-    x$margin.right * 20
-  )
+  tc_mar <- function(side, value) {
+    if (is.na(value)) "" else sprintf("<w:%s w:w=\"%.0f\" w:type=\"dxa\"/>", side, value * 20)
+  }
+  margin.bottom <- tc_mar("bottom", x$margin.bottom)
+  margin.top <- tc_mar("top", x$margin.top)
+  margin.left <- tc_mar("left", x$margin.left)
+  margin.right <- tc_mar("right", x$margin.right)
 
   rowspan <- ""
   if (x$rowspan > 1) {
@@ -960,19 +968,9 @@ tcpr_wml <- function(x) {
     "<w:tcPr>",
     rowspan,
     colspan,
-    "<w:tcBorders>",
-    bb,
-    bt,
-    bl,
-    br,
-    "</w:tcBorders>",
+    wrap_if_any("w:tcBorders", paste0(bb, bt, bl, br)),
     background.color,
-    "<w:tcMar>",
-    margin.top,
-    margin.bottom,
-    margin.left,
-    margin.right,
-    "</w:tcMar>",
+    wrap_if_any("w:tcMar", paste0(margin.top, margin.bottom, margin.left, margin.right)),
     text.direction,
     vertical.align,
     "</w:tcPr>"
@@ -985,13 +983,16 @@ css_px <- function(x, format = "%.0fpx") {
 
 tcpr_css <- function(x) {
   background.color <- ifelse(
+    is.na(x$background.color),
+    "",
+    ifelse(
     colalpha(x$background.color) > 0,
     sprintf(
       "background-clip: padding-box;background-color:%s;",
       css_color(x$background.color)
     ),
     "background-color:transparent;"
-  )
+  ))
 
   width <- ifelse(
     is.null(x$width) || is.na(x$width),
@@ -1004,6 +1005,9 @@ tcpr_css <- function(x) {
     sprintf("height:%s;", css_px(x$height * 72))
   )
   vertical.align <- ifelse(
+    is.na(x$vertical.align),
+    "",
+    ifelse(
     x$vertical.align %in% "center",
     "vertical-align:middle;",
     ifelse(
@@ -1011,20 +1015,20 @@ tcpr_css <- function(x) {
       "vertical-align:top;",
       "vertical-align:bottom;"
     )
-  )
+  ))
 
-  bb <- border_css(x$border.bottom, side = "bottom")
-  bt <- border_css(x$border.top, side = "top")
-  bl <- border_css(x$border.left, side = "left")
-  br <- border_css(x$border.right, side = "right")
+  bb <- cell_border(border_css, x$border.bottom, side = "bottom")
+  bt <- cell_border(border_css, x$border.top, side = "top")
+  bl <- cell_border(border_css, x$border.left, side = "left")
+  br <- cell_border(border_css, x$border.right, side = "right")
 
-  margin.bottom <- sprintf(
-    "margin-bottom:%s;",
-    sprintf("%.0fpt", x$margin.bottom)
-  )
-  margin.top <- sprintf("margin-top:%s;", sprintf("%.0fpt", x$margin.top))
-  margin.left <- sprintf("margin-left:%s;", sprintf("%.0fpt", x$margin.left))
-  margin.right <- sprintf("margin-right:%s;", sprintf("%.0fpt", x$margin.right))
+  css_margin <- function(side, value) {
+    if (is.na(value)) "" else sprintf("margin-%s:%.0fpt;", side, value)
+  }
+  margin.bottom <- css_margin("bottom", x$margin.bottom)
+  margin.top <- css_margin("top", x$margin.top)
+  margin.left <- css_margin("left", x$margin.left)
+  margin.right <- css_margin("right", x$margin.right)
 
   paste0(
     width,

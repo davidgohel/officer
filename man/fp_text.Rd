@@ -138,6 +138,7 @@ print(fp_text(color = "red", font.size = 12))
 Other functions for defining formatting properties:
 \code{\link[=fp_border]{fp_border()}},
 \code{\link[=fp_cell]{fp_cell()}},
+\code{\link[=fp_cell_lite]{fp_cell_lite()}},
 \code{\link[=fp_par]{fp_par()}},
 \code{\link[=fp_tab]{fp_tab()}},
 \code{\link[=fp_tabs]{fp_tabs()}}

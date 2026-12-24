@@ -482,14 +482,16 @@ xlsx_cell_style <- function(styles, fp_c, text_align = NA) {
     right_style = side(fp_c$border.right),
     right_color = color(fp_c$border.right)
   )
+  direction <- fp_c$text.direction %||% "lrtb"
+  if (is.na(direction)) direction <- "lrtb"
   rotation <- switch(
-    fp_c$text.direction %||% "lrtb",
+    direction,
     btlr = 90L,
     tbrl = 180L,
     0L
   )
   valign <- unname(c(top = "top", center = "center", bottom = "bottom")[
-    fp_c$vertical.align %||% NA
+    as.character(fp_c$vertical.align %||% NA)
   ])
   halign <- unname(c(
     left = "left",
