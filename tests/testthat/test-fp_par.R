@@ -348,3 +348,27 @@ test_that("a slide paragraph writes its first-line indent with its margin", {
   x <- officer:::ppr_pml(fp_par(padding.left = 20))
   expect_match(x, "marL=\"254000\" marR=\"0\" indent=\"0\"", fixed = TRUE)
 })
+
+test_that("Word runs on a slide: kept text, left out with a warning, or dropped", {
+  p <- fpar(
+    run_bookmark("b", ftext("SIGNET")), run_comment(cmt = block_list("c"), run = ftext("COMMENTE")),
+    run_wordtext("STYLE", "Strong"), run_footnote(x = block_list("n")), run_word_field("PAGE"),
+    run_autonum(), run_reference("b"), run_pagebreak(), run_columnbreak()
+  )
+  x <- add_slide(read_pptx(), layout = "Blank", master = "Office Theme")
+  expect_warning(
+    x <- ph_with(x, p, location = ph_location(left = 1, top = 1, width = 6, height = 2)),
+    "comment \\(1\\), footnote \\(1\\), field \\(1\\), automatic number \\(1\\), cross-reference \\(1\\)",
+    class = "officer_left_out_runs"
+  )
+  xml <- as.character(x$slide$get_slide(1)$get())
+  expect_match(xml, "SIGNET", fixed = TRUE)
+  expect_match(xml, "COMMENTE", fixed = TRUE)
+  expect_match(xml, "STYLE", fixed = TRUE)
+})
+
+test_that("Word runs without any lost request say nothing on a slide", {
+  p <- fpar(run_bookmark("b", ftext("x")), run_pagebreak(), run_wordtext("y", "Strong"))
+  x <- add_slide(read_pptx(), layout = "Blank", master = "Office Theme")
+  expect_no_warning(ph_with(x, p, location = ph_location(left = 1, top = 1, width = 6, height = 2)))
+})

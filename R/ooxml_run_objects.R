@@ -1919,3 +1919,46 @@ to_wml.run_comment <- function(x, add_ns = FALSE, ...) {
 
   comment_ref_xml
 }
+
+# Word runs on a slide ----
+
+pml_runs <- function(runs) {
+  paste0(vapply(runs, to_pml, character(1)), collapse = "")
+}
+
+#' @export
+to_pml.run_wordtext <- function(x, add_ns = FALSE, ...) {
+  paste0("<a:r><a:t>", htmlEscapeCopy(x$value), "</a:t></a:r>")
+}
+
+#' @export
+to_pml.run_bookmark <- function(x, add_ns = FALSE, ...) {
+  pml_runs(x$run)
+}
+
+#' @export
+to_pml.run_comment <- function(x, add_ns = FALSE, ...) {
+  pml_runs(x$run)
+}
+
+#' @export
+to_pml.run_footnote <- function(x, add_ns = FALSE, ...) ""
+
+#' @export
+to_pml.run_footnoteref <- function(x, add_ns = FALSE, ...) ""
+
+#' @export
+to_pml.run_word_field <- function(x, add_ns = FALSE, ...) ""
+
+#' @export
+to_pml.run_autonum <- function(x, add_ns = FALSE, ...) ""
+
+#' @export
+to_pml.run_reference <- function(x, add_ns = FALSE, ...) ""
+
+#' @export
+to_pml.run_pagebreak <- function(x, add_ns = FALSE, ...) ""
+
+#' @export
+to_pml.run_columnbreak <- function(x, add_ns = FALSE, ...) ""
+

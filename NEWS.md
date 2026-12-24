@@ -23,6 +23,10 @@
   that set only what they are given.
 - PowerPoint: `fp_tabs()` tab stops now apply on slides, and `run_tab()` and
   `run_linebreak()` can be used there (they made `ph_with()` fail).
+- PowerPoint: a paragraph written for Word can go on a slide. Bookmarks,
+  comments and `run_wordtext()` keep their text; comments, footnotes, fields,
+  automatic numbers and cross-references are left out with a warning; page
+  and column breaks are dropped. They made `ph_with()` fail.
 - Workbooks: `sheet_write_cells()` writes many paragraphs, each into its own
   cell, in one call; new `sheet_merge_cells()`, `sheet_set_widths()`,
   `sheet_get_widths()` and `sheet_set_heights()`; `sheet_write_data()` takes

@@ -86,3 +86,39 @@ warn_text_background_left_out <- function(where, value) {
   )
 }
 
+word_runs_left_out <- c(
+  run_comment = "comment",
+  run_footnote = "footnote",
+  run_word_field = "field",
+  run_autonum = "automatic number",
+  run_reference = "cross-reference"
+)
+
+warn_word_runs_left_out <- function(where, value) {
+  runs_of <- function(chunks) {
+    unlist(lapply(chunks, function(chunk) {
+      if (inherits(chunk, c("run_bookmark", "run_comment"))) {
+        c(list(chunk), runs_of(chunk$run))
+      } else {
+        list(chunk)
+      }
+    }), recursive = FALSE)
+  }
+  pars <- if (inherits(value, "fpar")) list(value) else value
+  runs <- runs_of(unlist(lapply(pars, function(p) if (inherits(p, "fpar")) p$chunks), recursive = FALSE))
+  kinds <- vapply(runs, function(r) {
+    hit <- intersect(class(r), names(word_runs_left_out))
+    if (length(hit)) word_runs_left_out[[hit[1]]] else NA_character_
+  }, character(1))
+  kinds <- kinds[!is.na(kinds)]
+  if (!length(kinds)) {
+    return(invisible())
+  }
+  counts <- table(factor(kinds, levels = unique(kinds)))
+  what <- paste0(names(counts), ifelse(counts > 1, "s", ""), " (", as.integer(counts), ")", collapse = ", ")
+  warn_left_out(
+    "Left out of {where}: {what}, which {where} has no place for.",
+    class = "officer_left_out_runs"
+  )
+}
+
