@@ -54,3 +54,18 @@ test_that("paragraph, table and section properties follow the order of the schem
   tags <- regmatches(tbl, gregexpr("<w:(tblStyle|tblW|jc|tblLayout|tblLook)\\b", tbl))[[1]]
   expect_equal(gsub("<w:", "", tags)[tags != "<w:tblStyle"], c("tblW", "jc", "tblLayout", "tblLook"))
 })
+
+test_that("print() drops its markers and writes empty references empty", {
+  x <- read_docx()
+  x <- body_add_fpar(x, fpar(ftext("a"), run_comment(cmt = block_list("note"), run = ftext("b"))))
+  x <- body_add_fpar(x, fpar(ftext("c"), run_footnote(x = block_list("pied"))))
+  f <- tempfile(fileext = ".docx")
+  print(x, target = f)
+  d <- tempfile()
+  utils::unzip(f, files = "word/document.xml", exdir = d)
+  xml <- paste(readLines(file.path(d, "word/document.xml"), warn = FALSE), collapse = "\n")
+  expect_no_match(xml, "w:officer=", fixed = TRUE)
+  expect_match(xml, "<w:commentReference w:id=\"[0-9]+\"/>")
+  expect_match(xml, "<w:footnoteReference w:id=\"[0-9]+\"/>")
+  expect_no_match(xml, "<w:(comment|footnote|header|footer)Reference[^>]*[^/]>\\s*</w:")
+})

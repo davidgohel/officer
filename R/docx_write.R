@@ -91,6 +91,7 @@ print.rdocx <- function(
     xml_str
   )
   xml_str <- process_comments_content(x$doc_obj, comments = x$comments, xml_str)
+  xml_str <- drop_officer_markers(xml_str)
   rewrite_wml_part(x$doc_obj, xml_str, x)
 
   if (copy_header_refs || copy_footer_refs) {

@@ -692,3 +692,28 @@ extract_footnotes <- function(x, xml_str, index) {
   )
   footnote_sections
 }
+
+# The markers officer puts on what print() moves out of the body are dropped
+# once it is moved, and a reference left with no content is written empty.
+drop_officer_markers <- function(xml_str) {
+  xml_str <- gsub(
+    "(<w:(commentReference|commentRangeStart|commentRangeEnd|footnoteReference)\\b[^>]*) w:officer=\"true\"",
+    "\\1",
+    xml_str
+  )
+  refs <- "(headerReference|footerReference|commentReference|footnoteReference)"
+  open_tag <- grep(paste0("^\\s*<w:", refs, "\\b[^>]*[^/]>\\s*$"), xml_str)
+  if (length(open_tag)) {
+    name <- sub(paste0("^\\s*<w:", refs, "\\b.*$"), "\\1", xml_str[open_tag])
+    following <- xml_str[pmin(open_tag + 1L, length(xml_str))]
+    closed <- open_tag < length(xml_str) &
+      trimws(following) == paste0("</w:", name, ">")
+    at <- open_tag[closed]
+    if (length(at)) {
+      xml_str[at] <- sub(">\\s*$", "/>", xml_str[at])
+      xml_str <- xml_str[-(at + 1L)]
+    }
+  }
+  xml_str
+}
+
