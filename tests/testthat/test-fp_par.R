@@ -183,10 +183,9 @@ test_that("pml first_line / hanging indent", {
   pml <- format(x, type = "pml")
   expect_match(pml, "indent=\"190500\"", fixed = TRUE)
 
-  # default: no indent attribute
   x <- fp_par()
   pml <- format(x, type = "pml")
-  expect_false(grepl("indent=", pml))
+  expect_match(pml, "indent=\"0\"", fixed = TRUE)
 })
 
 test_that("css first_line / hanging indent", {
@@ -343,4 +342,9 @@ test_that("a tab and a line break are written on a slide", {
   doc <- ph_with(doc, p, location = ph_location_type("body"))
   xml <- doc$slide$get_slide(id = 1)$get()
   expect_length(xml_find_all(xml, "//a:br"), 1)
+})
+
+test_that("a slide paragraph writes its first-line indent with its margin", {
+  x <- officer:::ppr_pml(fp_par(padding.left = 20))
+  expect_match(x, "marL=\"254000\" marR=\"0\" indent=\"0\"", fixed = TRUE)
 })

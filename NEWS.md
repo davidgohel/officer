@@ -51,6 +51,9 @@
 
 ## Fixes
 
+- PowerPoint: `padding.left` of `fp_par()` now indents the first line too, and
+  a tab reaches its tab stop; on some layouts the slide's hanging indent was
+  applied instead.
 - 'PowerPoint': a text without a colour, such as one made with
   `fp_text_lite()`, keeps its size, bold, italic and other properties, and a
   text shading is written without a text colour; a transparent text is

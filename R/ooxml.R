@@ -351,7 +351,7 @@ ppr_pml <- function(x) {
   if (!is.na(x$padding.left) && !is.na(x$padding.right)) {
     hang <- x$hanging %||% NA_real_
     first <- x$first_line %||% NA_real_
-    indent_attr <- ""
+    indent_attr <- " indent=\"0\""
     if (!is.na(hang) && hang > 0) {
       indent_attr <- sprintf(" indent=\"%.0f\"", -hang * 12700)
     } else if (!is.na(first) && first > 0) {
