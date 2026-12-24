@@ -654,6 +654,11 @@ to_wml.prop_table <- function(x, add_ns = FALSE, base_document = NULL, ...) {
   tcf <- to_wml(x$tcf, add_ns = add_ns)
   paste0(
     "<w:tblPr>",
+    if (!is.na(style)) paste0("<w:tblStyle w:tstlname=\"", style, "\"/>"),
+    width,
+    sprintf("<w:jc w:val=\"%s\"/>", x$align),
+    tbl_layout,
+    tcf,
     if (!is.null(x$word_title)) {
       paste0("<w:tblCaption w:val=\"", htmlEscapeCopy(x$word_title), "\"/>")
     },
@@ -664,11 +669,6 @@ to_wml.prop_table <- function(x, add_ns = FALSE, base_document = NULL, ...) {
         "\"/>"
       )
     },
-    if (!is.na(style)) paste0("<w:tblStyle w:tstlname=\"", style, "\"/>"),
-    tbl_layout,
-    sprintf("<w:jc w:val=\"%s\"/>", x$align),
-    width,
-    tcf,
     "</w:tblPr>",
     if (x$layout$type %in% "fixed") colwidths
   )

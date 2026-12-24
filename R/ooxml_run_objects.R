@@ -1141,15 +1141,15 @@ to_wml.prop_section <- function(x, add_ns = FALSE, ...) {
         "</w:footerReference>"
       )
     },
-    if (!is.null(x$page_margins)) to_wml(x$page_margins, add_ns = add_ns),
-    if (!is.null(x$page_size)) to_wml(x$page_size, add_ns = add_ns),
-    if (!is.null(x$header_first) || !is.null(x$footer_first)) "<w:titlePg/>",
     if (!is.null(x$type)) paste0("<w:type w:val=\"", x$type, "\"/>"),
+    if (!is.null(x$page_size)) to_wml(x$page_size, add_ns = add_ns),
+    if (!is.null(x$page_margins)) to_wml(x$page_margins, add_ns = add_ns),
     if (!is.null(x$section_columns)) {
       to_wml(x$section_columns, add_ns = add_ns)
     } else {
       "<w:cols/>"
     },
+    if (!is.null(x$header_first) || !is.null(x$footer_first)) "<w:titlePg/>",
     "</w:sectPr>"
   )
 }

@@ -577,14 +577,14 @@ ppr_wml <- function(x) {
   paste0(
     "<w:pPr>",
     pstyle,
-    text_align_,
     keep_with_next,
     page_break_before,
     borders_,
+    shading_,
     tabs,
     topbot_spacing,
     leftright_padding,
-    shading_,
+    text_align_,
     "</w:pPr>"
   )
 }

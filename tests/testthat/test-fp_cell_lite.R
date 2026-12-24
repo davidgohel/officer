@@ -42,3 +42,15 @@ test_that("cell and paragraph sides are written in the order of the schema", {
   sides <- regmatches(ppr, gregexpr("<w:(top|left|bottom|right) w:val", ppr))[[1]]
   expect_equal(gsub("<w:| w:val", "", sides), c("top", "left", "bottom", "right"))
 })
+
+test_that("paragraph, table and section properties follow the order of the schema", {
+  ppr <- format(fp_par(border = fp_border(width = 1), shading.color = "red", keep_with_next = TRUE), type = "wml")
+  tags <- regmatches(ppr, gregexpr("<w:(pStyle|keepNext|pBdr|shd|spacing|ind|jc)\\b", ppr))[[1]]
+  expect_equal(gsub("<w:", "", tags), c("pStyle", "keepNext", "pBdr", "shd", "spacing", "ind", "jc"))
+  sect <- to_wml(prop_section(page_size = page_size(), page_margins = page_mar(), type = "continuous"))
+  tags <- regmatches(sect, gregexpr("<w:(type|pgSz|pgMar|cols)\\b", sect))[[1]]
+  expect_equal(gsub("<w:", "", tags), c("type", "pgSz", "pgMar", "cols"))
+  tbl <- to_wml(prop_table(layout = table_layout("autofit"), width = table_width(1)))
+  tags <- regmatches(tbl, gregexpr("<w:(tblStyle|tblW|jc|tblLayout|tblLook)\\b", tbl))[[1]]
+  expect_equal(gsub("<w:", "", tags)[tags != "<w:tblStyle"], c("tblW", "jc", "tblLayout", "tblLook"))
+})
