@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.085</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.086</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-0-7-10">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-7-10"></a></h3>
-<ul><li>‘PowerPoint’: a text without a colour, such as one made with <code><a href="../reference/fp_text.html">fp_text_lite()</a></code>, keeps its size, bold, italic and other properties, and a text shading is written without a text colour; a transparent text is written invisible with its other properties. All of them were lost.</li>
+<ul><li>PowerPoint: <code>padding.left</code> of <code><a href="../reference/fp_par.html">fp_par()</a></code> now indents the first line too, and a tab reaches its tab stop; on some layouts the slide’s hanging indent was applied instead.</li>
+<li>‘PowerPoint’: a text without a colour, such as one made with <code><a href="../reference/fp_text.html">fp_text_lite()</a></code>, keeps its size, bold, italic and other properties, and a text shading is written without a text colour; a transparent text is written invisible with its other properties. All of them were lost.</li>
 <li>RTF: text holding <code>\</code>, <code>{</code> or <code>}</code> is no longer lost.</li>
 <li>RTF: a decimal, right or centred tab stop applies to its own paragraph; a digit after a line or page break, and the first character or space after a shaded run, are kept.</li>
 <li>RTF: a reference to a bookmark whose name holds <code>:</code> or <code>-</code> works, and <code>run_autonum(start_at = , tnd = )</code> gives the right number.</li>

@@ -86,6 +86,10 @@
 
 ### Fixes
 
+- PowerPoint: `padding.left` of
+  [`fp_par()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md)
+  now indents the first line too, and a tab reaches its tab stop; on
+  some layouts the slide’s hanging indent was applied instead.
 - ‘PowerPoint’: a text without a colour, such as one made with
   [`fp_text_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_text.md),
   keeps its size, bold, italic and other properties, and a text shading
