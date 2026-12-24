@@ -675,6 +675,10 @@ to_wml.prop_table <- function(x, add_ns = FALSE, base_document = NULL, ...) {
 }
 
 
+empty_table_grid <- function(n) {
+  paste0("<w:tblGrid>", strrep("<w:gridCol/>", n), "</w:tblGrid>")
+}
+
 # table ----
 table_docx <- function(
   x,
@@ -692,7 +696,8 @@ table_docx <- function(
 
   str <- paste0(
     open_tag,
-    to_wml(properties, add_ns = add_ns, base_document = base_document)
+    to_wml(properties, add_ns = add_ns, base_document = base_document),
+    if (!properties$layout$type %in% "fixed") empty_table_grid(ncol(x))
   )
 
   stylenames <- to_wml(

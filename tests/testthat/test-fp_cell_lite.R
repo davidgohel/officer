@@ -69,3 +69,8 @@ test_that("print() drops its markers and writes empty references empty", {
   expect_match(xml, "<w:footnoteReference w:id=\"[0-9]+\"/>")
   expect_no_match(xml, "<w:(comment|footnote|header|footer)Reference[^>]*[^/]>\\s*</w:")
 })
+
+test_that("an autofit table has a grid, without widths", {
+  x <- to_wml(block_table(data.frame(a = 1, b = 2), properties = prop_table(layout = table_layout("autofit"))))
+  expect_match(x, "<w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>", fixed = TRUE)
+})
