@@ -12,7 +12,9 @@ hyperlink_ftext(text, prop = NULL, href)
 \item{prop}{formatting text properties returned by \link{fp_text}. It also can be NULL in
 which case, no formatting is defined (the default is applied).}
 
-\item{href}{URL value}
+\item{href}{URL value, or \code{"#name"} to link to the bookmark \code{name} of
+the document (see \code{\link[=run_bookmark]{run_bookmark()}}). A slide has no bookmark: there the
+text is written without its link, with a warning.}
 }
 \description{
 Format a chunk of text with text formatting properties (bold, color, ...),

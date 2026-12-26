@@ -484,7 +484,9 @@ to_wml.run_reference <- function(x, add_ns = FALSE, ...) {
 #' @param text text value, a single character value
 #' @param prop formatting text properties returned by [fp_text]. It also can be NULL in
 #' which case, no formatting is defined (the default is applied).
-#' @param href URL value
+#' @param href URL value, or `"#name"` to link to the bookmark `name` of
+#' the document (see [run_bookmark()]). A slide has no bookmark: there the
+#' text is written without its link, with a warning.
 #' @inheritSection ftext usage
 #' @examples
 #' ft <- fp_text(font.size = 12, bold = TRUE)
@@ -511,16 +513,15 @@ to_wml.hyperlink_ftext <- function(x, add_ns = FALSE, ...) {
     "<w:r>",
     if (!is.null(x$pr)) rpr_wml(x$pr),
     "<w:t xml:space=\"preserve\">",
-    x$value,
+    htmlEscapeCopy(x$value),
     "</w:t></w:r>"
   )
-  paste0(
-    "<w:hyperlink r:id=\"",
-    officer_url_encode(x$href),
-    "\">",
-    out,
-    "</w:hyperlink>"
-  )
+  if (startsWith(x$href, "#")) {
+    target <- paste0("w:anchor=\"", htmlEscapeCopy(substring(x$href, 2)), "\"")
+  } else {
+    target <- paste0("r:id=\"", officer_url_encode(x$href), "\"")
+  }
+  paste0("<w:hyperlink ", target, ">", out, "</w:hyperlink>")
 }
 
 #' @export
@@ -528,6 +529,9 @@ to_pml.hyperlink_ftext <- function(x, add_ns = FALSE, ...) {
   open_tag <- ar_ns_no
   if (add_ns) {
     open_tag <- ar_ns_yes
+  }
+  if (startsWith(x$href, "#")) {
+    return(to_pml(ftext(x$value, x$pr), add_ns = add_ns))
   }
   str_ <- sprintf("<a:hlinkClick r:id=\"%s\"/>", officer_url_encode(x$href))
 
@@ -556,7 +560,12 @@ to_html.hyperlink_ftext <- function(x, ...) {
     rpr_css <- ""
   }
 
-  sprintf("<a href=\"%s\"><span%s></span></a>", x$href, rpr_css)
+  sprintf(
+    "<a href=\"%s\"><span%s>%s</span></a>",
+    htmlEscapeCopy(x$href, attribute = TRUE),
+    rpr_css,
+    htmlEscapeCopy(x$value)
+  )
 }
 
 

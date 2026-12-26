@@ -57,6 +57,14 @@
 
 ## Fixes
 
+- `hyperlink_ftext(href = "#name")` links to the bookmark `name` of the
+  document: in Word the link led nowhere, and in RTF a bookmark name with
+  other characters than letters, digits and `_` was not found. On a slide,
+  which has no bookmark, the text is written without its link, with a
+  warning.
+- Word: the text of `hyperlink_ftext()` is escaped; a text with `&` or `<`
+  made the document fail.
+- HTML: `hyperlink_ftext()` writes its text; the link was empty.
 - PowerPoint: `hansi.family` is no longer written as the symbol font of a
   slide, where it changed nothing; it is left out with a warning.
 - PowerPoint: `padding.left` of `fp_par()` now indents the first line too, and

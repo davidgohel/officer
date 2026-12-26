@@ -107,6 +107,9 @@ warn_word_runs_left_out <- function(where, value) {
   pars <- if (inherits(value, "fpar")) list(value) else value
   runs <- runs_of(unlist(lapply(pars, function(p) if (inherits(p, "fpar")) p$chunks), recursive = FALSE))
   kinds <- vapply(runs, function(r) {
+    if (inherits(r, "hyperlink_ftext") && startsWith(r$href, "#")) {
+      return("link to a bookmark")
+    }
     hit <- intersect(class(r), names(word_runs_left_out))
     if (length(hit)) word_runs_left_out[[hit[1]]] else NA_character_
   }, character(1))

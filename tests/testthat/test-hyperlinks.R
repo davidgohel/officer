@@ -56,3 +56,56 @@ test_that("add hyperlink in pptx", {
     expect_true(all(xml_attr(nodes_hlinkclick, "id") %in% subset_rel$id))
   }
 })
+
+test_that("a link to a bookmark names it in docx", {
+  x <- read_docx()
+  x <- body_add_fpar(x, fpar(hyperlink_ftext(text = "back", href = "#target")))
+  x <- body_add_par(x, "Target")
+  x <- body_bookmark(x, "target")
+  filename <- print(x, target = tempfile(fileext = ".docx"))
+
+  x <- read_docx(path = filename)
+  node <- xml_find_first(docx_body_xml(x), "//w:hyperlink")
+  expect_equal(xml_attr(node, "anchor"), "target")
+  expect_true(is.na(xml_attr(node, "id")))
+  expect_false("#target" %in% x$doc_obj$rel_df()$target)
+})
+
+test_that("the text of a link is escaped in docx", {
+  x <- read_docx()
+  x <- body_add_fpar(
+    x,
+    fpar(hyperlink_ftext(text = "R & D <1>", href = "https://example.org"))
+  )
+  filename <- print(x, target = tempfile(fileext = ".docx"))
+  x <- read_docx(path = filename)
+  node <- xml_find_first(docx_body_xml(x), "//w:hyperlink//w:t")
+  expect_equal(xml_text(node), "R & D <1>")
+})
+
+test_that("html writes the text of a link", {
+  link <- hyperlink_ftext(text = "R & D", href = "https://x.org?a=1&b=2")
+  expect_equal(
+    to_html(link),
+    "<a href=\"https://x.org?a=1&amp;b=2\"><span>R &amp; D</span></a>"
+  )
+})
+
+test_that("a link to a bookmark points at its rtf name", {
+  rtf <- to_rtf(hyperlink_ftext(text = "back", href = "#tab-1"))
+  expect_match(rtf, paste0("HYPERLINK \"#", rtf_bookmark_name("tab-1"), "\""), fixed = TRUE)
+})
+
+test_that("a slide writes the text of a link to a bookmark, and warns", {
+  x <- read_pptx()
+  x <- add_slide(x, "Title and Content")
+  expect_warning(
+    x <- ph_with(x, fpar(hyperlink_ftext(text = "back", href = "#target")),
+      location = ph_location_type()
+    ),
+    "link to a bookmark"
+  )
+  slide <- x$slide$get_slide(x$cursor)$get()
+  expect_length(xml_find_all(slide, "//a:hlinkClick"), 0)
+  expect_equal(xml_text(xml_find_first(slide, "//a:r/a:t")), "back")
+})

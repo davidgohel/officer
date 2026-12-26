@@ -373,10 +373,16 @@ to_rtf.hyperlink_ftext <- function(x, ...) {
   if (!is.null(x$pr)) {
     rtf_fp <- rpr_rtf(x$pr)
   }
+  href <- x$href
+  if (startsWith(href, "#")) {
+    href <- paste0("#", rtf_bookmark_name(substring(href, 2)))
+  } else {
+    href <- officer_url_encode(href)
+  }
   sprintf(
     "%s{\\field{\\*\\fldinst HYPERLINK \"%s\"}{\\fldrslt %s}}",
     rtf_fp,
-    officer_url_encode(x$href),
+    href,
     str_encode_to_rtf(x$value)
   )
 }
