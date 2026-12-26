@@ -494,6 +494,8 @@ Atomic formatting specs consumed by runs, paragraphs and table cells
   [`print(`*`<fp_cell>`*`)`](https://davidgohel.github.io/officer/dev/reference/fp_cell.md)
   [`update(`*`<fp_cell>`*`)`](https://davidgohel.github.io/officer/dev/reference/fp_cell.md)
   : Cell formatting properties
+- [`fp_cell_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_cell_lite.md)
+  : Cell formatting properties that set only what they are given
 - [`fp_tabs()`](https://davidgohel.github.io/officer/dev/reference/fp_tabs.md)
   : Tabs properties object
 - [`fp_tab()`](https://davidgohel.github.io/officer/dev/reference/fp_tab.md)

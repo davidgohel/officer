@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.086</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.096</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,10 @@
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-0-7-10">New features<a class="anchor" aria-label="anchor" href="#new-features-0-7-10"></a></h3>
-<ul><li>PowerPoint: <code><a href="../reference/fp_tabs.html">fp_tabs()</a></code> tab stops now apply on slides, and <code><a href="../reference/run_tab.html">run_tab()</a></code> and <code><a href="../reference/run_linebreak.html">run_linebreak()</a></code> can be used there (they made <code><a href="../reference/ph_with.html">ph_with()</a></code> fail).</li>
+<ul><li>
+<code><a href="../reference/fp_cell_lite.html">fp_cell_lite()</a></code>, as <code><a href="../reference/fp_text.html">fp_text_lite()</a></code> and <code><a href="../reference/fp_par.html">fp_par_lite()</a></code>: cell properties that set only what they are given.</li>
+<li>PowerPoint: <code><a href="../reference/fp_tabs.html">fp_tabs()</a></code> tab stops now apply on slides, and <code><a href="../reference/run_tab.html">run_tab()</a></code> and <code><a href="../reference/run_linebreak.html">run_linebreak()</a></code> can be used there (they made <code><a href="../reference/ph_with.html">ph_with()</a></code> fail).</li>
+<li>PowerPoint: a paragraph written for Word can go on a slide. Bookmarks, comments and <code><a href="../reference/run_wordtext.html">run_wordtext()</a></code> keep their text; comments, footnotes, fields, automatic numbers and cross-references are left out with a warning; page and column breaks are dropped. They made <code><a href="../reference/ph_with.html">ph_with()</a></code> fail.</li>
 <li>Workbooks: <code><a href="../reference/sheet_write_cells.html">sheet_write_cells()</a></code> writes many paragraphs, each into its own cell, in one call; new <code><a href="../reference/sheet_merge_cells.html">sheet_merge_cells()</a></code>, <code><a href="../reference/sheet_set_widths.html">sheet_set_widths()</a></code>, <code><a href="../reference/sheet_get_widths.html">sheet_get_widths()</a></code> and <code><a href="../reference/sheet_set_heights.html">sheet_set_heights()</a></code>; <code><a href="../reference/sheet_write_data.html">sheet_write_data()</a></code> takes <code>fp_c</code>, the format of the cell, for a <code><a href="../reference/fpar.html">fpar()</a></code> or a <code><a href="../reference/block_list.html">block_list()</a></code>.</li>
 <li>New <code><a href="../reference/xlsx_sheet_ref.html">xlsx_sheet_ref()</a></code>, <code><a href="../reference/xlsx_range_ref.html">xlsx_range_ref()</a></code>, <code><a href="../reference/xlsx_col_letters.html">xlsx_col_letters()</a></code> and <code><a href="../reference/xlsx_check_sheet_name.html">xlsx_check_sheet_name()</a></code>, to build the references of a formula.</li>
 <li>What a format cannot write is left out with a warning of class <code>officer_left_out</code>, which <code>options(officer.left_out_warnings = FALSE)</code> silences: see <code><a href="../reference/officer.html">?officer</a></code>. Transparency in ‘Word’, RTF and ‘Excel’, and the background of a text in a cell of ‘Excel’, are said this way.</li>
@@ -65,7 +68,12 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-0-7-10">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-7-10"></a></h3>
-<ul><li>PowerPoint: <code>padding.left</code> of <code><a href="../reference/fp_par.html">fp_par()</a></code> now indents the first line too, and a tab reaches its tab stop; on some layouts the slide’s hanging indent was applied instead.</li>
+<ul><li>
+<code>hyperlink_ftext(href = "#name")</code> links to the bookmark <code>name</code> of the document: in Word the link led nowhere, and in RTF a bookmark name with other characters than letters, digits and <code>_</code> was not found. On a slide, which has no bookmark, the text is written without its link, with a warning.</li>
+<li>Word: the text of <code><a href="../reference/hyperlink_ftext.html">hyperlink_ftext()</a></code> is escaped; a text with <code>&amp;</code> or <code>&lt;</code> made the document fail.</li>
+<li>HTML: <code><a href="../reference/hyperlink_ftext.html">hyperlink_ftext()</a></code> writes its text; the link was empty.</li>
+<li>PowerPoint: <code>hansi.family</code> is no longer written as the symbol font of a slide, where it changed nothing; it is left out with a warning.</li>
+<li>PowerPoint: <code>padding.left</code> of <code><a href="../reference/fp_par.html">fp_par()</a></code> now indents the first line too, and a tab reaches its tab stop; on some layouts the slide’s hanging indent was applied instead.</li>
 <li>‘PowerPoint’: a text without a colour, such as one made with <code><a href="../reference/fp_text.html">fp_text_lite()</a></code>, keeps its size, bold, italic and other properties, and a text shading is written without a text colour; a transparent text is written invisible with its other properties. All of them were lost.</li>
 <li>RTF: text holding <code>\</code>, <code>{</code> or <code>}</code> is no longer lost.</li>
 <li>RTF: a decimal, right or centred tab stop applies to its own paragraph; a digit after a line or page break, and the first character or space after a shaded run, are kept.</li>

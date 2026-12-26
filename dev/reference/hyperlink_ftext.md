@@ -24,7 +24,11 @@ hyperlink_ftext(text, prop = NULL, href)
 
 - href:
 
-  URL value
+  URL value, or `"#name"` to link to the bookmark `name` of the document
+  (see
+  [`run_bookmark()`](https://davidgohel.github.io/officer/dev/reference/run_bookmark.md)).
+  A slide has no bookmark: there the text is written without its link,
+  with a warning.
 
 ## usage
 

@@ -143,5 +143,5 @@ prop_table()
 #> attr(,"class")
 #> [1] "prop_table"
 to_wml(prop_table())
-#> [1] "<w:tblPr><w:tblLayout w:type=\"autofit\"/><w:jc w:val=\"center\"/><w:tblW w:type=\"pct\" w:w=\"5000\"/><w:tblLook w:firstRow=\"1\" w:lastRow=\"0\" w:firstColumn=\"0\" w:lastColumn=\"0\" w:noHBand=\"0\" w:noVBand=\"1\"/></w:tblPr>"
+#> [1] "<w:tblPr><w:tblW w:type=\"pct\" w:w=\"5000\"/><w:jc w:val=\"center\"/><w:tblLayout w:type=\"autofit\"/><w:tblLook w:firstRow=\"1\" w:lastRow=\"0\" w:firstColumn=\"0\" w:lastColumn=\"0\" w:noHBand=\"0\" w:noVBand=\"1\"/></w:tblPr>"
 ```

@@ -25,6 +25,12 @@
 
 ### New features
 
+- [`fp_cell_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_cell_lite.md),
+  as
+  [`fp_text_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_text.md)
+  and
+  [`fp_par_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md):
+  cell properties that set only what they are given.
 - PowerPoint:
   [`fp_tabs()`](https://davidgohel.github.io/officer/dev/reference/fp_tabs.md)
   tab stops now apply on slides, and
@@ -34,6 +40,14 @@
   can be used there (they made
   [`ph_with()`](https://davidgohel.github.io/officer/dev/reference/ph_with.md)
   fail).
+- PowerPoint: a paragraph written for Word can go on a slide. Bookmarks,
+  comments and
+  [`run_wordtext()`](https://davidgohel.github.io/officer/dev/reference/run_wordtext.md)
+  keep their text; comments, footnotes, fields, automatic numbers and
+  cross-references are left out with a warning; page and column breaks
+  are dropped. They made
+  [`ph_with()`](https://davidgohel.github.io/officer/dev/reference/ph_with.md)
+  fail.
 - Workbooks:
   [`sheet_write_cells()`](https://davidgohel.github.io/officer/dev/reference/sheet_write_cells.md)
   writes many paragraphs, each into its own cell, in one call; new
@@ -86,6 +100,19 @@
 
 ### Fixes
 
+- `hyperlink_ftext(href = "#name")` links to the bookmark `name` of the
+  document: in Word the link led nowhere, and in RTF a bookmark name
+  with other characters than letters, digits and `_` was not found. On a
+  slide, which has no bookmark, the text is written without its link,
+  with a warning.
+- Word: the text of
+  [`hyperlink_ftext()`](https://davidgohel.github.io/officer/dev/reference/hyperlink_ftext.md)
+  is escaped; a text with `&` or `<` made the document fail.
+- HTML:
+  [`hyperlink_ftext()`](https://davidgohel.github.io/officer/dev/reference/hyperlink_ftext.md)
+  writes its text; the link was empty.
+- PowerPoint: `hansi.family` is no longer written as the symbol font of
+  a slide, where it changed nothing; it is left out with a warning.
 - PowerPoint: `padding.left` of
   [`fp_par()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md)
   now indents the first line too, and a tab reaches its tab stop; on

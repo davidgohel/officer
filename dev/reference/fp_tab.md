@@ -40,6 +40,7 @@ fp_tab(pos, style = "decimal")
 Other functions for defining formatting properties:
 [`fp_border()`](https://davidgohel.github.io/officer/dev/reference/fp_border.md),
 [`fp_cell()`](https://davidgohel.github.io/officer/dev/reference/fp_cell.md),
+[`fp_cell_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_cell_lite.md),
 [`fp_par()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md),
 [`fp_tabs()`](https://davidgohel.github.io/officer/dev/reference/fp_tabs.md),
 [`fp_text()`](https://davidgohel.github.io/officer/dev/reference/fp_text.md)

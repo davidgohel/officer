@@ -116,6 +116,7 @@ Non-supported Word border styles will default to "solid".
 
 Other functions for defining formatting properties:
 [`fp_cell()`](https://davidgohel.github.io/officer/dev/reference/fp_cell.md),
+[`fp_cell_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_cell_lite.md),
 [`fp_par()`](https://davidgohel.github.io/officer/dev/reference/fp_par.md),
 [`fp_tab()`](https://davidgohel.github.io/officer/dev/reference/fp_tab.md),
 [`fp_tabs()`](https://davidgohel.github.io/officer/dev/reference/fp_tabs.md),
