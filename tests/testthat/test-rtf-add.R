@@ -160,3 +160,20 @@ test_that("rtf_add() warns about arguments it does not use", {
   # the argument is ignored, the paragraph is still added at the end
   expect_length(doc$content, 1)
 })
+
+test_that("a paragraph without a look takes the normal text of the document", {
+  doc <- rtf_doc(normal_chunk = fp_text(font.family = "Arial", font.size = 11))
+  doc <- rtf_add(doc, fpar("plain", ftext(" text"), ftext(" big", fp_text_lite(font.size = 14))))
+  out <- paste(readLines(print(doc, target = tempfile(fileext = ".rtf"))), collapse = "")
+  expect_match(out, "{\\f0\\fs22\\cf1 plain}", fixed = TRUE)
+  expect_match(out, "{\\f0\\fs22\\cf1  text}", fixed = TRUE)
+  expect_match(out, "{\\fs28  big}", fixed = TRUE)
+})
+
+test_that("a character or factor value is escaped once", {
+  for (value in list("cha\u00eene {a}", factor("cha\u00eene {a}"))) {
+    out <- paste(readLines(print(rtf_add(rtf_doc(), value), target = tempfile(fileext = ".rtf"))), collapse = "")
+    expect_match(out, "cha\\uc1\\u238?ne \\{a\\}", fixed = TRUE)
+    expect_no_match(out, "\\\\uc1", fixed = TRUE)
+  }
+})

@@ -553,6 +553,56 @@ to_pml.hyperlink_ftext <- function(x, add_ns = FALSE, ...) {
 }
 
 #' @export
+to_html.run_wordtext <- function(x, ...) {
+  sprintf("<span>%s</span>", htmlEscapeCopy(x$value))
+}
+
+html_plain_text <- function(blocks) {
+  if (is.character(blocks)) {
+    return(paste(blocks, collapse = "\n"))
+  }
+  if (inherits(blocks, "fpar")) {
+    blocks <- list(blocks)
+  }
+  pars <- vapply(blocks, function(b) {
+    if (!inherits(b, "fpar")) {
+      return("")
+    }
+    paste0(vapply(fortify_fpar(b), function(ch) {
+      if (is.character(ch$value)) ch$value else ""
+    }, ""), collapse = "")
+  }, "")
+  paste(pars, collapse = "\n")
+}
+
+#' @export
+to_html.run_comment <- function(x, ...) {
+  note <- html_plain_text(x$comment)
+  if (nzchar(x$author)) {
+    note <- paste0(x$author, ": ", note)
+  }
+  sprintf(
+    "<span title=\"%s\">%s</span>",
+    htmlEscapeCopy(note, attribute = TRUE),
+    paste0(vapply(x$run, to_html, ""), collapse = "")
+  )
+}
+
+#' @export
+to_html.run_footnote <- function(x, ...) {
+  warn_left_out(
+    "Left out of HTML: footnote, which HTML has no place for.",
+    class = "officer_left_out_style"
+  )
+  ""
+}
+
+#' @export
+to_html.run_footnoteref <- function(x, ...) {
+  ""
+}
+
+#' @export
 to_html.hyperlink_ftext <- function(x, ...) {
   if (!is.null(x$pr)) {
     rpr_css <- paste0(" style=\"", rpr_css(x$pr), "\"")

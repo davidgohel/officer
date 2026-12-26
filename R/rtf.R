@@ -101,6 +101,76 @@ to_rtf.run_tab <- function(x, ...) {
   "\\tab "
 }
 
+rtf_note_mark <- function(word, pr) {
+  if (is.null(pr)) {
+    return(paste0("{\\super", word, "}"))
+  }
+  props <- rpr_rtf(pr)
+  if (pr$vertical.align %in% "superscript" && is.na(pr$font.size)) {
+    props <- paste0(props, "\\super")
+  }
+  paste0("{", props, word, "}")
+}
+
+rtf_blocks_of <- function(x) {
+  if (is.character(x)) {
+    x <- do.call(block_list, lapply(x, fpar))
+  } else if (inherits(x, "fpar")) {
+    x <- block_list(x)
+  }
+  x
+}
+
+#' @export
+to_rtf.run_footnoteref <- function(x, ...) {
+  rtf_note_mark("\\chftn", x$pr)
+}
+
+#' @export
+to_rtf.run_footnote <- function(x, ...) {
+  blocks <- rtf_blocks_of(x$footnote)
+  if (length(blocks) && inherits(blocks[[1]], "fpar")) {
+    blocks[[1]]$chunks <- append(
+      list(run_footnoteref(x$pr)),
+      blocks[[1]]$chunks
+    )
+  }
+  paste0(rtf_note_mark("\\chftn", x$pr), "{\\footnote", to_rtf(blocks), "}")
+}
+
+#' @export
+to_rtf.run_comment <- function(x, ...) {
+  id <- gsub("[^a-zA-Z0-9]", "", basename(tempfile(pattern = "c")))
+  runs <- paste0(vapply(x$run, to_rtf, ""), collapse = "")
+  stamp <- ""
+  when <- tryCatch(as.POSIXlt(x$date), error = function(e) NULL)
+  if (!is.null(when) && !is.na(when)) {
+    stamp <- sprintf(
+      "{\\*\\atntime \\yr%d\\mo%d\\dy%d\\hr%d\\min%d}",
+      when$year + 1900L, when$mon + 1L, when$mday, when$hour, when$min
+    )
+  }
+  paste0(
+    "{\\*\\atrfstart ", id, "}", runs, "{\\*\\atrfend ", id, "}",
+    "{\\*\\atnid ", str_encode_to_rtf(x$initials), "}",
+    "{\\*\\atnauthor ", str_encode_to_rtf(x$author), "}",
+    stamp,
+    if (is.null(x$pr)) "\\chatn" else rtf_note_mark("\\chatn", x$pr),
+    "{\\*\\annotation{\\*\\atnref ", id, "}",
+    to_rtf(rtf_blocks_of(x$comment)),
+    "}"
+  )
+}
+
+#' @export
+to_rtf.run_wordtext <- function(x, ...) {
+  warn_left_out(
+    "Left out of RTF: Word character style, which an RTF document of officer does not declare.",
+    class = "officer_left_out_style"
+  )
+  str_encode_to_rtf(x$value)
+}
+
 
 #' @export
 to_rtf.external_img <- function(x, ...) {
@@ -1163,7 +1233,7 @@ rtf_add.character <- function(x, value, style = NULL, ...) {
   chunk_prop <- if (is.null(styled)) x$normal_chunk else NULL
   par_prop <- if (is.null(styled)) x$normal_par else fp_par()
   values <- lapply(
-    X = str_encode_to_rtf(value),
+    X = value,
     function(z) {
       apply_rtf_style(
         fpar(ftext(z, prop = chunk_prop), fp_p = par_prop),
@@ -1184,7 +1254,7 @@ rtf_add.factor <- function(x, value, style = NULL, ...) {
   chunk_prop <- if (is.null(styled)) x$normal_chunk else NULL
   par_prop <- if (is.null(styled)) x$normal_par else fp_par()
   values <- lapply(
-    X = str_encode_to_rtf(as.character(value)),
+    X = as.character(value),
     function(z) {
       apply_rtf_style(
         fpar(ftext(z, prop = chunk_prop), fp_p = par_prop),
@@ -1225,8 +1295,26 @@ rtf_add.fpar <- function(x, value, style = NULL, ...) {
   chkDots(...)
   warn_transparency_left_out("an RTF document", value)
   styled <- resolve_rtf_style(x, style)
+  if (is.null(styled)) {
+    value <- apply_rtf_normal_chunk(value, x$normal_chunk)
+  }
   x$content[[length(x$content) + 1]] <- apply_rtf_style(value, styled)
   x
+}
+
+# the text of a paragraph that says nothing of its look takes the normal text
+# of the document, as a character value added with rtf_add() does
+apply_rtf_normal_chunk <- function(value, normal_chunk) {
+  if (identical(value$fp_t, fp_text_lite())) {
+    value$fp_t <- normal_chunk
+  }
+  value$chunks <- lapply(value$chunks, function(chunk) {
+    if (inherits(chunk, "ftext") && is.null(chunk$pr)) {
+      chunk$pr <- normal_chunk
+    }
+    chunk
+  })
+  value
 }
 
 #' @export
@@ -1400,6 +1488,9 @@ print.rtf <- function(x, target = NULL, ...) {
   trailing_hfr <- current_hfr
 
   rtf_ss <- rtf_stylesheet(x)
+  marks <- rtf_footnote_reference_style(rtf_content, rtf_ss, max(x$styles$rtf_index, 0) + 1)
+  rtf_content <- marks$content
+  rtf_ss <- marks$stylesheet
   txt_to_scan <- c(rtf_content, rtf_ss, trailing_hfr)
   m <- gregexec(pattern = "%font:[a-zA-Z ]+%", text = txt_to_scan)
   fonts <- unique(unlist(regmatches(txt_to_scan, m)))
@@ -1452,6 +1543,7 @@ print.rtf <- function(x, target = NULL, ...) {
   all_strings <- c(
     header,
     rtf_ss,
+    "\\ftnbj\\ftnnar",
     default_sect,
     rtf_content,
     trailing_hfr,
@@ -1739,6 +1831,32 @@ rtf_set_paragraph_style <- function(
 rtf_styles_info <- function(x) {
   stop_if_not_class(x, "rtf", arg = "x")
   x$styles
+}
+
+# Word gives a footnote mark of an RTF document the format of its
+# "footnote reference" style and ignores the format written on the mark: the
+# style is declared with the format of the first mark, and every mark refers
+# to it.
+rtf_footnote_reference_style <- function(content, stylesheet, index) {
+  pattern <- "\\{([^{}]*)\\\\chftn\\}"
+  found <- regmatches(content, gregexpr(pattern, content))
+  formats <- unique(sub(pattern, "\\1", unlist(found)))
+  if (!length(formats)) {
+    return(list(content = content, stylesheet = stylesheet))
+  }
+  if (length(formats) > 1L) {
+    warn_left_out(
+      "Left out of RTF: {length(formats) - 1L} format{?s} of footnote marks, as 'Word' gives every footnote mark of a document the format of the first.",
+      class = "officer_left_out_style"
+    )
+  }
+  cs <- sprintf("\\cs%.0f", index)
+  stylesheet <- paste0(
+    substr(stylesheet, 1L, nchar(stylesheet) - 1L),
+    "\n{\\*", cs, "\\additive ", formats[1], " footnote reference;}}"
+  )
+  content <- gsub(pattern, paste0("{\\", cs, " \\1\\\\chftn}"), content)
+  list(content = content, stylesheet = stylesheet)
 }
 
 rtf_stylesheet <- function(x) {

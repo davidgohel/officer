@@ -19,6 +19,15 @@
 
 ## New features
 
+- RTF: `run_footnote()` writes a footnote, numbered at the foot of the page;
+  its mark takes the format of its `prop`, one format for the whole
+  document, as 'Word' gives every footnote mark the same. `run_comment()`
+  writes a comment 'Word' shows in the margin, with its author, initials and
+  date. `run_wordtext()` writes its text and warns that the 'Word'
+  character style is lost.
+- HTML: `to_html()` writes the text of `run_comment()`, with the comment as
+  a tooltip, and the text of `run_wordtext()`; `run_footnote()` is left out
+  with a warning. All three made it fail.
 - `fp_cell_lite()`, as `fp_text_lite()` and `fp_par_lite()`: cell properties
   that set only what they are given.
 - PowerPoint: `fp_tabs()` tab stops now apply on slides, and `run_tab()` and
@@ -57,6 +66,9 @@
 
 ## Fixes
 
+- RTF: a paragraph added with `rtf_add(x, fpar(...))` without a style takes
+  the normal text of the document (`normal_chunk`, Arial 11 pt by default),
+  as a character value does; its text came out in 'Word''s default, 12 pt.
 - `hyperlink_ftext(href = "#name")` links to the bookmark `name` of the
   document: in Word the link led nowhere, and in RTF a bookmark name with
   other characters than letters, digits and `_` was not found. On a slide,
