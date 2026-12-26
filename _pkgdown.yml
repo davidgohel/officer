@@ -166,6 +166,7 @@ reference:
     - fp_par_lite
     - fp_border
     - fp_cell
+    - fp_cell_lite
     - fp_tabs
     - fp_tab
   - subtitle: Runs
