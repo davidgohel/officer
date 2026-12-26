@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.096</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.100</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,9 @@
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-0-7-10">New features<a class="anchor" aria-label="anchor" href="#new-features-0-7-10"></a></h3>
-<ul><li>
+<ul><li>RTF: <code><a href="../reference/run_footnote.html">run_footnote()</a></code> writes a footnote, numbered at the foot of the page; its mark takes the format of its <code>prop</code>, one format for the whole document, as ‘Word’ gives every footnote mark the same. <code><a href="../reference/run_comment.html">run_comment()</a></code> writes a comment ‘Word’ shows in the margin, with its author, initials and date. <code><a href="../reference/run_wordtext.html">run_wordtext()</a></code> writes its text and warns that the ‘Word’ character style is lost.</li>
+<li>HTML: <code><a href="../reference/to_html.html">to_html()</a></code> writes the text of <code><a href="../reference/run_comment.html">run_comment()</a></code>, with the comment as a tooltip, and the text of <code><a href="../reference/run_wordtext.html">run_wordtext()</a></code>; <code><a href="../reference/run_footnote.html">run_footnote()</a></code> is left out with a warning. All three made it fail.</li>
+<li>
 <code><a href="../reference/fp_cell_lite.html">fp_cell_lite()</a></code>, as <code><a href="../reference/fp_text.html">fp_text_lite()</a></code> and <code><a href="../reference/fp_par.html">fp_par_lite()</a></code>: cell properties that set only what they are given.</li>
 <li>PowerPoint: <code><a href="../reference/fp_tabs.html">fp_tabs()</a></code> tab stops now apply on slides, and <code><a href="../reference/run_tab.html">run_tab()</a></code> and <code><a href="../reference/run_linebreak.html">run_linebreak()</a></code> can be used there (they made <code><a href="../reference/ph_with.html">ph_with()</a></code> fail).</li>
 <li>PowerPoint: a paragraph written for Word can go on a slide. Bookmarks, comments and <code><a href="../reference/run_wordtext.html">run_wordtext()</a></code> keep their text; comments, footnotes, fields, automatic numbers and cross-references are left out with a warning; page and column breaks are dropped. They made <code><a href="../reference/ph_with.html">ph_with()</a></code> fail.</li>
@@ -68,7 +70,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-0-7-10">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-7-10"></a></h3>
-<ul><li>
+<ul><li>RTF: a paragraph added with <code>rtf_add(x, fpar(...))</code> without a style takes the normal text of the document (<code>normal_chunk</code>, Arial 11 pt by default), as a character value does; its text came out in ‘Word’’s default, 12 pt.</li>
+<li>
 <code>hyperlink_ftext(href = "#name")</code> links to the bookmark <code>name</code> of the document: in Word the link led nowhere, and in RTF a bookmark name with other characters than letters, digits and <code>_</code> was not found. On a slide, which has no bookmark, the text is written without its link, with a warning.</li>
 <li>Word: the text of <code><a href="../reference/hyperlink_ftext.html">hyperlink_ftext()</a></code> is escaped; a text with <code>&amp;</code> or <code>&lt;</code> made the document fail.</li>
 <li>HTML: <code><a href="../reference/hyperlink_ftext.html">hyperlink_ftext()</a></code> writes its text; the link was empty.</li>

@@ -25,6 +25,24 @@
 
 ### New features
 
+- RTF:
+  [`run_footnote()`](https://davidgohel.github.io/officer/dev/reference/run_footnote.md)
+  writes a footnote, numbered at the foot of the page; its mark takes
+  the format of its `prop`, one format for the whole document, as ‘Word’
+  gives every footnote mark the same.
+  [`run_comment()`](https://davidgohel.github.io/officer/dev/reference/run_comment.md)
+  writes a comment ‘Word’ shows in the margin, with its author, initials
+  and date.
+  [`run_wordtext()`](https://davidgohel.github.io/officer/dev/reference/run_wordtext.md)
+  writes its text and warns that the ‘Word’ character style is lost.
+- HTML:
+  [`to_html()`](https://davidgohel.github.io/officer/dev/reference/to_html.md)
+  writes the text of
+  [`run_comment()`](https://davidgohel.github.io/officer/dev/reference/run_comment.md),
+  with the comment as a tooltip, and the text of
+  [`run_wordtext()`](https://davidgohel.github.io/officer/dev/reference/run_wordtext.md);
+  [`run_footnote()`](https://davidgohel.github.io/officer/dev/reference/run_footnote.md)
+  is left out with a warning. All three made it fail.
 - [`fp_cell_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_cell_lite.md),
   as
   [`fp_text_lite()`](https://davidgohel.github.io/officer/dev/reference/fp_text.md)
@@ -100,6 +118,10 @@
 
 ### Fixes
 
+- RTF: a paragraph added with `rtf_add(x, fpar(...))` without a style
+  takes the normal text of the document (`normal_chunk`, Arial 11 pt by
+  default), as a character value does; its text came out in ‘Word’’s
+  default, 12 pt.
 - `hyperlink_ftext(href = "#name")` links to the bookmark `name` of the
   document: in Word the link led nowhere, and in RTF a bookmark name
   with other characters than letters, digits and `_` was not found. On a
