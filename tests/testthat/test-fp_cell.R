@@ -88,6 +88,13 @@ wml_cell_node <- function(x) {
   xml_find_first(doc, "//w:tcPr")
 }
 
+test_that("wml transparent background writes no shading", {
+  node <- wml_cell_node(fp_cell(background.color = "transparent"))
+  expect_true(inherits(xml_child(node, "w:shd"), "xml_missing"))
+  node <- wml_cell_node(fp_cell(background.color = "#FFFFFF00"))
+  expect_true(inherits(xml_child(node, "w:shd"), "xml_missing"))
+})
+
 test_that("wml fp_border", {
   node <- wml_cell_node(fp_cell(background.color = "#00FF0099", margin = 2))
 

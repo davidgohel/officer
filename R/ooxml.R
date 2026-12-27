@@ -912,7 +912,7 @@ tcpr_pml <- function(x) {
 
 tcpr_wml <- function(x) {
   background.color <- ""
-  if (!is.na(x$background.color)) {
+  if (!is.na(x$background.color) && !is_transparent(x$background.color)) {
     background.color <- sprintf(
       "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"%s\"/>",
       hex_color(x$background.color)
