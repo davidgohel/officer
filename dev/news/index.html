@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.100</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.101</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-0-7-10">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-7-10"></a></h3>
-<ul><li>RTF: a paragraph added with <code>rtf_add(x, fpar(...))</code> without a style takes the normal text of the document (<code>normal_chunk</code>, Arial 11 pt by default), as a character value does; its text came out in ‘Word’’s default, 12 pt.</li>
+<ul><li>Word: a table cell with a transparent background no longer gets a white one, so what lies behind the table shows through.</li>
+<li>RTF: a paragraph added with <code>rtf_add(x, fpar(...))</code> without a style takes the normal text of the document (<code>normal_chunk</code>, Arial 11 pt by default), as a character value does; its text came out in ‘Word’’s default, 12 pt.</li>
 <li>
 <code>hyperlink_ftext(href = "#name")</code> links to the bookmark <code>name</code> of the document: in Word the link led nowhere, and in RTF a bookmark name with other characters than letters, digits and <code>_</code> was not found. On a slide, which has no bookmark, the text is written without its link, with a warning.</li>
 <li>Word: the text of <code><a href="../reference/hyperlink_ftext.html">hyperlink_ftext()</a></code> is escaped; a text with <code>&amp;</code> or <code>&lt;</code> made the document fail.</li>

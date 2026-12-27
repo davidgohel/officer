@@ -118,6 +118,8 @@
 
 ### Fixes
 
+- Word: a table cell with a transparent background no longer gets a
+  white one, so what lies behind the table shows through.
 - RTF: a paragraph added with `rtf_add(x, fpar(...))` without a style
   takes the normal text of the document (`normal_chunk`, Arial 11 pt by
   default), as a character value does; its text came out in ‘Word’’s
