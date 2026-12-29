@@ -118,6 +118,9 @@
 
 ### Fixes
 
+- Word: a field no longer writes `w:dirty` on its `w:instrText`, where
+  the schema does not allow it; the field is still worked out when the
+  document opens.
 - Word: a table cell with a transparent background no longer gets a
   white one, so what lies behind the table shows through.
 - RTF: a paragraph added with `rtf_add(x, fpar(...))` without a style
