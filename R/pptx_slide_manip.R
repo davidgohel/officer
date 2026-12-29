@@ -188,9 +188,45 @@ remove_slide <- function(x, index = NULL, rm_images = FALSE) {
     x$content_type$remove_slide(partname = filename)
   }
 
+  remove_jumps_to(x, slides_to_remove_df$filename)
+
   # Set cursor to last slide
   x$cursor <- x$slide$length()
   x
+}
+
+remove_jumps_to <- function(x, filenames, call = parent.frame()) {
+  removed <- 0L
+  for (i in seq_len(x$slide$length())) {
+    slide <- x$slide$get_slide(i)
+    rel_df <- slide$rel_df()
+    gone <- rel_df[
+      basename(rel_df$type) == "slide" & basename(rel_df$target) %in% filenames,
+      ,
+      drop = FALSE
+    ]
+    if (nrow(gone) < 1) {
+      next
+    }
+    for (rid in gone$id) {
+      links <- xml_find_all(
+        slide$get(),
+        sprintf("//a:hlinkClick[@r:id='%s']", rid)
+      )
+      removed <- removed + length(links)
+      xml_remove(links)
+    }
+    slide$relationship()$remove(gone$target)
+  }
+  if (removed > 0) {
+    cli::cli_warn(
+      c(
+        "!" = "{removed} link{?s} jumped to a removed slide and {?was/were} removed with it."
+      ),
+      call = call
+    )
+  }
+  invisible(x)
 }
 
 

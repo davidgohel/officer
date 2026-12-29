@@ -79,7 +79,7 @@ write_custom_properties <- function(custom_props, package_dir) {
   xml_props <- sprintf(
     "<property fmtid=\"{D5CDD505-2E9C-101B-9397-08002B2CF9AE}\" pid=\"%s\" name=\"%s\"><vt:%s>%s</vt:%s></property>",
     custom_props$data[, 1],
-    custom_props$data[, 2],
+    htmlEscapeCopy(custom_props$data[, 2], attribute = TRUE),
     custom_props$data[, 3],
     custom_props$data[, 4],
     custom_props$data[, 3]

@@ -66,6 +66,14 @@
 
 ## Fixes
 
+- `set_doc_properties()`: a custom property whose value holds `&`, `<` or `>`
+  no longer makes the document unreadable.
+- `ph_hyperlink()` and `ph_slidelink()` replace the link a shape already has
+  instead of adding a second one, which PowerPoint reported as an error.
+- `ph_slidelink()` works on an image, as `ph_hyperlink()` does; it wrote
+  nothing.
+- `remove_slide()` removes the links that jumped to the removed slide, with a
+  warning; they pointed to a part that no longer existed.
 - Word: a field no longer writes `w:dirty` on its `w:instrText`, where the
   schema does not allow it; the field is still worked out when the document
   opens.

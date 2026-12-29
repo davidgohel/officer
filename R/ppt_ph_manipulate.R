@@ -183,7 +183,11 @@ ph_slidelink <- function(
   office_id <- get_shape_id(x, type = type, id = id, ph_label = ph_label)
   current_elt <- xml_find_first(
     slide$get(),
-    sprintf("p:cSld/p:spTree/*[p:nvSpPr/p:cNvPr[@id='%s']]", office_id)
+    sprintf(
+      "p:cSld/p:spTree/*[p:nvSpPr/p:cNvPr[@id='%s']]|p:cSld/p:spTree/*[p:nvPicPr/p:cNvPr[@id='%s']]",
+      office_id,
+      office_id
+    )
   )
 
   # declare slide ref in relationships
@@ -193,10 +197,15 @@ ph_slidelink <- function(
   id <- rel_df[rel_df$target == slide_name, "id"]
 
   # add hlinkClick
-  cnvpr <- xml_child(current_elt, "p:nvSpPr/p:cNvPr")
+  if (xml_name(current_elt) %in% "pic") {
+    cnvpr <- xml_child(current_elt, "p:nvPicPr/p:cNvPr")
+  } else {
+    cnvpr <- xml_child(current_elt, "p:nvSpPr/p:cNvPr")
+  }
   str_ <- "<a:hlinkClick xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"%s\" action=\"ppaction://hlinksldjump\"/>"
   str_ <- sprintf(str_, id)
-  xml_add_child(cnvpr, as_xml_document(str_))
+  xml_remove(xml_find_all(cnvpr, "a:hlinkClick"))
+  xml_add_child(cnvpr, as_xml_document(str_), .where = 0)
 
   x
 }
@@ -249,6 +258,7 @@ ph_hyperlink <- function(
   }
   str_ <- "<a:hlinkClick xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"%s\"/>"
   str_ <- sprintf(str_, href)
-  xml_add_child(cnvpr, as_xml_document(str_))
+  xml_remove(xml_find_all(cnvpr, "a:hlinkClick"))
+  xml_add_child(cnvpr, as_xml_document(str_), .where = 0)
   x
 }

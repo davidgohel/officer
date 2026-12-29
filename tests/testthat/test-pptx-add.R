@@ -500,3 +500,53 @@ test_that("empty_content in pptx", {
 
 
 unlink("*.pptx")
+
+test_that("a second link on a shape replaces the first", {
+  doc <- read_pptx()
+  doc <- add_slide(doc, layout = "Title and Content", master = "Office Theme")
+  doc <- ph_with(doc, "Un titre 1", location = ph_location_type(type = "title"))
+  doc <- add_slide(doc, layout = "Title and Content", master = "Office Theme")
+  doc <- on_slide(doc, index = 1)
+  doc <- ph_slidelink(doc, type = "title", slide_index = 2)
+  doc <- ph_hyperlink(doc, type = "title", href = "https://cran.r-project.org")
+  links <- xml_find_all(
+    doc$slide$get_slide(1)$get(),
+    "//p:sp/p:nvSpPr/p:cNvPr/a:hlinkClick"
+  )
+  expect_length(links, 1)
+  expect_false(grepl("hlinksldjump", as.character(links[[1]])))
+})
+
+test_that("slidelink on an image", {
+  img.file <- file.path(R.home(component = "doc"), "html", "logo.jpg")
+  x <- read_pptx()
+  x <- add_slide(x, "Title and Content")
+  x <- ph_with(
+    x,
+    external_img(img.file),
+    location = ph_location(newlabel = "logo")
+  )
+  x <- add_slide(x, "Title and Content")
+  x <- on_slide(x, 1)
+  x <- ph_slidelink(x, ph_label = "logo", slide_index = 2)
+  link <- xml_find_first(
+    x$slide$get_slide(1)$get(),
+    "//p:pic/p:nvPicPr/p:cNvPr/a:hlinkClick"
+  )
+  expect_false(inherits(link, "xml_missing"))
+})
+
+test_that("removing a slide removes the jumps to it", {
+  doc <- read_pptx()
+  doc <- add_slide(doc, layout = "Title and Content", master = "Office Theme")
+  doc <- ph_with(doc, "Un titre 1", location = ph_location_type(type = "title"))
+  doc <- add_slide(doc, layout = "Title and Content", master = "Office Theme")
+  doc <- add_slide(doc, layout = "Title and Content", master = "Office Theme")
+  doc <- on_slide(doc, index = 1)
+  doc <- ph_slidelink(doc, type = "title", slide_index = 3)
+  target <- doc$slide$names()[3]
+  expect_warning(doc <- remove_slide(doc, index = 3), "removed slide")
+  slide <- doc$slide$get_slide(1)
+  expect_false(target %in% basename(slide$rel_df()$target))
+  expect_length(xml_find_all(slide$get(), "//a:hlinkClick"), 0)
+})

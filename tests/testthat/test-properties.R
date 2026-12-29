@@ -414,3 +414,20 @@ test_that("zip entries do not depend on the dates of the files", {
   expect_equal(first_bytes[11:14], as.raw(c(0x00, 0x00, 0x21, 0x00)))
   expect_equal(nrow(zip::zip_list(a)), length(files))
 })
+
+test_that("custom properties with markup characters are escaped", {
+  custom_value <- function(path) {
+    dir <- tempfile()
+    unpack_folder(path, dir)
+    doc <- xml2::read_xml(file.path(dir, "docProps/custom.xml"))
+    xml2::xml_text(xml2::xml_find_first(doc, "//*[@name='projet']"))
+  }
+  x <- read_docx()
+  x <- set_doc_properties(x, projet = "R & D <1>")
+  first <- tempfile(fileext = ".docx")
+  print(x, target = first)
+  expect_equal(custom_value(first), "R & D <1>")
+  second <- tempfile(fileext = ".docx")
+  print(read_docx(first), target = second)
+  expect_equal(custom_value(second), "R & D <1>")
+})

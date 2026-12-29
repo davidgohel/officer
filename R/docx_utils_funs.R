@@ -276,7 +276,7 @@ set_doc_properties <- function(
           !is.na(values[[i]])
       ) {
         .value. <- format(values[[i]])
-        .value. <- enc2utf8(.value.)
+        .value. <- htmlEscapeCopy(enc2utf8(.value.))
       } else if (
         !is.null(values[[i]]) &&
           length(values[[i]]) == 1 &&
