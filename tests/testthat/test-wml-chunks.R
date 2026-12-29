@@ -57,7 +57,7 @@ test_that("run_autonum wml", {
   expect_equal(xml_text(xml_child(node, "w:r")), "Tableau ")
   expect_equal(xml_text(xml_child(node, xml_length(node))), " : ")
 
-  seq_pattern <- "<w\\:instrText xml\\:space=\"preserve\" w\\:dirty=\"true\">SEQ %s"
+  seq_pattern <- "<w\\:instrText xml\\:space=\"preserve\">SEQ %s"
   expect_match(object = runs[[1]], regexp = sprintf(seq_pattern, z$seq_id[1]))
   expect_match(object = runs[[2]], regexp = sprintf(seq_pattern, z$seq_id[2]))
   expect_match(object = runs[[3]], regexp = sprintf(seq_pattern, z$seq_id[3]))
@@ -72,4 +72,10 @@ test_that("run_autonum wml", {
   z <- run_autonum(seq_id = "tbl", tnd = 1, tns = "-")
   node <- read_xml(wml_str(to_wml(z)))
   expect_equal(xml_text(node), "Table STYLEREF 1 \\r-SEQ tbl \\* Arabic: ")
+})
+
+test_that("a field is dirty on its field characters only", {
+  x <- to_wml(run_word_field("PAGE"))
+  expect_equal(lengths(regmatches(x, gregexpr("w:dirty=\"true\"", x))), 2L)
+  expect_no_match(x, "<w:instrText[^>]*w:dirty")
 })

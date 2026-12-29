@@ -252,7 +252,7 @@ to_wml.run_word_field <- function(x, add_ns = FALSE, ...) {
     wr_ns_yes,
     pr,
     sprintf(
-      "<w:instrText xml:space=\"preserve\" w:dirty=\"true\">%s</w:instrText>",
+      "<w:instrText xml:space=\"preserve\">%s</w:instrText>",
       x$field
     ),
     "</w:r>"
