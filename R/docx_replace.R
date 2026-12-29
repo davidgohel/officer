@@ -315,7 +315,9 @@ body_replace_all_text <- function(
     }
   }
 
-  warn_nothing_replaced(oldValue, only_at_cursor)
+  if (replacement_count == 0 && warn) {
+    warn_nothing_replaced(oldValue, only_at_cursor)
+  }
 
   x
 }
@@ -400,7 +402,9 @@ headers_replace_all_text <- function(
       }
     }
 
-    warn_nothing_replaced(oldValue, only_at_cursor)
+    if (replacement_count == 0 && warn) {
+      warn_nothing_replaced(oldValue, only_at_cursor)
+    }
   }
 
   x
@@ -444,7 +448,9 @@ footers_replace_all_text <- function(
       }
     }
 
-    warn_nothing_replaced(oldValue, only_at_cursor)
+    if (replacement_count == 0 && warn) {
+      warn_nothing_replaced(oldValue, only_at_cursor)
+    }
   }
 
   x

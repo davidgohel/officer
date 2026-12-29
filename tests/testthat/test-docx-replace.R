@@ -230,3 +230,20 @@ test_that("docx replace all text", {
 })
 
 unlink("*.docx", force = TRUE)
+
+test_that("a replacement that succeeds does not warn", {
+  doc <- read_docx()
+  doc <- body_add_par(doc, "Hello world")
+  expect_no_warning(
+    doc <- body_replace_all_text(doc, "world", "R", fixed = TRUE)
+  )
+  expect_equal(docx_summary(doc)$text, "Hello R")
+  expect_no_warning(headers_replace_all_text(doc, "x", "y", warn = FALSE))
+  expect_no_warning(footers_replace_all_text(doc, "x", "y", warn = FALSE))
+})
+
+test_that("warn = FALSE silences a replacement that finds nothing", {
+  doc <- body_add_par(read_docx(), "Hello world")
+  expect_warning(body_replace_all_text(doc, "absent", "R"), "Found no instance")
+  expect_no_warning(body_replace_all_text(doc, "absent", "R", warn = FALSE))
+})
