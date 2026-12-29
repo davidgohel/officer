@@ -118,6 +118,21 @@
 
 ### Fixes
 
+- [`set_doc_properties()`](https://davidgohel.github.io/officer/dev/reference/set_doc_properties.md):
+  a custom property whose value holds `&`, `<` or `>` no longer makes
+  the document unreadable.
+- [`ph_hyperlink()`](https://davidgohel.github.io/officer/dev/reference/ph_hyperlink.md)
+  and
+  [`ph_slidelink()`](https://davidgohel.github.io/officer/dev/reference/ph_slidelink.md)
+  replace the link a shape already has instead of adding a second one,
+  which PowerPoint reported as an error.
+- [`ph_slidelink()`](https://davidgohel.github.io/officer/dev/reference/ph_slidelink.md)
+  works on an image, as
+  [`ph_hyperlink()`](https://davidgohel.github.io/officer/dev/reference/ph_hyperlink.md)
+  does; it wrote nothing.
+- [`remove_slide()`](https://davidgohel.github.io/officer/dev/reference/remove_slide.md)
+  removes the links that jumped to the removed slide, with a warning;
+  they pointed to a part that no longer existed.
 - Word: a field no longer writes `w:dirty` on its `w:instrText`, where
   the schema does not allow it; the field is still worked out when the
   document opens.

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">officer</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.103</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.7.10.105</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,15 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-0-7-10">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-7-10"></a></h3>
-<ul><li>Word: a field no longer writes <code>w:dirty</code> on its <code>w:instrText</code>, where the schema does not allow it; the field is still worked out when the document opens.</li>
+<ul><li>
+<code><a href="../reference/set_doc_properties.html">set_doc_properties()</a></code>: a custom property whose value holds <code>&amp;</code>, <code>&lt;</code> or <code>&gt;</code> no longer makes the document unreadable.</li>
+<li>
+<code><a href="../reference/ph_hyperlink.html">ph_hyperlink()</a></code> and <code><a href="../reference/ph_slidelink.html">ph_slidelink()</a></code> replace the link a shape already has instead of adding a second one, which PowerPoint reported as an error.</li>
+<li>
+<code><a href="../reference/ph_slidelink.html">ph_slidelink()</a></code> works on an image, as <code><a href="../reference/ph_hyperlink.html">ph_hyperlink()</a></code> does; it wrote nothing.</li>
+<li>
+<code><a href="../reference/remove_slide.html">remove_slide()</a></code> removes the links that jumped to the removed slide, with a warning; they pointed to a part that no longer existed.</li>
+<li>Word: a field no longer writes <code>w:dirty</code> on its <code>w:instrText</code>, where the schema does not allow it; the field is still worked out when the document opens.</li>
 <li>Word: a table cell with a transparent background no longer gets a white one, so what lies behind the table shows through.</li>
 <li>RTF: a paragraph added with <code>rtf_add(x, fpar(...))</code> without a style takes the normal text of the document (<code>normal_chunk</code>, Arial 11 pt by default), as a character value does; its text came out in ‘Word’’s default, 12 pt.</li>
 <li>
